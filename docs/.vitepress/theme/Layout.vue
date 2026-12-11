@@ -2,6 +2,7 @@
 import { useData } from 'vitepress'
 import { nextTick, provide } from 'vue'
 import MyLayout from './components/MyLayout.vue'
+import type { AppearanceClickEvent } from './components/nav/appearance-event'
 
 const { isDark } = useData()
 
@@ -9,20 +10,21 @@ const enableTransitions = () =>
   'startViewTransition' in document &&
   window.matchMedia('(prefers-reduced-motion: no-preference)').matches
 
-function appearanceCenter(event: MouseEvent) {
-  if (Number.isFinite(event.clientX) && Number.isFinite(event.clientY)) {
+function appearanceCenter(event: AppearanceClickEvent) {
+  if (
+    event.detail !== 0 &&
+    (event.clientX !== 0 || event.clientY !== 0) &&
+    Number.isFinite(event.clientX) && Number.isFinite(event.clientY)
+  ) {
     return {
       x: event.clientX,
       y: event.clientY
     }
   }
 
-  const target = event.target as Element | null
-  const switchEl = target?.closest('.VPSwitchAppearance')
-    ?? target?.closest('.VPNavBarAppearance')?.querySelector('.VPSwitchAppearance')
-    ?? target?.closest('.VPNavScreenAppearance')?.querySelector('.VPSwitchAppearance')
-    ?? document.querySelector('.VPNavBarAppearance .VPSwitchAppearance')
-    ?? document.querySelector('.VPNavScreenAppearance .VPSwitchAppearance')
+  const selector = '.aya-appearance-switch, .VPSwitchAppearance'
+  const switchEl = (event.currentTarget instanceof Element && event.currentTarget.closest(selector))
+    || (event.target instanceof Element && event.target.closest(selector))
 
   if (switchEl instanceof HTMLElement) {
     const rect = switchEl.getBoundingClientRect()
@@ -38,7 +40,7 @@ function appearanceCenter(event: MouseEvent) {
   }
 }
 
-provide('toggle-appearance', async (event: MouseEvent) => {
+provide('toggle-appearance', async (event: AppearanceClickEvent) => {
   if (!enableTransitions()) {
     isDark.value = !isDark.value
     return
@@ -108,13 +110,5 @@ provide('toggle-appearance', async (event: MouseEvent) => {
 /* 亮色新快照在上层，JS 裁剪动画要到 ready 之后才挂上，先用 CSS 收成一个点，免得首帧整页闪亮。 */
 html.vt-appearance-to-light::view-transition-new(root) {
   clip-path: circle(0px at var(--vt-appearance-x, 50%) var(--vt-appearance-y, 50%));
-}
-
-.VPSwitchAppearance {
-  width: 22px !important;
-}
-
-.VPSwitchAppearance .check {
-  transform: none !important;
 }
 </style>

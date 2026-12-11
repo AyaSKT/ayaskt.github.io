@@ -15,6 +15,7 @@
     "test:doc-meta-date": "node --test scripts/doc-meta-date.test.mjs",
     "test:reading-mode": "node --test scripts/reading-mode.test.mjs",
     "test:frosted-surface": "node --test scripts/frosted-surface.test.mjs",
+    "test:liquid-glass": "node --test scripts/liquid-glass-nav.test.mjs",
     "test:local-editor": "node --test scripts/local-editor.test.mjs",
     "test:customization": "node --test scripts/customization.test.mjs",
     "test:pdf": "node --test scripts/verify-pdf-download.mjs",
@@ -24,7 +25,11 @@
   },
   "devDependencies": {
     "@mdit/plugin-mathjax": "^0.26.1",
+    "@tailwindcss/vite": "^4.1.0",
     "@types/node": "^25.5.0",
+    "@types/react": "^19.1.0",
+    "@types/react-dom": "^19.1.0",
+    "@vitejs/plugin-react": "5.1.4",
     "@wangeditor/editor": "^5.1.23",
     "@wangeditor/editor-for-vue": "^5.1.12",
     "canvas-confetti": "^1.9.4",
@@ -32,12 +37,19 @@
     "markmap-lib": "^0.18.12",
     "markmap-view": "^0.18.12",
     "sharp": "^0.35.3",
+    "tailwindcss": "^4.1.0",
     "vitepress": "^2.0.0-alpha.16",
     "vue": "^3.5.30",
     "yaml": "^2.9.0"
   },
   "dependencies": {
     "@giscus/vue": "^3.1.1",
-    "animate.css": "^4.1.1"
+    "@ui-sdk/core": "^0.1.0-beta.13",
+    "@ui-sdk/react": "^0.1.0-beta.13",
+    "animate.css": "^4.1.1",
+    "clsx": "^2.1.1",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "tailwind-merge": "^3.4.0"
   }
 }

@@ -14,8 +14,10 @@ import HomeColophon from './HomeColophon.vue'
 import PageTransition from './PageTransition.vue'
 import LibraryMotion from './LibraryMotion.vue'
 import MathCopy from './MathCopy.vue'
+import SiteToaster from './SiteToaster.vue'
 import TopProgress from './TopProgress.vue'
 import ReadingModeControl from './ReadingModeControl.vue'
+import GlassNavBarOutline from './nav/GlassNavBarOutline.vue'
 import { customSlots } from '../custom/slots'
 import { setupHomeReveal } from '../home-reveal'
 import { playDocOrbitEntrance, stopDocOrbitEntrance, vtInFlight } from '../doc-orbit'
@@ -274,10 +276,12 @@ onBeforeUnmount(() => {
       <TopProgress />
       <MouseClick />
       <MathCopy />
+      <SiteToaster />
       <component :is="comp" v-for="(comp, i) in slotComponents('layout-top')" :key="i" />
     </template>
 
     <template #nav-bar-content-after>
+      <GlassNavBarOutline />
       <ReadingModeControl />
       <component :is="comp" v-for="(comp, i) in slotComponents('nav-bar-content-after')" :key="i" />
     </template>

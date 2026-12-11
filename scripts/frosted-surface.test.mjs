@@ -40,6 +40,21 @@ test('surface token file uses flat frosted vocabulary', () => {
   const css = read('docs/.vitepress/theme/style/surface.css')
 
   for (const token of [
+    '--aya-elevation-1',
+    '--aya-elevation-2',
+    '--aya-elevation-3',
+    '--aya-elevation-4',
+    '--aya-elevation-5',
+    '--aya-shadow-1-key',
+    '--aya-shadow-1-ambient',
+    '--aya-shadow-2-key',
+    '--aya-shadow-2-ambient',
+    '--aya-shadow-3-key',
+    '--aya-shadow-3-ambient',
+    '--aya-shadow-4-key',
+    '--aya-shadow-4-ambient',
+    '--aya-shadow-5-key',
+    '--aya-shadow-5-ambient',
     '--aya-surface-bg',
     '--aya-surface-bg-strong',
     '--aya-surface-bg-soft',
@@ -79,15 +94,17 @@ test('global material styles no longer expose old reflection tokens', () => {
   }
 })
 
-test('desktop flyout uses the same frosted surface as the navbar tabs', () => {
+test('navbar uses glass islands and keeps the native flyout tokens available', () => {
   const css = read('docs/.vitepress/theme/style/nav-tabs.css')
+  const blur = read('docs/.vitepress/theme/style/blur.css')
 
   assert.match(css, /--aya-nav-menu-bg:\s*var\(--aya-nav-tab-bg\);/)
-  assert.match(css, /--aya-nav-menu-shadow:\s*var\(--aya-nav-tab-shadow\);/)
-  assert.match(css, /--aya-nav-menu-feather-shadow:\s*var\(--aya-nav-tab-feather-shadow\);/)
-  assert.match(css, /\.VPNavBar \.VPNavBarMenu\s*\{[^}]*backdrop-filter:\s*none\s*!important;/s)
-  assert.match(css, /\.VPNavBar \.VPNavBarMenu::before\s*\{[^}]*backdrop-filter:\s*var\(--aya-nav-tab-frosted-blur\)\s*!important;/s)
-  assert.match(css, /\.VPNavBar \.VPMenu\s*\{[^}]*background:\s*transparent\s*!important;[^}]*box-shadow:\s*none;/s)
+  assert.match(css, /--aya-nav-menu-shadow:\s*var\(--aya-shadow-menu\);/)
+  assert.match(css, /--aya-nav-menu-feather-shadow:\s*var\(--aya-shadow-menu-feather\);/)
+  assert.match(getRuleBody(css, '.VPNavBar .content-body'), /gap:\s*8px/)
+  assert.doesNotMatch(css, /\.VPNavBarMenu::before/)
+  assert.doesNotMatch(getRuleBody(blur, '.VPNavBar:not(.screen-open)::before'), /backdrop-filter/)
+  assert.match(css, /\.VPNavBar \.VPFlyout \.VPMenu\s*\{[^}]*background:\s*transparent\s*!important;[^}]*box-shadow:\s*none;/s)
 })
 
 test('content component surfaces no longer use reflection variables', () => {
@@ -104,13 +121,27 @@ test('content component surfaces no longer use reflection variables', () => {
   }
 })
 
-test('reading mode keeps the live frosted navbar behavior', () => {
+test('search and sidebar blur stay on the enclosing surfaces', () => {
+  const search = read('docs/.vitepress/theme/style/blur.css')
+  const sidebar = read('docs/.vitepress/theme/style/sidebar-window.css')
+  const searchBox = '.VPLocalSearchBox[aria-expanded="true"]'
+  const sidebarWindow = 'html:has(.VPDoc) .VPSidebar'
+
+  assert.match(getRuleBody(search, `${searchBox} .shell`), /backdrop-filter:/)
+  assert.doesNotMatch(getRuleBody(search, `${searchBox} .search-bar`), /backdrop-filter:/)
+  assert.doesNotMatch(getRuleBody(search, `${searchBox} .result`), /backdrop-filter:/)
+  assert.match(getRuleBody(sidebar, sidebarWindow), /backdrop-filter:/)
+  assert.doesNotMatch(getRuleBody(sidebar, `${sidebarWindow} .VPSidebarItem.level-0 > .item:hover`), /backdrop-filter:/)
+  assert.doesNotMatch(getRuleBody(sidebar, `${sidebarWindow} .VPSidebarItem .link:hover`), /backdrop-filter:/)
+})
+
+test('reading mode keeps the navbar paintable during reveal', () => {
   const css = read('docs/.vitepress/theme/style/reading-mode.css')
   const hiddenNavBody = getRuleBody(css, 'html.reading-mode-active .VPNavBar')
   const visibleTopZoneBody = getRuleBody(css, 'html.reading-mode-nav-visible .reading-mode-top-zone')
 
   assert.match(hiddenNavBody, /(^|\n)\s*opacity:\s*0\.001;/)
   assert.match(hiddenNavBody, /(^|\n)\s*visibility:\s*visible;/)
-  assert.match(css, /will-change:\s*backdrop-filter, opacity;/)
+  assert.doesNotMatch(css, /backdrop-filter/)
   assert.match(visibleTopZoneBody, /(^|\n)\s*pointer-events:\s*none;/)
 })

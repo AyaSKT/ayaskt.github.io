@@ -24,6 +24,8 @@ const genericCoverPath = path.join(scriptDir, 'timeline-covers/source/timeline-c
 
 const width = 640
 const height = 360
+const clearWidth = 960
+const clearHeight = 540
 const blurStart = 0.44
 const blurEnd = 0.9
 const alphaStart = 0.58
@@ -403,6 +405,14 @@ async function generateCover(sourcePath, outputPath) {
     .toFile(outputPath)
 }
 
+async function generateClearCover(sourcePath, outputPath) {
+  await sharp(sourcePath)
+    .rotate()
+    .resize(clearWidth, clearHeight, { fit: 'cover', position: 'centre' })
+    .webp({ quality: 84, effort: 5 })
+    .toFile(outputPath)
+}
+
 async function generateTransparentCover(outputPath) {
   await sharp({
     create: {
@@ -472,38 +482,52 @@ async function main() {
       }
       expectedOutputs.add(outputName)
       group.image = `/timeline-covers/${outputName}`
+      group.clearImage = ''
       continue
     }
 
     const sourcePath = group.coverDocsPath ? path.join(docsRoot, group.coverDocsPath) : genericCoverPath
     const sourceKey = group.coverDocsPath || 'generic/timeline-cover.jpg'
-    let outputName = generatedCovers.get(sourceKey)
+    let coverPair = generatedCovers.get(sourceKey)
 
-    if (!outputName) {
+    if (!coverPair) {
       const sourceStem = path.basename(sourcePath, path.extname(sourcePath))
         .toLowerCase()
         .replace(/[^a-z0-9]+/g, '-')
         .replace(/^-|-$/g, '')
         .slice(0, 42) || 'cover'
       const hash = createHash('sha1').update(sourceKey).digest('hex').slice(0, 10)
-      outputName = `${sourceStem}-${hash}-faded.webp`
-      const outputPath = path.join(outputDir, outputName)
-      const outputMtime = fs.existsSync(outputPath) ? fs.statSync(outputPath).mtimeMs : 0
+      const fadedName = `${sourceStem}-${hash}-faded.webp`
+      const clearName = `${sourceStem}-${hash}-clear.webp`
+      const fadedPath = path.join(outputDir, fadedName)
+      const clearPath = path.join(outputDir, clearName)
       const sourceMtime = fs.statSync(sourcePath).mtimeMs
+      const latestInputMtime = Math.max(sourceMtime, scriptMtime)
 
-      if (outputMtime < Math.max(sourceMtime, scriptMtime)) {
-        await generateCover(sourcePath, outputPath)
-        console.log(`Generated ${path.relative(rootDir, outputPath)}`)
+      const fadedMtime = fs.existsSync(fadedPath) ? fs.statSync(fadedPath).mtimeMs : 0
+      if (fadedMtime < latestInputMtime) {
+        await generateCover(sourcePath, fadedPath)
+        console.log(`Generated ${path.relative(rootDir, fadedPath)}`)
       }
-      generatedCovers.set(sourceKey, outputName)
+
+      const clearMtime = fs.existsSync(clearPath) ? fs.statSync(clearPath).mtimeMs : 0
+      if (clearMtime < latestInputMtime) {
+        await generateClearCover(sourcePath, clearPath)
+        console.log(`Generated ${path.relative(rootDir, clearPath)}`)
+      }
+
+      coverPair = { faded: fadedName, clear: clearName }
+      generatedCovers.set(sourceKey, coverPair)
     }
 
-    expectedOutputs.add(outputName)
-    group.image = `/timeline-covers/${outputName}`
+    expectedOutputs.add(coverPair.faded)
+    expectedOutputs.add(coverPair.clear)
+    group.image = `/timeline-covers/${coverPair.faded}`
+    group.clearImage = `/timeline-covers/${coverPair.clear}`
   }
 
   for (const fileName of fs.readdirSync(outputDir)) {
-    if (fileName.endsWith('-faded.webp') && !expectedOutputs.has(fileName)) {
+    if ((fileName.endsWith('-faded.webp') || fileName.endsWith('-clear.webp')) && !expectedOutputs.has(fileName)) {
       fs.unlinkSync(path.join(outputDir, fileName))
     }
   }
@@ -524,6 +548,7 @@ async function main() {
       title: group.title,
       description: group.description,
       image: group.image,
+      clearImage: group.clearImage,
       hasCover: group.hasCover,
       imageAlt: group.imageAlt ?? (group.hasCover ? `${group.course} ${year}年${month}月笔记封面` : ''),
       imagePosition: group.imagePosition,

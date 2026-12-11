@@ -34,11 +34,15 @@ function naturalHeight(items: HTMLElement) {
 }
 
 export function attachSidebarMotion(onSettled?: () => void): SidebarMotionCleanup {
-  if (typeof window === 'undefined' || !motionAllowed()) return () => {}
+  if (typeof window === 'undefined') return () => {}
 
+  const allowMotion = motionAllowed()
   let sidebar = document.querySelector<HTMLElement>('.VPSidebar')
+  let navEl: HTMLElement | null = null
   let observer: MutationObserver | undefined
+  let resizeObserver: ResizeObserver | undefined
   let attachTimer: ReturnType<typeof window.setTimeout> | undefined
+  let fadeFrame = 0
   let attachAttempts = 0
   let activeMotions = 0
 
@@ -46,6 +50,68 @@ export function attachSidebarMotion(onSettled?: () => void): SidebarMotionCleanu
   const openHeights = new WeakMap<HTMLElement, number>()
   const running = new WeakMap<HTMLElement, RunningMotion>()
   const pendingInteractions = new WeakSet<HTMLElement>()
+
+  function syncNavEdgeFade() {
+    const nav = sidebar?.querySelector<HTMLElement>('.nav') ?? navEl
+    if (!nav) return
+
+    const overflow = nav.scrollHeight - nav.clientHeight > 2
+    const fadeTop = overflow && nav.scrollTop > 2
+    const fadeBottom = overflow && nav.scrollTop + nav.clientHeight < nav.scrollHeight - 2
+
+    if (fadeTop && fadeBottom) nav.dataset.sidebarEdgeFade = 'both'
+    else if (fadeTop) nav.dataset.sidebarEdgeFade = 'top'
+    else if (fadeBottom) nav.dataset.sidebarEdgeFade = 'bottom'
+    else delete nav.dataset.sidebarEdgeFade
+  }
+
+  function scheduleNavEdgeFade() {
+    if (fadeFrame) return
+    fadeFrame = window.requestAnimationFrame(() => {
+      fadeFrame = 0
+      syncNavEdgeFade()
+    })
+  }
+
+  function detachNavEdgeFade() {
+    if (fadeFrame) {
+      window.cancelAnimationFrame(fadeFrame)
+      fadeFrame = 0
+    }
+    if (navEl) {
+      navEl.removeEventListener('scroll', scheduleNavEdgeFade)
+      delete navEl.dataset.sidebarEdgeFade
+      navEl = null
+    }
+    window.removeEventListener('resize', scheduleNavEdgeFade)
+    resizeObserver?.disconnect()
+    resizeObserver = undefined
+  }
+
+  function observeNavChildren() {
+    if (!navEl || typeof ResizeObserver === 'undefined') return
+    resizeObserver?.disconnect()
+    resizeObserver = new ResizeObserver(scheduleNavEdgeFade)
+    resizeObserver.observe(navEl)
+    Array.from(navEl.children).forEach((child) => {
+      if (child instanceof HTMLElement) resizeObserver?.observe(child)
+    })
+  }
+
+  function bindNavEdgeFade(rebindChildren = false) {
+    const nextNav = sidebar?.querySelector<HTMLElement>('.nav') ?? null
+    if (!nextNav) return
+    if (navEl !== nextNav) {
+      detachNavEdgeFade()
+      navEl = nextNav
+      navEl.addEventListener('scroll', scheduleNavEdgeFade, { passive: true })
+      window.addEventListener('resize', scheduleNavEdgeFade, { passive: true })
+      observeNavChildren()
+    } else if (rebindChildren) {
+      observeNavChildren()
+    }
+    scheduleNavEdgeFade()
+  }
 
   // 展开/收起时 .items 的高度逐帧变化，滚动容器的内容高度会跨过「是否溢出」的分界，
   // 滚动条于是在动画中途冒出来（覆盖式滚动条还会顺带淡入一下）。动画起点本就没有
@@ -131,6 +197,7 @@ export function attachSidebarMotion(onSettled?: () => void): SidebarMotionCleanu
     // 指示器在动画期间是隐藏的。这里必须同步、无过渡地把它放到终点，
     // 否则它恢复显示时会带着 0.38s 过渡从旧位置可见地滑过来。
     setMotionRoot(false)
+    scheduleNavEdgeFade()
     onSettled?.()
   }
 
@@ -226,24 +293,31 @@ export function attachSidebarMotion(onSettled?: () => void): SidebarMotionCleanu
       return
     }
 
-    primeCollapsedStates()
-    sidebar.addEventListener('pointerdown', trackSidebarInteraction, { capture: true })
-    sidebar.addEventListener('click', trackSidebarInteraction, { capture: true })
-    sidebar.addEventListener('keydown', trackSidebarInteraction, { capture: true })
+    bindNavEdgeFade()
+    if (allowMotion) {
+      primeCollapsedStates()
+      sidebar.addEventListener('pointerdown', trackSidebarInteraction, { capture: true })
+      sidebar.addEventListener('click', trackSidebarInteraction, { capture: true })
+      sidebar.addEventListener('keydown', trackSidebarInteraction, { capture: true })
+    }
 
     observer = new MutationObserver((mutations) => {
       let sawChildList = false
 
       for (const mutation of mutations) {
         if (mutation.type === 'attributes') {
-          handleSidebarItemMutation(mutation.target)
+          if (allowMotion) handleSidebarItemMutation(mutation.target)
+          else scheduleNavEdgeFade()
         } else if (mutation.type === 'childList') {
           sawChildList = true
         }
       }
 
       if (sawChildList) {
-        window.requestAnimationFrame(primeCollapsedStates)
+        window.requestAnimationFrame(() => {
+          if (allowMotion) primeCollapsedStates()
+          bindNavEdgeFade(true)
+        })
       }
     })
     observer.observe(sidebar, {
@@ -260,8 +334,9 @@ export function attachSidebarMotion(onSettled?: () => void): SidebarMotionCleanu
     window.clearTimeout(attachTimer)
     observer?.disconnect()
     observer = undefined
+    detachNavEdgeFade()
 
-    if (sidebar) {
+    if (sidebar && allowMotion) {
       sidebar.removeEventListener('pointerdown', trackSidebarInteraction, { capture: true })
       sidebar.removeEventListener('click', trackSidebarInteraction, { capture: true })
       sidebar.removeEventListener('keydown', trackSidebarInteraction, { capture: true })

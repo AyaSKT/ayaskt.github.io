@@ -1,4 +1,4 @@
-/* Flat frosted tab treatment for the right side of the desktop nav. */
+/* Surface tokens for the remaining native VitePress flyouts. */
 :root {
   --aya-nav-tab-bg: var(--aya-surface-bg);
   --aya-nav-tab-bg-strong: var(--aya-surface-bg-strong);
@@ -13,369 +13,273 @@
   --aya-nav-pill-frosted-blur: var(--aya-frosted-blur-sm);
   --aya-nav-menu-bg: var(--aya-nav-tab-bg);
   --aya-nav-menu-frosted-blur: var(--aya-frosted-blur-lg);
-  --aya-nav-menu-shadow: var(--aya-nav-tab-shadow);
-  --aya-nav-menu-feather-shadow: var(--aya-nav-tab-feather-shadow);
+  --aya-nav-menu-shadow: var(--aya-shadow-menu);
+  --aya-nav-menu-feather-shadow: var(--aya-shadow-menu-feather);
+  --aya-nav-active-bg: color-mix(in srgb, var(--aya-c-brand-blue, var(--vp-c-brand-1)) 18%, transparent);
+  --aya-nav-active-text: var(--vp-c-text-1);
 }
 
-.VPNavBarTitle .title,
-.VPNavBarTitle a {
+.dark {
+  --aya-nav-active-bg: color-mix(in srgb, var(--aya-c-brand-blue, var(--vp-c-brand-1)) 22%, transparent);
+}
+
+.VPNavBar .content-body {
+  gap: 8px;
+}
+
+.VPNavBar .container > .title {
+  flex-shrink: 1;
+  min-width: 0;
+  margin-inline-end: 8px;
+}
+
+/* The home title is pinned to the sidebar width (transitions.css); when the tab
+   bar leaves less than that it must shrink with its box instead of spilling
+   over the left end of the glass. */
+.VPNavBarTitle .title {
   position: relative;
+  z-index: 1;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.VPNavBarTitle .title > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.VPNavBarTitle .logo {
+  flex-shrink: 0;
+}
+
+.VPNavBar .VPNavBarSearch {
+  flex-grow: 0;
+  padding-left: 0;
+}
+
+.VPNavBar .VPNavBarSocialLinks {
+  margin-right: 0;
+}
+
+.VPNavBarMenu,
+.VPNavBarSocialLinks,
+.VPNavBarExtra {
+  display: none;
+}
+
+.VPNavBarHamburger {
+  display: flex;
+}
+
+.VPNavBar .menu + .translations::before,
+.VPNavBar .menu + .appearance::before,
+.VPNavBar .menu + .social-links::before,
+.VPNavBar .translations + .appearance::before,
+.VPNavBar .appearance + .social-links::before {
+  display: none;
+}
+
+.aya-nav-shortcut {
+  font-family: inherit;
+}
+
+:root.mac .aya-nav-key-pc,
+:root:not(.mac) .aya-nav-key-mac {
+  display: none;
+}
+
+.aya-nav-tab,
+.aya-nav-fallback-row .aya-glass-fallback {
+  color: var(--vp-c-text-1);
+  text-decoration: none;
+}
+
+.aya-nav-fallback-row .aya-glass-fallback {
+  height: 32px;
+  gap: 4px;
+  background: transparent;
+}
+
+.aya-nav-tab:is(:hover, [aria-expanded="true"]),
+.aya-nav-dropdown-item[data-highlighted],
+.aya-nav-fallback-row .aya-glass-fallback:hover {
+  background-color: color-mix(in srgb, var(--vp-c-text-1) 8%, transparent);
+}
+
+.aya-nav-tab[data-active],
+.aya-nav-dropdown-item[data-active],
+.aya-nav-fallback-row :is([aria-current="page"], [data-active], .VPMenuLink .link.active) {
+  background-color: var(--aya-nav-active-bg);
+  color: var(--aya-nav-active-text);
+  text-decoration: none;
+}
+
+.aya-nav-tab[data-active]::after {
+  content: none;
+}
+
+.aya-nav-social-link {
+  color: var(--vp-c-text-2);
+}
+
+.aya-nav-social-link:is(:hover, :focus-visible, [data-highlighted]) {
+  color: var(--vp-c-text-1);
+}
+
+.aya-nav-social-icon {
+  background-color: currentColor;
+  mask-image: var(--icon);
+  -webkit-mask-image: var(--icon);
+  mask-size: contain;
+  mask-position: center;
+  mask-repeat: no-repeat;
+}
+
+.aya-nav-social-icon,
+.aya-nav-social-svg,
+.aya-nav-social-svg > svg {
+  display: block;
+  width: 18px;
+  height: 18px;
+}
+
+.aya-nav-social-svg > svg {
+  fill: currentColor;
+}
+
+.aya-nav-fallback-row {
+  display: flex;
+  align-items: center;
+  width: max-content;
+  font-size: 13px;
+}
+
+.VPNavBarMenu .aya-nav-fallback-row {
+  padding: 4px;
+  border: 1px solid var(--aya-clear-surface-edge);
+  border-radius: var(--aya-radius-pill);
+  background: var(--aya-clear-surface-bg);
+  box-shadow: var(--aya-clear-surface-rim), var(--aya-shadow-nav-feather);
+  backdrop-filter: var(--aya-clear-surface-filter);
+  -webkit-backdrop-filter: var(--aya-clear-surface-filter);
+}
+
+.VPNavBarExtra .aya-nav-fallback-icon {
+  height: var(--aya-fallback-height, 40px);
+  background: var(--aya-clear-surface-bg);
+}
+
+.aya-nav-fallback-row details,
+.VPNavBarExtra > .aya-nav-fallback-row {
+  position: relative;
+}
+
+.aya-nav-fallback-row .VPMenu,
+.aya-nav-fallback-row .VPSocialLinks,
+.aya-nav-fallback-overflow-panel {
+  position: absolute;
+  top: calc(100% + 8px);
   z-index: 1;
 }
 
-@media (min-width: 768px) {
-  /* 确保桌面端只显示桌面版 nav，移动端汉堡和全屏遮罩强制隐藏 */
-  .VPNavBar .VPNavBarHamburger {
-    display: none !important;
+.aya-nav-fallback-overflow-panel .VPMenu {
+  position: static;
+}
+
+.VPNavBarExtra .VPSocialLinks {
+  right: 0;
+  border-radius: var(--aya-radius-md);
+  background-color: var(--vp-c-bg-elv);
+}
+
+.aya-nav-fallback-overflow,
+.aya-nav-fallback-search .aya-nav-search-text {
+  display: none;
+}
+
+.aya-nav-fallback-icon,
+.aya-nav-fallback-search {
+  width: var(--aya-fallback-height, 40px);
+  padding: 0;
+}
+
+@media (width < 768px) {
+  .VPNavBar .aya-glass-fallback,
+  .VPNavScreenAppearance .aya-glass-fallback {
+    --aya-fallback-height: 48px;
+  }
+}
+
+@media (768px <= width < 960px) {
+  .aya-nav-fallback-row .aya-nav-secondary {
+    display: none;
   }
 
-  .VPNavScreen {
-    display: none !important;
-  }
-
-  /* VitePress 默认把外观切换只放在 >=1280px 的导航条上；
-     本主题在 >=768px 已隐藏汉堡按钮，若沿用默认规则，
-     768–1279px 会出现“无外观切换入口”的死区，因此在此恢复显示。 */
-  .VPNavBar .VPNavBarAppearance {
-    position: relative;
-    z-index: 3;
-    display: flex;
-    overflow: visible;
-    align-items: center;
-    height: 38px;
-    padding: 0 4px;
-    border: 1px solid var(--aya-nav-tab-border);
-    border-radius: 999px;
-    background: var(--aya-nav-tab-bg) !important;
-    background-color: var(--aya-nav-tab-bg) !important;
-    background-clip: padding-box;
-    box-shadow:
-      var(--aya-nav-tab-feather-shadow),
-      var(--aya-nav-tab-shadow);
-    backdrop-filter: var(--aya-nav-tab-frosted-blur) !important;
-    -webkit-backdrop-filter: var(--aya-nav-tab-frosted-blur) !important;
-  }
-
-  .VPNavBar .VPNavBarAppearance::after {
-    content: "";
-    position: absolute;
-    inset: 1px;
-    z-index: 0;
-    border-radius: inherit;
-    background: none;
-    backdrop-filter: none !important;
-    -webkit-backdrop-filter: none !important;
-    opacity: 0;
-    pointer-events: none;
-  }
-
-  .VPNavBar .VPNavBarAppearance > * {
-    position: relative;
-    z-index: 1;
-  }
-
-  .VPNavBar .VPNavBarAppearance .VPSwitchAppearance {
-    width: 30px !important;
-    height: 30px;
-    border-color: transparent;
-    border-radius: 999px;
-    background: transparent;
-  }
-
-  .VPNavBar .VPNavBarAppearance .VPSwitchAppearance:hover {
-    background: var(--aya-nav-tab-hover) !important;
-    background-color: var(--aya-nav-tab-hover) !important;
-    backdrop-filter: var(--aya-nav-pill-frosted-blur) !important;
-    -webkit-backdrop-filter: var(--aya-nav-pill-frosted-blur) !important;
-  }
-
-  .VPNavBar .VPNavBarAppearance .VPSwitchAppearance .check {
-    top: 5px;
-    left: 5px;
-    width: 18px;
-    height: 18px;
-    background: transparent;
-    box-shadow: none;
-    transform: none !important;
-  }
-
-  .VPNavBar .content-body {
-    gap: 8px;
-  }
-
-  .VPNavBar .VPNavBarSearch {
-    flex-grow: 0;
-    padding-left: 0;
-  }
-
-  .VPNavBar .VPNavBarMenu,
-  .VPNavBar .DocSearch-Button,
-  .VPNavBar .VPNavBarSearchButton,
-  .VPNavBar .VPNavBarExtra > .button {
-    position: relative;
-    z-index: 3;
-    overflow: visible;
-    border: 1px solid var(--aya-nav-tab-border);
-    background: var(--aya-nav-tab-bg) !important;
-    background-color: var(--aya-nav-tab-bg) !important;
-    background-clip: padding-box;
-    box-shadow:
-      var(--aya-nav-tab-feather-shadow),
-      var(--aya-nav-tab-shadow);
-    backdrop-filter: var(--aya-nav-tab-frosted-blur) !important;
-    -webkit-backdrop-filter: var(--aya-nav-tab-frosted-blur) !important;
-  }
-
-  .VPNavBar .VPNavBarMenu::before,
-  .VPNavBar .DocSearch-Button::before,
-  .VPNavBar .VPNavBarSearchButton::before,
-  .VPNavBar .VPNavBarExtra > .button::before {
-    content: "";
-    position: absolute;
-    inset: 1px;
-    z-index: 0;
-    border-radius: inherit;
-    background: none;
-    backdrop-filter: none !important;
-    -webkit-backdrop-filter: none !important;
-    opacity: 0;
-    pointer-events: none;
-  }
-
-  .VPNavBar .VPNavBarMenu {
-    align-items: center;
-    gap: 2px;
-    height: 38px;
-    padding: 4px;
-    border-radius: 999px;
-    background: transparent !important;
-    background-color: transparent !important;
-    box-shadow: none;
-    backdrop-filter: none !important;
-    -webkit-backdrop-filter: none !important;
-  }
-
-  /* The flyout is nested inside this pill. Keep the pill's blur on a pseudo-element
-     so the parent does not become a Backdrop Root that blocks flyout sampling. */
-  .VPNavBar .VPNavBarMenu::before {
-    inset: 0;
-    background: var(--aya-nav-tab-bg);
-    box-shadow:
-      var(--aya-nav-tab-feather-shadow),
-      var(--aya-nav-tab-shadow);
-    backdrop-filter: var(--aya-nav-tab-frosted-blur) !important;
-    -webkit-backdrop-filter: var(--aya-nav-tab-frosted-blur) !important;
-    opacity: 1;
-  }
-
-  .VPNavBar .VPNavBarMenu > * {
-    position: relative;
-    z-index: 1;
-  }
-
-  .VPNavBar .DocSearch-Button > *,
-  .VPNavBar .VPNavBarSearchButton > *,
-  .VPNavBar .VPNavBarExtra > .button > * {
-    position: relative;
-    z-index: 1;
-  }
-
-  .VPNavBar .VPNavBarMenuLink,
-  .VPNavBar .VPNavBarMenuGroup > .button {
-    position: relative;
-    isolation: isolate;
-    overflow: hidden;
-    height: 28px;
-    min-width: 58px;
-    padding: 0 12px;
-    border-radius: 999px;
-    color: var(--aya-nav-tab-text);
-    font-size: 13px;
-    font-weight: 650;
-    line-height: 28px;
-    transition:
-      color 0.2s var(--ease-ios-fade),
-      background-color 0.2s var(--ease-ios-fade),
-      box-shadow 0.2s var(--ease-ios-fade),
-      transform 0.16s var(--ease-ios-press);
-  }
-
-  .VPNavBar .VPNavBarMenuLink::before,
-  .VPNavBar .VPNavBarMenuGroup > .button::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    border-radius: inherit;
-    background: transparent;
-    backdrop-filter: none;
-    -webkit-backdrop-filter: none;
-    opacity: 0;
-    pointer-events: none;
-    transition:
-      opacity 0.2s var(--ease-ios-fade),
-      background-color 0.2s var(--ease-ios-fade);
-  }
-
-  .VPNavBar .VPNavBarMenuGroup > .button .text {
-    color: inherit;
-    font-size: inherit;
-    font-weight: inherit;
-    line-height: 28px;
-  }
-
-  .VPNavBar .VPNavBarMenuGroup > .button .text-icon {
-    color: inherit;
-    font-size: 12px;
-  }
-
-  .VPNavBar .VPNavBarMenuLink.active,
-  .VPNavBar .VPNavBarMenuGroup.active > .button {
-    color: var(--aya-nav-tab-selected);
-    background: var(--aya-nav-tab-bg-strong) !important;
-    background-color: var(--aya-nav-tab-bg-strong) !important;
-    box-shadow:
-      var(--aya-nav-pill-feather-shadow),
-      0 7px 16px rgb(0 0 0 / 5%);
-    backdrop-filter: var(--aya-nav-pill-frosted-blur) !important;
-    -webkit-backdrop-filter: var(--aya-nav-pill-frosted-blur) !important;
-  }
-
-  .VPNavBar .VPNavBarMenuLink.active::before,
-  .VPNavBar .VPNavBarMenuGroup.active > .button::before {
-    background: none;
-    backdrop-filter: none !important;
-    -webkit-backdrop-filter: none !important;
-    opacity: 0;
-  }
-
-  .dark .VPNavBar .VPNavBarMenuLink.active,
-  .dark .VPNavBar .VPNavBarMenuGroup.active > .button {
-    background: var(--aya-nav-tab-bg-strong) !important;
-    background-color: var(--aya-nav-tab-bg-strong) !important;
-    box-shadow:
-      var(--aya-nav-pill-feather-shadow),
-      0 8px 18px rgb(0 0 0 / 18%);
-  }
-
-  .VPNavBar .VPNavBarMenuLink:hover,
-  .VPNavBar .VPNavBarMenuGroup:hover > .button {
-    color: var(--vp-c-text-1);
-    background: var(--aya-nav-tab-hover) !important;
-    background-color: var(--aya-nav-tab-hover) !important;
-    backdrop-filter: var(--aya-nav-pill-frosted-blur) !important;
-    -webkit-backdrop-filter: var(--aya-nav-pill-frosted-blur) !important;
-  }
-
-  .VPNavBar .VPNavBarMenuLink:hover::before,
-  .VPNavBar .VPNavBarMenuGroup:hover > .button::before {
-    background: none;
-    backdrop-filter: none !important;
-    -webkit-backdrop-filter: none !important;
-    opacity: 0;
-  }
-
-  .VPNavBar .VPNavBarMenuLink:focus-visible,
-  .VPNavBar .VPNavBarMenuGroup > .button:focus-visible,
-  .VPNavBar .DocSearch-Button:focus-visible,
-  .VPNavBar .VPNavBarSearchButton:focus-visible,
-  .VPNavBar .VPNavBarExtra > .button:focus-visible {
-    outline: 2px solid rgb(255 255 255 / 78%);
-    outline-offset: 2px;
-  }
-
-  .VPNavBar .DocSearch-Button,
-  .VPNavBar .VPNavBarSearchButton {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    height: 38px;
-    padding: 0 12px;
-    border-radius: 999px;
-    color: var(--aya-nav-tab-text);
-  }
-
-  .VPNavBar .DocSearch-Button:hover,
-  .VPNavBar .VPNavBarSearchButton:hover {
-    color: var(--vp-c-text-1);
-    background: var(--aya-nav-tab-hover) !important;
-    background-color: var(--aya-nav-tab-hover) !important;
-    backdrop-filter: var(--aya-nav-pill-frosted-blur) !important;
-    -webkit-backdrop-filter: var(--aya-nav-pill-frosted-blur) !important;
-  }
-
-  .VPNavBar .DocSearch-Button:hover::before,
-  .VPNavBar .VPNavBarSearchButton:hover::before,
-  .VPNavBar .VPNavBarExtra > .button:hover::before {
-    background: none;
-    backdrop-filter: none !important;
-    -webkit-backdrop-filter: none !important;
-  }
-
-  .VPNavBar .DocSearch-Button .DocSearch-Search-Icon,
-  .VPNavBar .DocSearch-Button svg,
-  .VPNavBar .DocSearch-Button .icon,
-  .VPNavBar .DocSearch-Button [class^="vpi-"],
-  .VPNavBar .VPNavBarSearchButton svg,
-  .VPNavBar .VPNavBarSearchButton .icon,
-  .VPNavBar .VPNavBarSearchButton [class^="vpi-"] {
+  .aya-nav-fallback-row .aya-nav-fallback-overflow {
     display: block;
-    flex: 0 0 auto;
-    width: 16px !important;
-    height: 16px !important;
-    margin: 0 !important;
-    line-height: 1;
+  }
+}
+
+/* Let the title share the row with the full menu on narrow sidebar pages. */
+/* VitePress zeroes `.wrapper` padding here with a scoped, higher-specificity
+   rule, so the gutter lives on `.container`, which it never pads. */
+@media (960px <= width < 1280px) {
+  .VPNav .VPNavBar.has-sidebar .container {
+    padding-inline: 32px;
   }
 
-  .VPNavBar .DocSearch-Button-Keys,
-  .VPNavBar .VPNavBarSearchButton .keys {
-    margin-left: auto;
-    border-color: var(--aya-nav-tab-border);
-    border-radius: 999px;
-    background: rgb(255 255 255 / 20%);
+  .VPNav .VPNavBar.has-sidebar .container > .title {
+    position: relative;
+    padding: 0;
+    width: auto;
   }
 
-  .dark .VPNavBar .DocSearch-Button-Keys,
-  .dark .VPNavBar .VPNavBarSearchButton .keys {
-    background: rgb(8 12 18 / 40%);
+  .VPNav .VPNavBar.has-sidebar .container > .content {
+    padding: 0;
+  }
+}
+
+@media (min-width: 1040px) {
+  .aya-nav-fallback-search {
+    width: auto;
+    padding-inline: 12px;
   }
 
-  .VPNavBar .VPNavBarExtra {
-    margin-right: 0;
+  .aya-nav-fallback-search .aya-nav-search-text {
+    display: inline;
+  }
+}
+
+@media (min-width: 1280px) {
+  .VPNavBarSocialLinks {
+    display: flex;
+  }
+}
+
+@media (768px <= width < 1280px) {
+  .VPNavBarExtra {
+    display: flex;
+  }
+}
+
+.aya-appearance-moon,
+.dark .aya-appearance-sun {
+  display: none;
+}
+
+.dark .aya-appearance-moon {
+  display: inline-block;
+}
+
+@media (min-width: 768px) {
+  .VPNavBarHamburger {
+    display: none;
   }
 
-  .VPNavBar .VPFlyout.VPNavBarExtra > .button,
-  .VPNavBar .VPNavBarExtra > .button {
-    display: flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    width: 38px;
-    height: 38px;
-    padding: 0 !important;
-    border-radius: 999px;
-    color: var(--aya-nav-tab-text);
-  }
-
-  .VPNavBar .VPNavBarExtra > .button:hover {
-    color: var(--vp-c-text-1);
-    background: var(--aya-nav-tab-hover) !important;
-    background-color: var(--aya-nav-tab-hover) !important;
-    backdrop-filter: var(--aya-nav-pill-frosted-blur) !important;
-    -webkit-backdrop-filter: var(--aya-nav-pill-frosted-blur) !important;
-  }
-
-  .VPNavBar .VPFlyout.VPNavBarExtra > .button .icon,
-  .VPNavBar .VPFlyout.VPNavBarExtra > .button [class^="vpi-"],
-  .VPNavBar .VPNavBarExtra > .button .icon,
-  .VPNavBar .VPNavBarExtra > .button [class^="vpi-"] {
-    display: block !important;
-    flex: 0 0 auto;
-    width: 18px !important;
-    height: 18px !important;
-    font-size: 18px !important;
-    margin: 0 !important;
-    color: inherit;
-    fill: currentColor;
+  .VPNavBarMenu,
+  .VPNavBar .VPNavBarAppearance {
+    display: flex;
+    align-items: center;
   }
 
   /* 玻璃效果挂在外层浮动层（.menu）上。被 transform / isolation 包裹的
@@ -439,7 +343,7 @@
     will-change: opacity;
   }
 
-  .VPNavBar .VPMenu {
+  .VPNavBar .VPFlyout .VPMenu {
     position: relative;
     overflow: hidden auto;
     border: 0;
@@ -449,346 +353,52 @@
   }
 }
 
-@media (min-width: 768px) and (max-width: 1040px) {
-  .VPNavBar .VPNavBarMenuLink,
-  .VPNavBar .VPNavBarMenuGroup > .button {
-    min-width: auto;
-    padding: 0 9px;
-    font-size: 12px;
-  }
-
-  .VPNavBar .DocSearch-Button,
-  .VPNavBar .VPNavBarSearchButton {
-    width: 38px;
-    justify-content: center;
-    padding: 0;
-  }
-
-  .VPNavBar .DocSearch-Button-Placeholder,
-  .VPNavBar .DocSearch-Button-Keys,
-  .VPNavBar .VPNavBarSearchButton .text,
-  .VPNavBar .VPNavBarSearchButton .keys {
-    display: none;
-  }
+/* 960–1279px with a sidebar, VitePress hides the local nav and only shows the
+   aside outline from 1280px, so the page has no outline at all; the nav bar's
+   outline button fills that gap. */
+.VPNavBar .aya-nav-outline {
+  display: none;
+  order: 19;
 }
 
-/* 768–899px 同时放标题、搜索、六个菜单与右侧按钮，默认间距会顶住标题并溢出右边缘。 */
-@media (min-width: 768px) and (max-width: 899px) {
-  .VPNavBar .content-body {
-    gap: 6px;
-  }
-
-  .VPNavBar .VPNavBarMenuLink,
-  .VPNavBar .VPNavBarMenuGroup > .button {
-    padding: 0 5px;
-  }
-}
-
-/* 横屏时阅读模式按钮会额外出现，再省约 40px 才不会贴住标题。 */
-@media (min-width: 768px) and (max-width: 899px) and (orientation: landscape) {
-  .VPNavBar .content-body {
-    gap: 4px;
-  }
-
-  .VPNavBar .VPNavBarMenuLink,
-  .VPNavBar .VPNavBarMenuGroup > .button {
-    padding: 0 3px;
-  }
-}
-
-/* 外观切换在 >=768px 已单独成胶囊，VitePress 的竖向分隔线不限断点，不隐藏会在胶囊内留一截竖线和空白。 */
-@media (min-width: 768px) {
-  .VPNavBar .menu + .appearance::before,
-  .VPNavBar .menu + .social-links::before,
-  .VPNavBar .translations + .appearance::before,
-  .VPNavBar .appearance + .social-links::before {
-    display: none !important;
-  }
-}
-
-@media (min-width: 1280px) {
-  .VPNavBar .VPNavBarAppearance,
-  .VPNavBar .VPNavBarSocialLinks {
-    position: relative;
-    z-index: 3;
-    overflow: visible;
-    height: 38px;
-    padding: 0 4px;
-    border: 1px solid var(--aya-nav-tab-border);
-    border-radius: 999px;
-    background: var(--aya-nav-tab-bg) !important;
-    background-color: var(--aya-nav-tab-bg) !important;
-    background-clip: padding-box;
-    box-shadow:
-      var(--aya-nav-tab-feather-shadow),
-      var(--aya-nav-tab-shadow);
-    backdrop-filter: var(--aya-nav-tab-frosted-blur) !important;
-    -webkit-backdrop-filter: var(--aya-nav-tab-frosted-blur) !important;
-  }
-
-  .VPNavBar .VPNavBarAppearance::after,
-  .VPNavBar .VPNavBarSocialLinks::after {
-    content: "";
-    position: absolute;
-    inset: 1px;
-    z-index: 0;
-    border-radius: inherit;
-    background: none;
-    backdrop-filter: none !important;
-    -webkit-backdrop-filter: none !important;
-    opacity: 0;
-    pointer-events: none;
-  }
-
-  .VPNavBar .VPNavBarAppearance > *,
-  .VPNavBar .VPNavBarSocialLinks > * {
-    position: relative;
-    z-index: 1;
-  }
-
-  .VPNavBar .VPNavBarAppearance .VPSwitchAppearance {
-    width: 30px !important;
-    height: 30px;
-    border-color: transparent;
-    border-radius: 999px;
-    background: transparent;
-  }
-
-  .VPNavBar .VPNavBarAppearance .VPSwitchAppearance:hover {
-    background: var(--aya-nav-tab-hover) !important;
-    background-color: var(--aya-nav-tab-hover) !important;
-    backdrop-filter: var(--aya-nav-pill-frosted-blur) !important;
-    -webkit-backdrop-filter: var(--aya-nav-pill-frosted-blur) !important;
-  }
-
-  .VPNavBar .VPNavBarAppearance .VPSwitchAppearance .check {
-    top: 5px;
-    left: 5px;
-    width: 18px;
-    height: 18px;
-    background: transparent;
-    box-shadow: none;
-    transform: none !important;
-  }
-
-  .VPNavBar .VPSocialLink {
-    width: 30px;
-    height: 30px;
-    border-radius: 999px;
-    color: var(--aya-nav-tab-text);
-  }
-
-  .VPNavBar .VPSocialLink:hover {
-    color: var(--vp-c-text-1);
-    background: var(--aya-nav-tab-hover) !important;
-    background-color: var(--aya-nav-tab-hover) !important;
-    backdrop-filter: var(--aya-nav-pill-frosted-blur) !important;
-    -webkit-backdrop-filter: var(--aya-nav-pill-frosted-blur) !important;
-  }
-
-  .VPNavBar .VPSocialLink > svg,
-  .VPNavBar .VPSocialLink > [class^="vpi-social-"] {
-    width: 17px;
-    height: 17px;
-  }
-}
-
-@media (max-width: 767px) {
-  .VPNavBarTitle .title {
-    max-width: min(58vw, 260px);
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  .VPNavBar .content-body {
-    gap: 8px;
-  }
-
-  .VPNavBar .DocSearch-Button,
-  .VPNavBar .VPNavBarSearchButton,
-  .VPNavBar .VPNavBarExtra > .button,
-  .VPNavBar .VPNavBarHamburger {
-    position: relative;
-    z-index: 3;
+@media (960px <= width < 1280px) {
+  .VPNavBar.has-sidebar .aya-nav-outline {
     display: flex;
-    align-items: center;
-    justify-content: center;
-    overflow: visible;
-    width: 34px;
-    min-width: 34px;
-    box-sizing: border-box;
-    flex: 0 0 34px;
-    height: 34px;
-    border: 1px solid var(--aya-nav-tab-border);
-    border-radius: 999px;
-    background: var(--aya-nav-tab-bg) !important;
-    background-color: var(--aya-nav-tab-bg) !important;
-    background-clip: padding-box;
-    box-shadow:
-      var(--aya-nav-tab-feather-shadow),
-      0 10px 24px rgb(0 0 0 / 7%);
-    backdrop-filter: var(--aya-nav-tab-frosted-blur) !important;
-    -webkit-backdrop-filter: var(--aya-nav-tab-frosted-blur) !important;
-  }
-
-  .VPNavBar .DocSearch-Button::before,
-  .VPNavBar .VPNavBarSearchButton::before,
-  .VPNavBar .VPNavBarExtra > .button::before,
-  .VPNavBar .VPNavBarHamburger::before {
-    content: "";
-    position: absolute;
-    inset: 1px;
-    z-index: 0;
-    border-radius: inherit;
-    background: none;
-    backdrop-filter: none !important;
-    -webkit-backdrop-filter: none !important;
-    opacity: 0;
-    pointer-events: none;
-  }
-
-  .VPNavBar .DocSearch-Button > *,
-  .VPNavBar .VPNavBarSearchButton > *,
-  .VPNavBar .VPNavBarExtra > .button > *,
-  .VPNavBar .VPNavBarHamburger > * {
-    position: relative;
-    z-index: 1;
-  }
-
-  .VPNavBar .DocSearch-Button svg,
-  .VPNavBar .DocSearch-Button .icon,
-  .VPNavBar .DocSearch-Button [class^="vpi-"],
-  .VPNavBar .DocSearch-Button .DocSearch-Search-Icon,
-  .VPNavBar .VPNavBarSearchButton svg,
-  .VPNavBar .VPNavBarSearchButton .icon,
-  .VPNavBar .VPNavBarSearchButton [class^="vpi-"],
-  .VPNavBar .VPNavBarExtra > .button svg,
-  .VPNavBar .VPNavBarExtra > .button .icon,
-  .VPNavBar .VPNavBarExtra > .button [class^="vpi-"] {
-    display: block;
-    flex: 0 0 auto;
-    width: 18px !important;
-    height: 18px !important;
-    margin: 0 !important;
-    line-height: 1;
-  }
-
-  .VPNavBar .VPNavBarHamburger.hamburger .container,
-  .VPNavBar .VPNavBarHamburger .container {
-    position: relative;
-    width: 16px;
-    height: 14px;
-    margin: 0;
-  }
-
-  .VPNavBar .VPNavBarHamburger.hamburger .top,
-  .VPNavBar .VPNavBarHamburger.hamburger .middle,
-  .VPNavBar .VPNavBarHamburger.hamburger .bottom,
-  .VPNavBar .VPNavBarHamburger .top,
-  .VPNavBar .VPNavBarHamburger .middle,
-  .VPNavBar .VPNavBarHamburger .bottom {
-    position: absolute;
-    left: 0 !important;
-    right: auto !important;
-    width: 16px;
-    height: 2px;
-    border-radius: 999px;
-    transform-origin: 50% 50%;
-  }
-
-  .VPNavBar .VPNavBarHamburger.hamburger .top,
-  .VPNavBar .VPNavBarHamburger .top {
-    top: 0 !important;
-  }
-
-  .VPNavBar .VPNavBarHamburger.hamburger .middle,
-  .VPNavBar .VPNavBarHamburger .middle {
-    top: 6px !important;
-  }
-
-  .VPNavBar .VPNavBarHamburger.hamburger .bottom,
-  .VPNavBar .VPNavBarHamburger .bottom {
-    top: 12px !important;
-  }
-
-  .VPNavBar .VPNavBarHamburger.hamburger:not(.active) .top,
-  .VPNavBar .VPNavBarHamburger.hamburger:not(.active) .middle,
-  .VPNavBar .VPNavBarHamburger.hamburger:not(.active) .bottom,
-  .VPNavBar .VPNavBarHamburger:not(.active) .top,
-  .VPNavBar .VPNavBarHamburger:not(.active) .middle,
-  .VPNavBar .VPNavBarHamburger:not(.active) .bottom {
-    transform: none !important;
-  }
-
-  .VPNavBar .VPNavBarHamburger.hamburger.active .top,
-  .VPNavBar .VPNavBarHamburger.active .top,
-  .VPNavBar .VPNavBarHamburger.hamburger[aria-expanded="true"] .top,
-  .VPNavBar .VPNavBarHamburger[aria-expanded="true"] .top {
-    top: 6px !important;
-    transform: rotate(45deg) !important;
-  }
-
-  .VPNavBar .VPNavBarHamburger.hamburger.active .middle,
-  .VPNavBar .VPNavBarHamburger.active .middle,
-  .VPNavBar .VPNavBarHamburger.hamburger[aria-expanded="true"] .middle,
-  .VPNavBar .VPNavBarHamburger[aria-expanded="true"] .middle {
-    top: 6px !important;
-    opacity: 0 !important;
-    transform: scaleX(0) !important;
-  }
-
-  .VPNavBar .VPNavBarHamburger.hamburger.active .bottom,
-  .VPNavBar .VPNavBarHamburger.active .bottom,
-  .VPNavBar .VPNavBarHamburger.hamburger[aria-expanded="true"] .bottom,
-  .VPNavBar .VPNavBarHamburger[aria-expanded="true"] .bottom {
-    top: 6px !important;
-    transform: rotate(-45deg) !important;
-  }
-
-  .dark .VPNavBar .DocSearch-Button,
-  .dark .VPNavBar .VPNavBarSearchButton,
-  .dark .VPNavBar .VPNavBarExtra > .button,
-  .dark .VPNavBar .VPNavBarHamburger {
-    background: var(--aya-nav-tab-bg) !important;
-    background-color: var(--aya-nav-tab-bg) !important;
-    box-shadow:
-      var(--aya-nav-tab-feather-shadow),
-      0 12px 26px rgb(0 0 0 / 28%);
   }
 }
 
-@media (prefers-reduced-transparency: reduce) {
-  .VPNavBar .VPNavBarMenu,
-  .VPNavBar .DocSearch-Button,
-  .VPNavBar .VPNavBarSearchButton,
-  .VPNavBar .VPNavBarExtra > .button,
-  .VPNavBar .VPNavBarAppearance,
-  .VPNavBar .VPNavBarSocialLinks,
-  .VPNavBar .VPNavBarHamburger,
-  .VPNavBar .VPFlyout > .menu {
-    background: var(--vp-c-bg-elv) !important;
-    background-color: var(--vp-c-bg-elv) !important;
-    backdrop-filter: none !important;
-    -webkit-backdrop-filter: none !important;
-  }
+.aya-outline-menu {
+  --outline-list-height: calc(var(--available-height, 70dvh) - 12px);
+  width: min(22rem, calc(100vw - 32px));
+}
 
-  .VPNavBar .VPNavBarMenu::before,
-  .VPNavBar .VPNavBarMenuLink::before,
-  .VPNavBar .VPNavBarMenuGroup > .button::before,
-  .VPNavBar .DocSearch-Button::before,
-  .VPNavBar .VPNavBarSearchButton::before,
-  .VPNavBar .VPNavBarExtra > .button::before,
-  .VPNavBar .VPNavBarAppearance::after,
-  .VPNavBar .VPNavBarSocialLinks::after,
-  .VPNavBar .VPNavBarHamburger::before {
-    content: none !important;
-  }
+.aya-outline-menu-list {
+  display: flex;
+  flex-direction: column;
+  max-height: min(var(--outline-list-height), 70dvh);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
 
-  .VPNavBar .VPNavBarMenuLink.active,
-  .VPNavBar .VPNavBarMenuGroup.active > .button {
-    background: var(--vp-c-bg-soft) !important;
-    background-color: var(--vp-c-bg-soft) !important;
-  }
+.aya-outline-menu-item {
+  flex-shrink: 0;
+  height: auto;
+  min-height: 40px;
+  padding-block: 9px;
+  padding-left: calc(14px + var(--outline-depth, 0) * 14px);
+  font-size: 13px;
+  line-height: 1.4;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
 
+.aya-outline-menu-item:not([data-depth="0"], [data-active]) {
+  color: var(--vp-c-text-2);
+}
+
+@media (pointer: coarse) {
+  .aya-outline-menu-item {
+    min-height: 44px;
+  }
 }

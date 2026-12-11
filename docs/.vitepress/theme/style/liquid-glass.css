@@ -1,0 +1,120 @@
+@layer __vitepress_base, theme, components, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities) source(none);
+
+@source "../components/liquid-glass";
+@source "../react";
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --aya-glass-focus-color: var(--aya-c-brand-blue);
+  --aya-clear-surface-bg: rgb(255 255 255 / 12%);
+  --aya-clear-surface-edge: color-mix(in srgb, var(--vp-c-text-1) 12%, transparent);
+  --aya-clear-surface-rim: inset 0 1px 1px rgb(255 255 255 / 48%),
+    inset 0 -1px 3px color-mix(in srgb, var(--aya-c-brand-blue) 22%, transparent);
+  --aya-clear-surface-filter: saturate(1.3) var(--aya-frosted-blur-md);
+}
+
+.aya-glass-focus:focus-visible {
+  outline: none;
+  /* GlassLayer clears its host shadow with !important after the first frame. */
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--aya-glass-focus-color) 75%, transparent) !important;
+}
+
+@media (forced-colors: active) {
+  .aya-glass-focus:focus-visible {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+}
+
+.aya-glass-clear,
+.aya-glass-toasts [data-glass-toast] {
+  color: var(--vp-c-text-1);
+}
+
+.aya-glass-clear:not([data-glass-ready]),
+.aya-glass-toasts [data-glass-toast]:not([data-glass-ready]),
+.aya-glass-menu-surface:not([data-glass-ready]) {
+  background-color: var(--aya-clear-surface-bg);
+  border-color: var(--aya-clear-surface-edge);
+  backdrop-filter: var(--aya-clear-surface-filter);
+  -webkit-backdrop-filter: var(--aya-clear-surface-filter);
+}
+
+/* The menu positioner measures the trigger's unscaled box. */
+.aya-menu-anchor {
+  scale: none !important;
+  translate: none !important;
+}
+
+.aya-glass-menu-panel {
+  isolation: isolate;
+  box-sizing: border-box;
+  min-width: 11rem;
+  max-width: calc(100vw - 16px);
+  max-height: calc(100dvh - 16px);
+  overflow: visible;
+  padding: 6px;
+  border: 0;
+  border-radius: var(--aya-radius-lg);
+  outline: none;
+  background: transparent;
+  color: var(--vp-c-text-1);
+  transition: opacity var(--dur-menu) var(--ease-ios-fade);
+}
+
+.aya-glass-menu-panel[data-starting-style] {
+  opacity: 0;
+}
+
+.aya-glass-menu-panel[data-ending-style] {
+  opacity: 0;
+  transition: opacity var(--dur-menu-out) var(--ease-ios-press);
+}
+
+.aya-glass-menu-surface {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.aya-glass-menu-items {
+  position: relative;
+  z-index: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aya-glass-menu-panel,
+  .aya-glass-menu-panel[data-ending-style] {
+    transition: none;
+  }
+}
+
+/* The Vue controls rendered before the React islands take ownership. */
+:where(.aya-glass-fallback) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: var(--aya-fallback-height, 40px);
+  gap: 8px;
+  padding-inline: 12px;
+  border-radius: var(--aya-radius-pill);
+  background: var(--vp-c-bg-soft);
+  color: var(--vp-c-text-1);
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.aya-glass-fallback::-webkit-details-marker {
+  display: none;
+}
+
+.aya-glass-fallback :is(svg, [class^="vpi-"]) {
+  width: 16px;
+  height: 16px;
+}

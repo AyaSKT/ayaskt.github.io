@@ -79,7 +79,12 @@ const props = withDefaults(defineProps<{
 })
 
 const slots = useSlots()
+const cardElement = useTemplateRef<HTMLElement>('songCardRoot')
 const audioElement = useTemplateRef<HTMLAudioElement>('songCardAudio')
+let coverObserver: IntersectionObserver | null = null
+let coverAbortController: AbortController | null = null
+const coverFetchActivated = ref(false)
+const NETEASE_COVER_TIMEOUT_MS = 5000
 
 const normalizedLang = computed(() => props.lang.trim().toLowerCase())
 const rawSongTitle = computed(() => props.song || props.title)
@@ -204,10 +209,14 @@ async function loadNeteaseCover() {
 
   if (!songId) return
 
+  coverAbortController?.abort()
+  const controller = new AbortController()
+  coverAbortController = controller
+  const timeoutId = window.setTimeout(() => controller.abort(), NETEASE_COVER_TIMEOUT_MS)
   isCoverLoading.value = true
 
   try {
-    const response = await fetch(buildApiUrl('/song/detail', { ids: songId }))
+    const response = await fetch(buildApiUrl('/song/detail', { ids: songId }), { signal: controller.signal })
     if (!response.ok) {
       throw new Error(`NetEase detail request failed with ${response.status}`)
     }
@@ -218,14 +227,45 @@ async function loadNeteaseCover() {
     }
 
     const coverUrl = data?.songs?.[0]?.al?.picUrl
-    if (coverUrl) {
+    if (coverUrl && coverAbortController === controller) {
       neteaseCoverUrl.value = ensureHttps(coverUrl)
     }
   } catch {
-    neteaseCoverUrl.value = ''
+    if (coverAbortController === controller) {
+      neteaseCoverUrl.value = ''
+    }
   } finally {
-    isCoverLoading.value = false
+    window.clearTimeout(timeoutId)
+    if (coverAbortController === controller) {
+      coverAbortController = null
+      isCoverLoading.value = false
+    }
   }
+}
+
+function scheduleNeteaseCoverLoad() {
+  coverObserver?.disconnect()
+  coverObserver = null
+
+  if (!resolvedNeteaseSongId.value) {
+    neteaseCoverUrl.value = ''
+    return
+  }
+
+  if (coverFetchActivated.value || typeof IntersectionObserver === 'undefined' || !cardElement.value) {
+    coverFetchActivated.value = true
+    void loadNeteaseCover()
+    return
+  }
+
+  coverObserver = new IntersectionObserver((entries) => {
+    if (!entries.some((entry) => entry.isIntersecting)) return
+    coverObserver?.disconnect()
+    coverObserver = null
+    coverFetchActivated.value = true
+    void loadNeteaseCover()
+  }, { rootMargin: '300px 0px' })
+  coverObserver.observe(cardElement.value)
 }
 
 async function loadNeteaseAudioUrl() {
@@ -677,7 +717,7 @@ watch(lyricSourceKey, () => {
 
 watch(resolvedNeteaseSongId, () => {
   if (audioElement.value) {
-    void loadNeteaseCover()
+    scheduleNeteaseCoverLoad()
   } else {
     neteaseCoverUrl.value = ''
   }
@@ -688,7 +728,7 @@ onMounted(() => {
     audioElement.value.volume = volume.value
   }
 
-  void loadNeteaseCover()
+  scheduleNeteaseCoverLoad()
 
   if (props.autoplay && canPlay.value) {
     void playAudio()
@@ -696,6 +736,11 @@ onMounted(() => {
 })
 
 onBeforeUnmount(() => {
+  coverObserver?.disconnect()
+  coverObserver = null
+  coverAbortController?.abort()
+  coverAbortController = null
+
   const audio = audioElement.value
   if (audio && activeSongCardAudio === audio) {
     activeSongCardAudio = null
@@ -707,6 +752,7 @@ onBeforeUnmount(() => {
 
 <template>
   <section
+    ref="songCardRoot"
     class="song-card"
     :class="{ 'is-playable': canPlay, 'is-playing': isPlaying }"
     :aria-label="ariaLabel"
@@ -1595,6 +1641,28 @@ onBeforeUnmount(() => {
     grid-template-columns: 34px minmax(0, 1fr) 34px;
     gap: 4px;
     font-size: 0.68rem;
+  }
+}
+
+/* Touch: grow the hit areas to ~44px without changing what is drawn. */
+@media (pointer: coarse) {
+  .song-card-play-button,
+  .song-card-volume-button {
+    position: relative;
+  }
+
+  .song-card-play-button::after,
+  .song-card-volume-button::after {
+    position: absolute;
+    inset: -7px;
+    border-radius: inherit;
+    content: '';
+  }
+
+  .song-card-progress,
+  .song-card-volume-slider {
+    height: 32px;
+    margin-block: -8px;
   }
 }
 

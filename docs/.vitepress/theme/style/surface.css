@@ -1,4 +1,4 @@
-/* Flat frosted surface tokens: blur, tint, border, and shadow without directional light layers. */
+/* Flat frosted surface tokens with a unified 5-level Key + Ambient shadow elevation system. */
 :root {
   /* 圆角阶梯：组件只引用这些档位，不再手写像素值。≤767px 时 sm/md/lg/xl 各缩一档。 */
   --aya-radius-xs: 6px;
@@ -8,14 +8,27 @@
   --aya-radius-xl: 28px;
   --aya-radius-pill: 999px;
 
-  /* 阴影层级：1 静止内容块（代码块等）· 2 卡片 · 3 浮动窗口（侧栏、导航胶囊）· 4 弹层（搜索、菜单） */
-  --aya-elevation-1:
-    0 0 0 1px color-mix(in srgb, var(--vp-c-divider) 70%, transparent),
-    0 1px 2px rgb(92 102 114 / 4%),
-    0 6px 16px rgb(92 102 114 / 5%);
-  --aya-elevation-2: var(--aya-shadow-card-feather), var(--aya-shadow-card-depth);
-  --aya-elevation-3: var(--aya-shadow-nav-feather), var(--aya-shadow-sidebar-window);
-  --aya-elevation-4: var(--aya-shadow-menu-feather), var(--aya-shadow-menu);
+  /* 五级物理海拔阴影（近处接触影 Key Shadow + 远处漫反射影 Ambient Shadow，取消厚重描边与彩色光晕）：
+     1 内嵌内容块 · 2 交互卡片 · 3 悬浮常驻界面（与卡片悬停抬升）· 4 下拉/面板/浮窗/抽屉 · 5 搜索与顶层弹窗 */
+  --aya-shadow-1-key: 0 1px 2px rgb(24 32 46 / 5%);
+  --aya-shadow-1-ambient: 0 2px 6px rgb(24 32 46 / 4%);
+  --aya-elevation-1: var(--aya-shadow-1-key), var(--aya-shadow-1-ambient);
+
+  --aya-shadow-2-key: 0 2px 4px rgb(24 32 46 / 5.5%);
+  --aya-shadow-2-ambient: 0 8px 20px -3px rgb(24 32 46 / 8.5%);
+  --aya-elevation-2: var(--aya-shadow-2-key), var(--aya-shadow-2-ambient);
+
+  --aya-shadow-3-key: 0 4px 10px -1px rgb(24 32 46 / 7%);
+  --aya-shadow-3-ambient: 0 14px 32px -5px rgb(24 32 46 / 11.5%);
+  --aya-elevation-3: var(--aya-shadow-3-key), var(--aya-shadow-3-ambient);
+
+  --aya-shadow-4-key: 0 8px 18px -3px rgb(24 32 46 / 9%);
+  --aya-shadow-4-ambient: 0 24px 52px -8px rgb(24 32 46 / 15%);
+  --aya-elevation-4: var(--aya-shadow-4-key), var(--aya-shadow-4-ambient);
+
+  --aya-shadow-5-key: 0 12px 26px -4px rgb(24 32 46 / 11%);
+  --aya-shadow-5-ambient: 0 34px 72px -10px rgb(24 32 46 / 18.5%);
+  --aya-elevation-5: var(--aya-shadow-5-key), var(--aya-shadow-5-ambient);
 
   --aya-surface-bg: rgb(255 255 255 / 26%);
   --aya-surface-bg-strong: rgb(255 255 255 / 64%);
@@ -30,13 +43,13 @@
   --aya-surface-inverse-bg: rgb(28 34 42 / 86%);
   --aya-surface-inverse-text: #fff;
   --aya-card-surface-bg: var(--vp-c-bg);
-  --aya-card-outline-shadow: 0 0 0 1px color-mix(in srgb, var(--vp-c-divider) 62%, transparent);
-  --aya-card-hover-outline-shadow: 0 0 0 1px color-mix(in srgb, var(--vp-c-brand-1) 28%, transparent);
+  --aya-card-outline-shadow: 0 0 0 0 transparent;
+  --aya-card-hover-outline-shadow: 0 0 0 0 transparent;
   --aya-example-surface-bg: color-mix(in srgb, var(--vp-c-bg) 91%, var(--vp-c-bg-soft));
   --aya-example-surface-border: color-mix(in srgb, var(--vp-c-divider) 34%, transparent);
   --aya-example-surface-divider: color-mix(in srgb, var(--vp-c-divider) 48%, transparent);
-  --aya-example-surface-shadow: 0 18px 42px rgb(92 102 114 / 10%);
-  --aya-example-surface-feather: 0 0 28px 7px rgb(92 102 114 / 4.5%);
+  --aya-example-surface-shadow: var(--aya-shadow-1-ambient);
+  --aya-example-surface-feather: var(--aya-shadow-1-key);
 
   --aya-frosted-blur-lg: blur(24px);
   --aya-frosted-blur-md: blur(14px);
@@ -44,24 +57,24 @@
   --aya-frosted-blur-panel: blur(30px);
   --aya-frosted-blur-backdrop: blur(4px);
 
-  --aya-shadow-nav: 0 12px 28px rgb(0 0 0 / 7%);
-  --aya-shadow-nav-feather: 0 0 14px 4px rgb(0 0 0 / 4%);
-  --aya-shadow-pill-feather: 0 0 12px 3px rgb(0 0 0 / 3.5%);
-  --aya-shadow-menu: 0 22px 54px rgb(0 0 0 / 9%);
-  --aya-shadow-menu-feather: 0 0 26px 8px rgb(0 0 0 / 7%);
-  --aya-shadow-card-feather: 0 0 14px 4px rgb(0 0 0 / 3.5%);
-  --aya-shadow-card-depth: 0 14px 34px rgb(92 102 114 / 15%);
-  --aya-shadow-sidebar-window: 0 18px 42px rgb(92 102 114 / 18%);
-  --aya-shadow-search-panel: 0 34px 90px rgb(54 87 113 / 18%);
-  --aya-shadow-search-control: 0 14px 34px rgb(54 87 113 / 13%);
-  --aya-shadow-search-result: 0 8px 18px rgb(54 87 113 / 7%);
+  --aya-shadow-nav: var(--aya-shadow-3-ambient);
+  --aya-shadow-nav-feather: var(--aya-shadow-3-key);
+  --aya-shadow-pill-feather: var(--aya-shadow-1-key);
+  --aya-shadow-menu: var(--aya-shadow-4-ambient);
+  --aya-shadow-menu-feather: var(--aya-shadow-4-key);
+  --aya-shadow-card-feather: var(--aya-shadow-2-key);
+  --aya-shadow-card-depth: var(--aya-shadow-2-ambient);
+  --aya-shadow-sidebar-window: var(--aya-shadow-3-ambient);
+  --aya-shadow-search-panel: var(--aya-elevation-5);
+  --aya-shadow-search-control: var(--aya-elevation-1);
+  --aya-shadow-search-result: var(--aya-elevation-1);
 
   --aya-search-backdrop-bg: rgb(247 250 253 / 10%);
   --aya-search-text-soft: rgb(61 72 85 / 72%);
   --aya-search-mark-bg: rgb(var(--aya-c-ui-accent-rgb) / 68%);
   --aya-search-mark-text: #1d4258;
 
-  --aya-nav-shadow-band-height: calc(var(--vp-nav-height, 64px) + 14px);
+  --aya-nav-shadow-band-height: calc(var(--vp-nav-height, 64px) + 24px);
   --aya-nav-shadow-band-bg: linear-gradient(
     to bottom,
     rgb(74 83 96 / 14%) 0%,
@@ -81,10 +94,25 @@
 }
 
 .dark {
-  --aya-elevation-1:
-    0 0 0 1px color-mix(in srgb, var(--vp-c-divider) 80%, transparent),
-    0 1px 2px rgb(0 0 0 / 12%),
-    0 6px 16px rgb(0 0 0 / 16%);
+  --aya-shadow-1-key: 0 1px 2px rgb(4 7 12 / 28%);
+  --aya-shadow-1-ambient: 0 3px 8px rgb(4 7 12 / 20%);
+  --aya-elevation-1: var(--aya-shadow-1-key), var(--aya-shadow-1-ambient);
+
+  --aya-shadow-2-key: 0 2px 5px rgb(4 7 12 / 34%);
+  --aya-shadow-2-ambient: 0 10px 24px -3px rgb(4 7 12 / 32%);
+  --aya-elevation-2: var(--aya-shadow-2-key), var(--aya-shadow-2-ambient);
+
+  --aya-shadow-3-key: 0 4px 12px -1px rgb(4 7 12 / 42%);
+  --aya-shadow-3-ambient: 0 16px 36px -5px rgb(4 7 12 / 40%);
+  --aya-elevation-3: var(--aya-shadow-3-key), var(--aya-shadow-3-ambient);
+
+  --aya-shadow-4-key: 0 8px 20px -3px rgb(4 7 12 / 50%);
+  --aya-shadow-4-ambient: 0 26px 56px -8px rgb(4 7 12 / 48%);
+  --aya-elevation-4: var(--aya-shadow-4-key), var(--aya-shadow-4-ambient);
+
+  --aya-shadow-5-key: 0 12px 28px -4px rgb(4 7 12 / 56%);
+  --aya-shadow-5-ambient: 0 36px 76px -10px rgb(4 7 12 / 56%);
+  --aya-elevation-5: var(--aya-shadow-5-key), var(--aya-shadow-5-ambient);
 
   --aya-surface-bg: rgb(9 13 20 / 48%);
   --aya-surface-bg-strong: rgb(18 24 34 / 62%);
@@ -98,25 +126,25 @@
   --aya-surface-selected: #f8fbff;
   --aya-surface-inverse-bg: rgb(17 24 35 / 92%);
   --aya-surface-inverse-text: #fff;
-  --aya-card-outline-shadow: 0 0 0 1px color-mix(in srgb, var(--vp-c-divider) 42%, transparent);
-  --aya-card-hover-outline-shadow: 0 0 0 1px color-mix(in srgb, var(--vp-c-brand-1) 22%, transparent);
+  --aya-card-outline-shadow: 0 0 0 0 transparent;
+  --aya-card-hover-outline-shadow: 0 0 0 0 transparent;
   --aya-example-surface-bg: color-mix(in srgb, var(--vp-c-bg) 86%, var(--vp-c-bg-soft));
   --aya-example-surface-border: color-mix(in srgb, var(--vp-c-divider) 42%, transparent);
   --aya-example-surface-divider: color-mix(in srgb, var(--vp-c-divider) 54%, transparent);
-  --aya-example-surface-shadow: 0 18px 44px rgb(0 0 0 / 30%);
-  --aya-example-surface-feather: 0 0 30px 8px rgb(0 0 0 / 16%);
+  --aya-example-surface-shadow: var(--aya-shadow-1-ambient);
+  --aya-example-surface-feather: var(--aya-shadow-1-key);
 
-  --aya-shadow-nav: 0 14px 32px rgb(0 0 0 / 30%);
-  --aya-shadow-nav-feather: 0 0 16px 4px rgb(0 0 0 / 16%);
-  --aya-shadow-pill-feather: 0 0 12px 3px rgb(0 0 0 / 12%);
-  --aya-shadow-menu: 0 22px 54px rgb(0 0 0 / 34%);
-  --aya-shadow-menu-feather: 0 0 26px 8px rgb(0 0 0 / 22%);
-  --aya-shadow-card-feather: 0 0 16px 5px rgb(0 0 0 / 16%);
-  --aya-shadow-card-depth: 0 14px 36px rgb(0 0 0 / 36%);
-  --aya-shadow-sidebar-window: 0 18px 44px rgb(0 0 0 / 42%);
-  --aya-shadow-search-panel: 0 34px 90px rgb(0 0 0 / 42%);
-  --aya-shadow-search-control: 0 14px 34px rgb(0 0 0 / 24%);
-  --aya-shadow-search-result: 0 8px 18px rgb(0 0 0 / 18%);
+  --aya-shadow-nav: var(--aya-shadow-3-ambient);
+  --aya-shadow-nav-feather: var(--aya-shadow-3-key);
+  --aya-shadow-pill-feather: var(--aya-shadow-1-key);
+  --aya-shadow-menu: var(--aya-shadow-4-ambient);
+  --aya-shadow-menu-feather: var(--aya-shadow-4-key);
+  --aya-shadow-card-feather: var(--aya-shadow-2-key);
+  --aya-shadow-card-depth: var(--aya-shadow-2-ambient);
+  --aya-shadow-sidebar-window: var(--aya-shadow-3-ambient);
+  --aya-shadow-search-panel: var(--aya-elevation-5);
+  --aya-shadow-search-control: var(--aya-elevation-1);
+  --aya-shadow-search-result: var(--aya-elevation-1);
 
   --aya-search-backdrop-bg: rgb(5 9 14 / 22%);
   --aya-search-text-soft: rgb(220 230 242 / 72%);

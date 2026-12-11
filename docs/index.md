@@ -24,8 +24,8 @@ homeCourseGroups:
             link: /Y4S1/MC/MC-README.md
           - text: 高阶数字通信 ADC
             link: /Y4S1/ADC/ADC-README.md
-          - text: 信息安全 IS
-            link: /Y4S1/IS/IS-README.md
+          - text: 纠错编码 CC
+            link: /Y4S1/CC/CC-README.md
             variant: alt
 
   - id: y3

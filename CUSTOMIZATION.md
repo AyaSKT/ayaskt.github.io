@@ -103,6 +103,14 @@ export function customEnhanceApp({ app, router }: EnhanceAppContext) {
 }
 ```
 
+### 1.5 React 组件与站点提示
+
+在 Vue 中用 `theme/components/ReactIsland.vue` 挂载 React 组件。`loader` 接收动态导入函数，`componentProps` 变化时更新同一个 React 根节点。可用 `tag`、`wrapperClass` 和 `wrapperStyle` 设置容器，在 `#fallback` 中提供首次渲染的占位内容。
+
+`theme/react/toast-bus.ts` 导出的 `showSiteToast(message, options?)` 可以从 Vue 或 React 调用。选项包括 `type`（`default`、`success`、`info`、`warning`、`error`）、`description`、`duration`（毫秒）和 `id`。页面顶部的 `SiteToaster` 挂载后会依次处理等待中的提示。
+
+Liquid Glass 上游组件位于 `theme/components/liquid-glass/`。通过组件公开的 props、`className` 和 `--glass-tint` 定制外观，键盘焦点使用 `aya-glass-focus`。Tailwind 类名扫描覆盖 `theme/react/` 和 Liquid Glass 组件目录。
+
 ---
 
 ## 2. 动画接口
@@ -156,6 +164,7 @@ JS 动画令牌（由 `theme/motion-tokens.ts` 在运行时读取，同样可在
 | `--dur-sidebar-collapse` | 0.26s | 侧栏分组展开折叠 | `sidebar-motion.ts` |
 | `--dur-sidebar-indicator` | 0.38s | 侧栏活跃指示器滑动 | `sidebar-window.css` |
 | `--dur-outline-out` / `--dur-outline-in` | 0.14s / 0.26s | 大纲跳转正文淡出 / 淡入 | `outline-jump-motion.ts` |
+| `--dur-overscroll-return` / `--ease-overscroll-return` | 0.52s / cubic-bezier(0.16, 1, 0.3, 1) | 页面顶端 / 底端弹性回弹松手后的复位。原生回弹已用 `overscroll-behavior-y: none` 关闭，位移写进内容层的 `translate`，液态玻璃才能在回弹中逐帧重新取样 | `overscroll-bounce.ts` |
 | `--dur-timeline-enter` / `--dur-timeline-exit` | 0.78s / 0.26s | 时间线卡片由虚到实对焦入场、失焦离场；抬头标题逐字对焦也按它缩放 | `TimelinePage.vue` |
 | `--dur-timeline-stagger` / `--dur-timeline-lead` | 0.07s / 0.36s | 同批卡片的错峰间隔；首屏卡片等抬头起势的提前量（统计数字也从这里开始滚动） | `TimelinePage.vue` |
 | `--dur-timeline-rail` | 1.2s | 点线底轨自上而下描出 | `TimelinePage.vue` |
@@ -258,7 +267,8 @@ window.addEventListener('vt-transition-done', () => { /* 重新初始化依赖 D
 | `style/surface.css` | `--aya-surface-*`、`--aya-frosted-blur-*`、`--aya-shadow-*`、`--aya-search-*` | 全站毛玻璃表面、模糊半径梯度（sm/md/lg/panel/backdrop）、阴影体系 |
 | `style/surface.css` | `--aya-radius-{xs,sm,md,lg,xl,pill}`、`--aya-elevation-{1..4}` | 圆角阶梯（6/12/16/20/28/999px，≤767px 时 sm/md/lg/xl 缩为 10/14/16/22px）与阴影层级（1 静止内容块如代码块 · 2 卡片 · 3 浮动窗口 · 4 弹层）；新组件应引用这些档位而非手写数值 |
 | `style/sidebar-window.css` | `--aya-sidebar-*` | 侧栏浮窗：背景、圆角（`--aya-sidebar-radius`）、版心对齐间距（`--aya-sidebar-gutter`）、活跃色、毛玻璃 |
-| `style/nav-tabs.css` | `--aya-nav-tab-*`、`--aya-nav-menu-*`、`--aya-nav-pill-*` | 导航胶囊与下拉菜单 |
+| `style/nav-tabs.css` | `--aya-nav-tab-*`、`--aya-nav-menu-*`、`--aya-nav-pill-*` | 思维导图工具栏与 VitePress 原生浮层 |
+| `style/liquid-glass.css` | `--aya-glass-focus-color` | Liquid Glass 控件的键盘焦点轮廓 |
 | `style/reading-mode.css` | `--aya-reading-mode-*` | 纯净阅读模式 |
 | `custom.css` | `--aya-c-definition-*`、`--aya-c-warning-*`、`--aya-card-*` | 学术 callout 与卡片 |
 

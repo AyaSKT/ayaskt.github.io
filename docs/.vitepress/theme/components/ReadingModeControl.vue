@@ -1,11 +1,13 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, onUnmounted, reactive, ref, watch, watchEffect } from 'vue'
+import { useMediaQuery } from '@vueuse/core'
 import { useData, useRoute } from 'vitepress'
+import ReactIsland from './ReactIsland.vue'
+import { showSiteToast } from '../react/toast-bus'
 
 type Region = 'nav' | 'sidebar' | 'aside'
 
 const HIDE_DELAY_MS = 300
-const TOAST_DURATION_MS = 1800
 const SHAKE_DURATION_MS = 420
 
 const route = useRoute()
@@ -14,7 +16,11 @@ const { frontmatter, page } = useData()
 const active = ref(false)
 const isPortrait = ref(false)
 const isShaking = ref(false)
-const buttonRef = ref<HTMLButtonElement | null>(null)
+const control = ref<HTMLElement | null>(null)
+const exitControl = ref<HTMLElement | null>(null)
+const mobile = useMediaQuery('(width < 768px)')
+const loadButton = () => import('../react/ReadingModeButtonIsland')
+const loadExitButton = () => loadButton().then(({ ReadingModeExitButton }) => ({ default: ReadingModeExitButton }))
 
 const visibleRegions = reactive<Record<Region, boolean>>({
   nav: false,
@@ -26,13 +32,6 @@ const armedRegions = reactive<Record<Region, boolean>>({
   nav: true,
   sidebar: true,
   aside: true,
-})
-
-const toast = reactive({
-  visible: false,
-  text: '',
-  x: 0,
-  y: 0,
 })
 
 const regionClassMap: Record<Region, string> = {
@@ -48,8 +47,8 @@ const surfaceSelectors: Record<Region, string> = {
 }
 
 const hideTimers = new Map<Region, number>()
-let toastTimer = 0
 let shakeTimer = 0
+let shakeFrame = 0
 let mediaQuery: MediaQueryList | undefined
 let detachSurfaceListeners: Array<() => void> = []
 
@@ -83,13 +82,6 @@ const buttonTitle = computed(() => {
   if (!pageAllowsReading.value) return '本页未启用纯净阅读模式'
   return effectiveActive.value ? '退出纯净阅读模式' : '进入纯净阅读模式'
 })
-
-const buttonLabel = computed(() => buttonTitle.value)
-
-const toastStyle = computed(() => ({
-  left: `${toast.x}px`,
-  top: `${toast.y}px`,
-}))
 
 function updatePortraitState() {
   if (typeof window === 'undefined') return
@@ -148,31 +140,12 @@ function leaveHotZone(region: Region) {
   hideRegionSoon(region)
 }
 
-function showToast(event: MouseEvent, text: string) {
-  const fallbackRect = buttonRef.value?.getBoundingClientRect()
-  const x = Number.isFinite(event.clientX)
-    ? event.clientX
-    : (fallbackRect ? fallbackRect.left + fallbackRect.width / 2 : window.innerWidth / 2)
-  const y = Number.isFinite(event.clientY)
-    ? event.clientY
-    : (fallbackRect ? fallbackRect.bottom + 10 : 72)
-
-  toast.text = text
-  toast.x = x + 12
-  toast.y = y + 14
-  toast.visible = true
-
-  window.clearTimeout(toastTimer)
-  toastTimer = window.setTimeout(() => {
-    toast.visible = false
-  }, TOAST_DURATION_MS)
-}
-
 function shakeButton() {
   window.clearTimeout(shakeTimer)
+  window.cancelAnimationFrame(shakeFrame)
   isShaking.value = false
 
-  window.requestAnimationFrame(() => {
+  shakeFrame = window.requestAnimationFrame(() => {
     isShaking.value = true
     shakeTimer = window.setTimeout(() => {
       isShaking.value = false
@@ -180,29 +153,50 @@ function shakeButton() {
   })
 }
 
-function rejectWithFeedback(event: MouseEvent, text: string) {
+function rejectWithFeedback(text: string) {
   shakeButton()
-  showToast(event, text)
+  showSiteToast(text, { type: 'info', duration: 1800 })
 }
 
-function onToggle(event: MouseEvent) {
+function exitReadingMode() {
+  active.value = false
+  clearVisibleRegions()
+  resetRegionArming()
+  void nextTick(() => control.value?.querySelector('button')?.focus({ preventScroll: true }))
+}
+
+function onToggle() {
   if (isHome.value) {
-    rejectWithFeedback(event, '这里似乎没有可以隐藏的内容...')
+    rejectWithFeedback('这里似乎没有可以隐藏的内容...')
     return
   }
 
   if (!canUseReadingMode.value) {
-    rejectWithFeedback(event, '本页未启用纯净阅读模式')
+    rejectWithFeedback('本页未启用纯净阅读模式')
     return
   }
 
-  active.value = !active.value
-  if (active.value) {
-    prepareActiveSession()
+  if (effectiveActive.value) {
+    exitReadingMode()
   } else {
-    clearVisibleRegions()
-    resetRegionArming()
+    active.value = true
+    prepareActiveSession()
   }
+}
+
+function onEscape(event: KeyboardEvent) {
+  if (event.key !== 'Escape' || event.defaultPrevented || !effectiveActive.value) return
+
+  const focused = document.activeElement
+  if (
+    (focused instanceof HTMLElement && focused.isContentEditable) ||
+    focused?.closest('input, select, textarea, [role="dialog"], [role="menu"]') ||
+    [...document.querySelectorAll('.VPLocalSearchBox[aria-expanded="true"], .DocSearch-Modal, dialog[open], [role="dialog"][aria-modal="true"]')]
+      .some((element) => element.getClientRects().length > 0)
+  ) return
+
+  event.preventDefault()
+  exitReadingMode()
 }
 
 function detachSurfaces() {
@@ -255,10 +249,23 @@ watch([effectiveActive, () => route.path], () => {
   void nextTick(syncSurfaceListeners)
 }, { immediate: true })
 
-watchEffect(() => {
+watch(effectiveActive, (enabled, _, onCleanup) => {
+  if (!enabled) return
+  exitControl.value?.querySelector('button')?.focus({ preventScroll: true })
+  window.addEventListener('keydown', onEscape)
+  onCleanup(() => window.removeEventListener('keydown', onEscape))
+}, { flush: 'post' })
+
+watchEffect((onCleanup) => {
   if (typeof document === 'undefined') return
 
   const root = document.documentElement
+  const nav = control.value?.closest<HTMLElement>('.VPNavBar')
+  if (nav && effectiveActive.value && !visibleRegions.nav && !nav.inert) {
+    nav.inert = true
+    onCleanup(() => { nav.inert = false })
+  }
+
   root.classList.toggle('reading-mode-active', effectiveActive.value)
 
   ;(Object.keys(regionClassMap) as Region[]).forEach((region) => {
@@ -273,7 +280,7 @@ onMounted(() => {
 })
 
 onUnmounted(() => {
-  window.clearTimeout(toastTimer)
+  window.cancelAnimationFrame(shakeFrame)
   window.clearTimeout(shakeTimer)
   hideTimers.forEach((timer) => window.clearTimeout(timer))
   hideTimers.clear()
@@ -287,37 +294,40 @@ onUnmounted(() => {
 <template>
   <div
     v-if="showControl"
+    ref="control"
     class="reading-mode-control"
-    :class="{ 'is-active': effectiveActive, 'is-shaking': isShaking }"
+    :class="{ 'is-shaking': isShaking }"
   >
-    <button
-      ref="buttonRef"
-      class="reading-mode-button"
-      type="button"
-      :title="buttonTitle"
-      :aria-label="buttonLabel"
-      :aria-pressed="effectiveActive"
-      @click="onToggle"
+    <ReactIsland
+      tag="span"
+      :loader="loadButton"
+      :component-props="{ active: effectiveActive, mobile, label: buttonTitle, onToggle }"
     >
-      <svg
-        class="reading-mode-icon"
-        viewBox="0 0 1024 1024"
-        xmlns="http://www.w3.org/2000/svg"
-        aria-hidden="true"
-        focusable="false"
-      >
-        <path d="M859.136 51.712h-253.952c-38.4 0-72.704 19.456-93.184 48.64-20.48-29.184-54.784-48.64-93.184-48.64H164.864C102.4 51.712 51.2 102.912 51.2 165.376v627.2c0 62.976 51.2 113.664 113.664 113.664h211.456c32.256 41.472 81.92 65.536 135.168 65.536 52.736 0 102.4-24.576 135.168-65.536h211.456c62.976 0 113.664-51.2 113.664-113.664V165.376c1.024-62.464-50.176-113.664-112.64-113.664zM931.84 792.576c0 39.936-32.768 72.704-72.704 72.704h-222.208c-6.656 0-13.312 3.584-16.896 8.704-24.576 35.328-64.512 56.832-107.52 56.832s-83.456-20.992-107.52-56.832c-3.584-5.632-10.24-8.704-16.896-8.704H165.888c-39.936 0-72.704-32.768-72.704-72.704V165.376c0-39.936 32.768-72.704 72.704-72.704H419.84c39.936 0 72.704 32.768 72.704 72.704V629.76c0 11.264 9.216 20.48 20.48 20.48s20.48-9.216 20.48-20.48V165.376c0-39.936 32.768-72.704 72.704-72.704H860.16c39.936 0 72.704 32.768 72.704 72.704v627.2z" fill="currentColor" />
-        <path d="M367.104 241.152H215.04c-11.264 0-20.48 9.216-20.48 20.48s9.216 20.48 20.48 20.48h151.552c11.264 0 20.48-9.216 20.48-20.48s-8.704-20.48-19.968-20.48zM367.104 457.216H215.04c-11.264 0-20.48 9.216-20.48 20.48s9.216 20.48 20.48 20.48h151.552c11.264 0 20.48-9.216 20.48-20.48s-8.704-20.48-19.968-20.48zM367.104 672.768H215.04c-11.264 0-20.48 9.216-20.48 20.48s9.216 20.48 20.48 20.48h151.552c11.264 0 20.48-9.216 20.48-20.48 0.512-11.264-8.704-20.48-19.968-20.48zM807.936 241.152h-151.552c-11.264 0-20.48 9.216-20.48 20.48s9.216 20.48 20.48 20.48h151.552c11.264 0 20.48-9.216 20.48-20.48s-9.216-20.48-20.48-20.48zM807.936 457.216h-151.552c-11.264 0-20.48 9.216-20.48 20.48s9.216 20.48 20.48 20.48h151.552c11.264 0 20.48-9.216 20.48-20.48s-9.216-20.48-20.48-20.48zM807.936 672.768h-151.552c-11.264 0-20.48 9.216-20.48 20.48s9.216 20.48 20.48 20.48h151.552c11.264 0 20.48-9.216 20.48-20.48s-9.216-20.48-20.48-20.48z" fill="currentColor" />
-      </svg>
-    </button>
+      <template #fallback>
+        <button
+          class="reading-mode-button aya-glass-fallback aya-nav-fallback-icon aya-glass-focus"
+          type="button"
+          :title="buttonTitle"
+          :aria-label="buttonTitle"
+          :aria-pressed="effectiveActive"
+          @click="onToggle"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <path d="M12 21H4V5h4a4 4 0 0 1 4 4 4 4 0 0 1 4-4h4v16h-8Zm0-12v12M6 10h3m-3 4h3m6-4h3m-3 4h3" />
+          </svg>
+        </button>
+      </template>
+    </ReactIsland>
 
     <Teleport to="body">
-      <div
-        v-if="toast.visible"
-        class="reading-mode-toast"
-        :style="toastStyle"
-      >
-        {{ toast.text }}
+      <div v-if="effectiveActive" ref="exitControl" class="reading-mode-exit">
+        <ReactIsland tag="span" :loader="loadExitButton" :component-props="{ onExit: exitReadingMode }">
+          <template #fallback>
+            <button class="reading-mode-exit-fallback aya-glass-fallback aya-glass-focus" type="button" @click="exitReadingMode">
+              退出阅读
+            </button>
+          </template>
+        </ReactIsland>
       </div>
 
       <div

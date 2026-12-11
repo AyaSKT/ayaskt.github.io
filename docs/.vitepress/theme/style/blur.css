@@ -21,30 +21,18 @@
         border-bottom-color: transparent !important;
     }
 
-    /* 搜索框透明 */
-    .DocSearch-Button {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        background-color: rgba(255, 255, 255, 0);
-        backdrop-filter: blur(10px);
-        -webkit-backdrop-filter: blur(10px);
-    }
-
-    .DocSearch-Button .DocSearch-Search-Icon,
-    .DocSearch-Button svg,
-    .DocSearch-Button .icon,
-    .DocSearch-Button [class^="vpi-"] {
-        flex: 0 0 auto;
-        margin: 0;
-    }
-
     /* Feature透明 */
     .VPFeature {
         border: 1px solid var(--aya-card-border);
-        box-shadow: var(--aya-card-outline), var(--aya-card-feather), var(--aya-card-shadow);
+        box-shadow: var(--aya-elevation-2);
         background: var(--aya-card-bg);
         background-color: var(--aya-card-bg);
+        transition: box-shadow 0.24s var(--ease-ios-fade);
+    }
+
+    .VPFeature:hover,
+    .VPFeature:focus-visible {
+        box-shadow: var(--aya-elevation-3);
     }
 
     /* 文档页侧边栏顶部透明 */
@@ -82,7 +70,10 @@
     box-shadow: none !important;
 }
 
-.VPNavBar:not(.screen-open)::before {
+/* Overlapping masks reduce the blur radius towards the bottom of the shadow band. */
+.VPNavBar:not(.screen-open)::before,
+.VPNavBar:not(.screen-open)::after,
+.VPNavBar:not(.screen-open) .wrapper::before {
     content: "";
     position: absolute;
     inset: 0 0 auto 0;
@@ -90,13 +81,64 @@
     height: var(--aya-nav-shadow-band-height);
     z-index: 0;
     pointer-events: none;
+    backdrop-filter: var(--aya-nav-blur-layer);
+    -webkit-backdrop-filter: var(--aya-nav-blur-layer);
+    mask-image: var(--aya-nav-blur-mask);
+    -webkit-mask-image: var(--aya-nav-blur-mask);
+}
+
+.VPNavBar:not(.screen-open)::before {
+    --aya-nav-blur-layer: blur(4px);
+    --aya-nav-blur-mask: linear-gradient(#000 60%, transparent);
     background: var(--aya-nav-shadow-band-bg);
-    box-shadow: none !important;
 }
 
 .VPNavBar:not(.screen-open)::after {
-    content: none !important;
-    display: none !important;
+    --aya-nav-blur-layer: blur(8px);
+    --aya-nav-blur-mask: linear-gradient(#000 35%, transparent 88%);
+}
+
+.VPNavBar:not(.screen-open) .wrapper::before {
+    --aya-nav-blur-layer: var(--aya-frosted-blur-md);
+    --aya-nav-blur-mask: linear-gradient(#000 15%, transparent 72%);
+}
+
+/* Tint-only proxy band for the nav glass snapshot (see components/nav/nav-glass-backdrop.ts).
+   The blur itself is handled on the GPU by GlassLayer's `blur` prop so we avoid 6 invisible
+   `backdrop-filter` GPU layers and 2D CPU blur passes on every scroll frame. */
+.aya-nav-glass-backdrop {
+    position: absolute;
+    inset: 0 0 auto;
+    height: var(--aya-nav-shadow-band-height);
+    background: var(--aya-nav-shadow-band-bg);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    mask-image: linear-gradient(transparent, transparent);
+    -webkit-mask-image: linear-gradient(transparent, transparent);
+    pointer-events: none;
+}
+
+.VPNav:has(.VPNavBar.screen-open) > .aya-nav-glass-backdrop,
+html.reading-mode-active .aya-nav-glass-backdrop {
+    display: none;
+}
+
+html.reading-mode-active .VPNavBar:not(.screen-open)::before,
+html.reading-mode-active .VPNavBar:not(.screen-open)::after,
+html.reading-mode-active .VPNavBar:not(.screen-open) .wrapper::before {
+    content: none;
+}
+
+@media print, (prefers-reduced-transparency: reduce) {
+    .VPNavBar:not(.screen-open)::before,
+    .VPNavBar:not(.screen-open)::after,
+    .VPNavBar:not(.screen-open) .wrapper::before {
+        content: none;
+    }
+
+    .aya-nav-glass-backdrop {
+        display: none;
+    }
 }
 
 .VPNavBar:not(.screen-open) .wrapper,
@@ -150,10 +192,8 @@
     padding: 0 12px;
     border: 1px solid var(--aya-surface-border);
     border-radius: 18px;
-    background: var(--aya-surface-bg-soft);
+    background: color-mix(in srgb, var(--vp-c-bg) 82%, var(--vp-c-bg-soft));
     box-shadow: var(--aya-shadow-search-control);
-    backdrop-filter: var(--aya-frosted-blur-md);
-    -webkit-backdrop-filter: var(--aya-frosted-blur-md);
     transition:
         border-color 0.22s var(--ease-ios-fade),
         box-shadow 0.22s var(--ease-ios-fade),
@@ -162,9 +202,7 @@
 
 .VPLocalSearchBox[aria-expanded="true"] .search-bar:focus-within {
     border-color: rgb(var(--aya-c-ui-accent-rgb) / 86%);
-    box-shadow:
-        0 0 0 3px rgb(var(--aya-c-ui-accent-rgb) / 18%),
-        0 18px 40px rgb(54 87 113 / 14%);
+    box-shadow: var(--aya-elevation-2);
 }
 
 .VPLocalSearchBox[aria-expanded="true"] .search-input {
@@ -207,10 +245,8 @@
     overflow: hidden;
     border: 1px solid var(--aya-surface-border-soft);
     border-radius: 18px;
-    background: var(--aya-surface-bg-soft);
+    background: color-mix(in srgb, var(--vp-c-bg) 82%, var(--vp-c-bg-soft));
     box-shadow: var(--aya-shadow-search-result);
-    backdrop-filter: var(--aya-frosted-blur-md);
-    -webkit-backdrop-filter: var(--aya-frosted-blur-md);
     transition:
         border-color 0.2s var(--ease-ios-fade),
         background 0.2s var(--ease-ios-fade),
@@ -218,12 +254,16 @@
         transform 0.2s var(--ease-ios-press);
 }
 
+.dark .VPLocalSearchBox[aria-expanded="true"] :is(.search-bar, .result) {
+    background: color-mix(in srgb, var(--vp-c-bg-soft) 78%, transparent);
+}
+
 .VPLocalSearchBox[aria-expanded="true"] .result:hover,
 .VPLocalSearchBox[aria-expanded="true"] .result.selected {
     transform: translateY(-1px);
     border-color: rgb(var(--aya-c-ui-accent-rgb) / 70%);
     background: var(--aya-surface-bg-hover);
-    box-shadow: 0 12px 26px rgb(54 87 113 / 12%);
+    box-shadow: var(--aya-elevation-2);
 }
 
 .VPLocalSearchBox[aria-expanded="true"] .result > div {
@@ -283,7 +323,7 @@
     border: 1px solid var(--aya-surface-border-soft);
     border-radius: 8px;
     background: var(--aya-surface-bg-soft);
-    box-shadow: 0 3px 10px rgb(54 87 113 / 8%);
+    box-shadow: var(--aya-elevation-1);
 }
 
 .VPLocalSearchBox[aria-expanded="true"] .no-results {
@@ -298,10 +338,12 @@
         height: 100dvh;
         border-radius: 0;
         border-width: 0;
-        padding: 12px;
+        padding:
+            calc(12px + env(safe-area-inset-top, 0px))
+            calc(12px + env(safe-area-inset-right, 0px))
+            calc(12px + env(safe-area-inset-bottom, 0px))
+            calc(12px + env(safe-area-inset-left, 0px));
         max-height: none;
-        backdrop-filter: var(--aya-frosted-blur-panel);
-        -webkit-backdrop-filter: var(--aya-frosted-blur-panel);
     }
 
     .VPLocalSearchBox[aria-expanded="true"] .search-bar {
@@ -320,9 +362,7 @@
 
 @media (prefers-reduced-transparency: reduce) {
     .VPLocalSearchBox[aria-expanded="true"] .backdrop,
-    .VPLocalSearchBox[aria-expanded="true"] .shell,
-    .VPLocalSearchBox[aria-expanded="true"] .search-bar,
-    .VPLocalSearchBox[aria-expanded="true"] .result {
+    .VPLocalSearchBox[aria-expanded="true"] .shell {
         backdrop-filter: none;
         -webkit-backdrop-filter: none;
     }
@@ -331,8 +371,7 @@
         background: var(--vp-c-bg);
     }
 
-    .VPLocalSearchBox[aria-expanded="true"] .result,
-    .VPLocalSearchBox[aria-expanded="true"] .search-bar {
+    :root .VPLocalSearchBox[aria-expanded="true"] :is(.search-bar, .result) {
         background: var(--vp-c-bg-soft);
     }
 }

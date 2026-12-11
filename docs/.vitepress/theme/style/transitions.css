@@ -255,11 +255,11 @@ html.vt-doc-to-doc::view-transition-new(root) {
 }
 
 /* ---- Button Tap Feedback ---- */
-a, button, .VPNavBarMenuLink, .VPLink {
+:is(a, button, .VPNavBarMenuLink, .VPLink):not(:where(.aya-glass-focus, [data-glass-host], [data-glass-ready], [data-glass-host] *)) {
   transition: transform 0.5s var(--ease-ios-spring);
 }
 
-a:active, button:active, .VPNavBarMenuLink:active, .VPLink:active {
+:is(a, button, .VPNavBarMenuLink, .VPLink):active:not(:where(.aya-glass-focus, [data-glass-host], [data-glass-ready], [data-glass-host] *)) {
   transition: transform var(--dur-tap) var(--ease-ios-press);
   transform: scale(0.94);
 }
@@ -328,5 +328,33 @@ a:active, button:active, .VPNavBarMenuLink:active, .VPLink:active {
   to {
     opacity: 1;
     transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ripple-ring {
+    display: none;
+    animation: none;
+  }
+
+  :is(a, button, .VPNavBarMenuLink, .VPLink):not(:where(.aya-glass-focus, [data-glass-host], [data-glass-ready], [data-glass-host] *)) {
+    transition: none;
+  }
+
+  :is(a, button, .VPNavBarMenuLink, .VPLink):active:not(:where(.aya-glass-focus, [data-glass-host], [data-glass-ready], [data-glass-host] *)) {
+    transform: none;
+    transition: none;
+  }
+
+  .VPLocalSearchBox .backdrop,
+  .VPLocalSearchBox .shell {
+    animation: none;
+  }
+
+  ::view-transition-group(*),
+  ::view-transition-image-pair(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
   }
 }

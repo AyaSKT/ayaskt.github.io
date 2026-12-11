@@ -173,15 +173,13 @@ function releaseActionFocus(event: MouseEvent) {
       <div v-if="hasFuriganaControl" class="lyric-card-top-actions">
         <button
           class="lyric-card-action lyric-card-furigana-toggle"
-          :class="{ 'is-active': isFuriganaVisible }"
           type="button"
+          :class="{ 'is-active': isFuriganaVisible }"
           :aria-pressed="isFuriganaVisible"
           :disabled="isFuriganaForced"
           :title="isFuriganaForced ? 'ふりがなを固定表示' : 'ふりがなを表示/非表示'"
           @click="toggleFurigana"
-        >
-          ふりがな
-        </button>
+        >ふりがな</button>
       </div>
 
       <div
@@ -325,29 +323,8 @@ function releaseActionFocus(event: MouseEvent) {
 }
 
 .lyric-card-action {
-  display: inline-grid;
-  place-items: center;
-  min-width: 30px;
-  height: 24px;
-  border: 0;
-  border-radius: 4px;
-  padding: 0 2px;
-  background: transparent;
-  color: var(--vp-c-text-3);
   font-family: 'Noto Sans SC', 'PingFang SC', sans-serif;
-  font-size: 12px;
-  font-weight: 600;
-  line-height: 1;
-  text-decoration: none;
-  white-space: nowrap;
-  transition:
-    opacity 0.18s ease,
-    transform 0.18s ease,
-    color 0.18s ease;
-}
-
-:global(.dark .lyric-card-action) {
-  color: var(--vp-c-text-3);
+  transition: opacity 0.18s ease, transform 0.18s ease;
 }
 
 .lyric-card-music-link {
@@ -377,20 +354,6 @@ function releaseActionFocus(event: MouseEvent) {
     transform 0.18s ease;
 }
 
-.lyric-card-action:hover,
-.lyric-card-action:focus-visible,
-.lyric-card-furigana-toggle.is-active {
-  color: var(--vp-c-brand-1);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
-:global(.dark .lyric-card-action:hover),
-:global(.dark .lyric-card-action:focus-visible),
-:global(.dark .lyric-card-furigana-toggle.is-active) {
-  color: var(--vp-c-brand-1);
-}
-
 .lyric-card-music-link:hover .lyric-card-music-icon,
 .lyric-card-music-link:focus-visible .lyric-card-music-icon {
   opacity: 1;
@@ -398,7 +361,7 @@ function releaseActionFocus(event: MouseEvent) {
 }
 
 .lyric-card-music-link:focus-visible {
-  outline: 2px solid color-mix(in srgb, var(--vp-c-brand-1) 76%, white);
+  outline: 2px solid var(--vp-c-brand-1);
   outline-offset: 2px;
 }
 
@@ -409,16 +372,31 @@ function releaseActionFocus(event: MouseEvent) {
   transform: translateY(0);
 }
 
-.lyric-card-action:focus-visible {
-  outline: 2px solid color-mix(in srgb, var(--vp-c-brand-1) 76%, white);
-  outline-offset: 2px;
-}
-
 .lyric-card-furigana-toggle {
+  min-height: 32px;
+  border: none;
+  background: transparent;
+  color: var(--vp-c-text-1);
+  font-size: 13px;
   cursor: pointer;
   opacity: 0;
   pointer-events: none;
   transform: translateY(-2px);
+}
+
+.lyric-card-furigana-toggle:is(:hover, .is-active) {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.lyric-card-furigana-toggle:disabled {
+  cursor: default;
+}
+
+.lyric-card-furigana-toggle:focus-visible {
+  outline: 2px solid var(--vp-c-brand-1);
+  outline-offset: 2px;
+  border-radius: 4px;
 }
 
 .lyric-card:hover .lyric-card-furigana-toggle,
@@ -428,10 +406,6 @@ function releaseActionFocus(event: MouseEvent) {
   opacity: 1;
   pointer-events: auto;
   transform: translateY(0);
-}
-
-.lyric-card-furigana-toggle:disabled {
-  cursor: default;
 }
 
 .lyric-card-footer {
@@ -542,7 +516,7 @@ function releaseActionFocus(event: MouseEvent) {
   }
 
   .lyric-card.has-top-rail .lyric-card-body {
-    padding-top: 28px;
+    padding-top: 44px;
     padding-right: 0;
   }
 
@@ -550,21 +524,15 @@ function releaseActionFocus(event: MouseEvent) {
     min-height: 0;
     padding-top: calc(var(--lyric-card-album-cover-size) + 12px);
   }
-
-  .lyric-card-furigana-toggle {
-    opacity: 1;
-    pointer-events: auto;
-    transform: translateY(0);
-  }
-
-  .lyric-card-music-link {
-    opacity: 1;
-    pointer-events: auto;
-    transform: translateY(0);
-  }
 }
 
-@media (hover: none), (pointer: coarse) {
+@media (max-width: 640px), (hover: none), (pointer: coarse) {
+  .lyric-card-furigana-toggle,
+  .lyric-card-music-link {
+    min-width: 44px;
+    min-height: 44px;
+  }
+
   .lyric-card-furigana-toggle,
   .lyric-card-music-link {
     opacity: 1;

@@ -1,18 +1,67 @@
 [
   {
+    "id": "adc-2026-12-c7e20e1c",
+    "period": "2026.12",
+    "course": "高阶数字通信 ADC",
+    "title": "Lecture 11 - 15",
+    "description": "呼唤春日的暴风雨 我大哭不止",
+    "image": "/timeline-covers/spring-storm-cover-3001ecb8d3-faded.webp",
+    "clearImage": "/timeline-covers/spring-storm-cover-3001ecb8d3-clear.webp",
+    "hasCover": true,
+    "imageAlt": "高阶数字通信 ADC 2026年12月笔记封面",
+    "imagePosition": "center",
+    "accent": "green",
+    "dateAccent": "green",
+    "noteMeta": "高阶数字通信 ADC · 2026年12月 · 5 篇笔记",
+    "updatedAt": "2026-12-11T06:23:53.000Z",
+    "notes": [
+      {
+        "title": "11 Demodulation and Detection",
+        "href": "/Y4S1/ADC/Lecture%2011.html",
+        "updatedAt": "2026-12-10T10:34:31.000Z",
+        "locked": true
+      },
+      {
+        "title": "12 BER Performance",
+        "href": "/Y4S1/ADC/Lecture%2012.html",
+        "updatedAt": "2026-12-10T10:52:21.000Z",
+        "locked": true
+      },
+      {
+        "title": "13 Eye Diagram and Pulse Shaping",
+        "href": "/Y4S1/ADC/Lecture%2013.html",
+        "updatedAt": "2026-12-11T06:14:50.000Z",
+        "locked": true
+      },
+      {
+        "title": "14 Channel Equalisation",
+        "href": "/Y4S1/ADC/Lecture%2014.html",
+        "updatedAt": "2026-12-11T06:17:10.000Z",
+        "locked": true
+      },
+      {
+        "title": "15 Orthogonal Frequency Division Multiplexing",
+        "href": "/Y4S1/ADC/Lecture%2015.html",
+        "updatedAt": "2026-12-11T06:23:53.000Z",
+        "locked": true
+      }
+    ]
+  },
+  {
     "id": "adc-2026-11-70b99638",
     "period": "2026.11",
     "course": "高阶数字通信 ADC",
-    "title": "Lecture 1 - 9 / 11 - 15",
+    "title": "Lecture 1 - 9",
     "description": "为了我自己，只是如此，就仅仅是如此而已。",
     "image": "/timeline-covers/1793780893664-b8108f6461-faded.webp",
+    "clearImage": "/timeline-covers/1793780893664-b8108f6461-clear.webp",
     "hasCover": true,
     "imageAlt": "高阶数字通信 ADC 2026年11月笔记封面",
     "imagePosition": "center",
     "accent": "amber",
     "dateAccent": "amber",
-    "noteMeta": "高阶数字通信 ADC · 2026年11月 · 12 篇笔记",
-    "updatedAt": "2026-11-05T08:41:57.000Z",
+    "noteMeta": "高阶数字通信 ADC · 2026年11月 · 7 篇笔记",
+    "updatedAt": "2026-11-04T14:58:31.000Z",
     "notes": [
       {
         "title": "1 Digital Communication System",
@@ -55,35 +104,77 @@
         "href": "/Y4S1/ADC/Lecture%209.html",
         "updatedAt": "2026-11-04T14:58:31.000Z",
         "locked": true
-      },
+      }
+    ]
+  },
+  {
+    "id": "cc-2026-11-5c79cdfd",
+    "period": "2026.11",
+    "course": "CC",
+    "title": "Lecture 1 - 6",
+    "description": "编码理论 Coding Theory",
+    "image": "/timeline-covers/communication-coding-chain-1e85ce37a9-faded.webp",
+    "clearImage": "/timeline-covers/communication-coding-chain-1e85ce37a9-clear.webp",
+    "hasCover": true,
+    "imageAlt": "CC 2026年11月笔记封面",
+    "imagePosition": "center",
+    "accent": "purple",
+    "dateAccent": "amber",
+    "noteMeta": "CC · 2026年11月 · 9 篇笔记",
+    "updatedAt": "2026-11-06T09:27:10.000Z",
+    "notes": [
       {
-        "title": "11 Demodulation and Detection",
-        "href": "/Y4S1/ADC/Lecture%2011.html",
-        "updatedAt": "2026-11-05T01:47:12.000Z",
+        "title": "1 Introduction to Coding Theory",
+        "href": "/Y4S1/CC/Lecture%201.html",
+        "updatedAt": "2026-11-06T09:20:19.000Z",
         "locked": true
       },
       {
-        "title": "12 BER Performance",
-        "href": "/Y4S1/ADC/Lecture%2012.html",
-        "updatedAt": "2026-11-05T03:23:38.000Z",
+        "title": "2 Detection, Correction and Decoding",
+        "href": "/Y4S1/CC/Lecture%202.html",
+        "updatedAt": "2026-11-06T09:20:19.000Z",
         "locked": true
       },
       {
-        "title": "13 Eye Diagram and Pulse Shaping",
-        "href": "/Y4S1/ADC/Lecture%2013.html",
-        "updatedAt": "2026-11-05T05:56:05.000Z",
+        "title": "3 Finite Fields",
+        "href": "/Y4S1/CC/Lecture%203.html",
+        "updatedAt": "2026-11-06T09:22:03.000Z",
         "locked": true
       },
       {
-        "title": "14 Channel Equalisation",
-        "href": "/Y4S1/ADC/Lecture%2014.html",
-        "updatedAt": "2026-11-05T07:18:49.000Z",
+        "title": "4-1 Linear Code Fundamentals",
+        "href": "/Y4S1/CC/Lecture%204-1.html",
+        "updatedAt": "2026-11-06T09:22:03.000Z",
         "locked": true
       },
       {
-        "title": "15 Orthogonal Frequency Division Multiplexing",
-        "href": "/Y4S1/ADC/Lecture%2015.html",
-        "updatedAt": "2026-11-05T08:41:57.000Z",
+        "title": "4-2 Generator Matrices, Parity-Check Matrices and Equivalent Codes",
+        "href": "/Y4S1/CC/Lecture%204-2.html",
+        "updatedAt": "2026-11-06T09:23:31.000Z",
+        "locked": true
+      },
+      {
+        "title": "4-3 Encoding and Decoding of Linear Codes",
+        "href": "/Y4S1/CC/Lecture%204-3.html",
+        "updatedAt": "2026-11-06T09:23:31.000Z",
+        "locked": true
+      },
+      {
+        "title": "5-1 Bounds and Classical Codes",
+        "href": "/Y4S1/CC/Lecture%205-1.html",
+        "updatedAt": "2026-11-06T09:27:10.000Z",
+        "locked": true
+      },
+      {
+        "title": "5-2 Nonlinear Codes with Low Redundancy",
+        "href": "/Y4S1/CC/Lecture%205-2.html",
+        "updatedAt": "2026-11-06T09:27:10.000Z",
+        "locked": true
+      },
+      {
+        "title": "6 Constructions of Codes",
+        "href": "/Y4S1/CC/Lecture%206.html",
+        "updatedAt": "2026-11-06T09:23:31.000Z",
         "locked": true
       }
     ]
@@ -95,6 +186,7 @@
     "title": "Lecture 2 - 11",
     "description": "梦想和希望究竟是什么？ 想做的事情就只有这些吗？",
     "image": "/timeline-covers/1783151674756-1f54fc54a8-faded.webp",
+    "clearImage": "/timeline-covers/1783151674756-1f54fc54a8-clear.webp",
     "hasCover": true,
     "imageAlt": "信息论基础 IT 2026年07月笔记封面",
     "imagePosition": "center",
@@ -172,6 +264,7 @@
     "title": "Lecture 2 - 16",
     "description": "可是啊我仍感到迷茫，老师可否为我指引人生方向？",
     "image": "/timeline-covers/1774261367954-a334228ac0-faded.webp",
+    "clearImage": "/timeline-covers/1774261367954-a334228ac0-clear.webp",
     "hasCover": true,
     "imageAlt": "工程项目管理与财务 EPM&F 2026年06月笔记封面",
     "imagePosition": "center",
@@ -309,6 +402,7 @@
     "title": "Chapter 7 - 11",
     "description": "愿你的青春如花般绽放。",
     "image": "/timeline-covers/1773645635605-a24c3950e9-faded.webp",
+    "clearImage": "/timeline-covers/1773645635605-a24c3950e9-clear.webp",
     "hasCover": true,
     "imageAlt": "数字信号处理 DSP 2026年06月笔记封面",
     "imagePosition": "center",
@@ -356,6 +450,7 @@
     "title": "Chapter 7 - 8",
     "description": "春天与秋天 究竟去了哪里呢？",
     "image": "/timeline-covers/1778750317994-0cb48afff0-faded.webp",
+    "clearImage": "/timeline-covers/1778750317994-0cb48afff0-clear.webp",
     "hasCover": true,
     "imageAlt": "电磁场与波 EMFT 2026年06月笔记封面",
     "imagePosition": "center",
@@ -403,6 +498,7 @@
     "title": "Lecture 1 - 19",
     "description": "",
     "image": "/timeline-covers/transparent-faded.webp",
+    "clearImage": "",
     "hasCover": false,
     "imageAlt": "",
     "imagePosition": "center",
@@ -516,6 +612,7 @@
     "title": "Lecture 2 - 20",
     "description": "今天我们一起出去走一走吧，抬起头来缓缓迈步。",
     "image": "/timeline-covers/1779784870101-48996115e4-faded.webp",
+    "clearImage": "/timeline-covers/1779784870101-48996115e4-clear.webp",
     "hasCover": true,
     "imageAlt": "通信电路设计 CCD 2026年06月笔记封面",
     "imagePosition": "center",
@@ -629,6 +726,7 @@
     "title": "Block 1 - 3",
     "description": "落花风里，春意渐行渐远。",
     "image": "/timeline-covers/1779869861405-6432a9109f-faded.webp",
+    "clearImage": "/timeline-covers/1779869861405-6432a9109f-clear.webp",
     "hasCover": true,
     "imageAlt": "工程项目管理与财务 EPM&F 2026年05月笔记封面",
     "imagePosition": "center",
@@ -682,6 +780,7 @@
     "title": "Chapter 3 - 6",
     "description": "去做自己力所能及之事吧",
     "image": "/timeline-covers/1774778776536-b74efa4815-faded.webp",
+    "clearImage": "/timeline-covers/1774778776536-b74efa4815-clear.webp",
     "hasCover": true,
     "imageAlt": "电磁场与波 EMFT 2026年05月笔记封面",
     "imagePosition": "center",
@@ -723,6 +822,7 @@
     "title": "Lecture 1 - 10",
     "description": "当你离去，我该如何自处？",
     "image": "/timeline-covers/1779783811122-1dcf7e2030-faded.webp",
+    "clearImage": "/timeline-covers/1779783811122-1dcf7e2030-clear.webp",
     "hasCover": true,
     "imageAlt": "通信电路设计 CCD 2026年05月笔记封面",
     "imagePosition": "center",
@@ -770,6 +870,7 @@
     "title": "Chapter 3",
     "description": "对不起，我欺骗了你。 对不起，未能说出口。",
     "image": "/timeline-covers/1774776875485-211e6c5b02-faded.webp",
+    "clearImage": "/timeline-covers/1774776875485-211e6c5b02-clear.webp",
     "hasCover": true,
     "imageAlt": "电磁场与波 EMFT 2026年04月笔记封面",
     "imagePosition": "center",
@@ -793,6 +894,7 @@
     "title": "Chapter 2 - 6",
     "description": "时人不识凌云木，直待凌云始道高。",
     "image": "/timeline-covers/1773557886618-e646ba216b-faded.webp",
+    "clearImage": "/timeline-covers/1773557886618-e646ba216b-clear.webp",
     "hasCover": true,
     "imageAlt": "数字信号处理 DSP 2026年03月笔记封面",
     "imagePosition": "center",
@@ -846,6 +948,7 @@
     "title": "Chapter 2",
     "description": "同是天涯沦落人，相逢何必曾相识。",
     "image": "/timeline-covers/1773559063473-45fef84bb0-faded.webp",
+    "clearImage": "/timeline-covers/1773559063473-45fef84bb0-clear.webp",
     "hasCover": true,
     "imageAlt": "电磁场与波 EMFT 2026年03月笔记封面",
     "imagePosition": "center",
@@ -869,6 +972,7 @@
     "title": "Lecture 1 - 5",
     "description": "",
     "image": "/timeline-covers/transparent-faded.webp",
+    "clearImage": "",
     "hasCover": false,
     "imageAlt": "",
     "imagePosition": "center",
@@ -928,6 +1032,7 @@
     "title": "Lecture 2 - 6",
     "description": "",
     "image": "/timeline-covers/transparent-faded.webp",
+    "clearImage": "",
     "hasCover": false,
     "imageAlt": "",
     "imagePosition": "center",
@@ -981,6 +1086,7 @@
     "title": "Lecture 1 - 7",
     "description": "",
     "image": "/timeline-covers/transparent-faded.webp",
+    "clearImage": "",
     "hasCover": false,
     "imageAlt": "",
     "imagePosition": "center",
@@ -1046,6 +1152,7 @@
     "title": "Lecture 8 - 12",
     "description": "",
     "image": "/timeline-covers/transparent-faded.webp",
+    "clearImage": "",
     "hasCover": false,
     "imageAlt": "",
     "imagePosition": "center",
@@ -1093,6 +1200,7 @@
     "title": "Lecture 2 - 18",
     "description": "",
     "image": "/timeline-covers/transparent-faded.webp",
+    "clearImage": "",
     "hasCover": false,
     "imageAlt": "",
     "imagePosition": "center",
@@ -1182,6 +1290,7 @@
     "title": "Lecture 7 - 8",
     "description": "",
     "image": "/timeline-covers/transparent-faded.webp",
+    "clearImage": "",
     "hasCover": false,
     "imageAlt": "",
     "imagePosition": "center",
@@ -1211,6 +1320,7 @@
     "title": "Lecture 9",
     "description": "",
     "image": "/timeline-covers/transparent-faded.webp",
+    "clearImage": "",
     "hasCover": false,
     "imageAlt": "",
     "imagePosition": "center",

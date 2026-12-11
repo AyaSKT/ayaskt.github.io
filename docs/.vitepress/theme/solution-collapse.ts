@@ -67,8 +67,9 @@ function animateSolution(
 
     const animation = content.animate(
       [
-        { height: `${Math.max(currentHeight, 0)}px`, opacity: 0, transform: 'translateY(-6px)', filter: 'blur(3px)' },
-        { height: `${targetHeight}px`, opacity: 1, transform: 'translateY(0)', filter: 'blur(0)' },
+        { height: `${Math.max(currentHeight, 0)}px`, opacity: 0, transform: 'translateY(-8px) scale(0.99)', filter: 'blur(6px)' },
+        { offset: 0.42, opacity: 1, filter: 'blur(2px)' },
+        { height: `${targetHeight}px`, opacity: 1, transform: 'translateY(0) scale(1)', filter: 'blur(0px)' },
       ],
       { duration: motionMs, easing: motionEase, fill: 'forwards' },
     )
@@ -91,8 +92,9 @@ function animateSolution(
 
   const animation = content.animate(
     [
-      { height: `${startHeight}px`, opacity: 1, transform: 'translateY(0)', filter: 'blur(0)' },
-      { height: '0px', opacity: 0, transform: 'translateY(-6px)', filter: 'blur(3px)' },
+      { height: `${startHeight}px`, opacity: 1, transform: 'translateY(0) scale(1)', filter: 'blur(0px)' },
+      { offset: 0.62, opacity: 0.32, filter: 'blur(4.5px)' },
+      { height: '0px', opacity: 0, transform: 'translateY(-6px) scale(0.99)', filter: 'blur(6px)' },
     ],
     { duration: motionMs, easing: motionEase, fill: 'forwards' },
   )

@@ -28,7 +28,7 @@
   --aya-c-warning-soft: rgba(252, 200, 80, 0.14);
 }
 
-/* ---- 基础容器：扁平矩形 + 左侧强调线 + 右侧细线 ---- */
+/* ---- 基础容器：扁平矩形 + 左侧强调线 + 右侧细线 + Level 1 轻接触影 ---- */
 .vp-doc .custom-block:not(.example) {
   box-sizing: border-box;
   width: 100%;
@@ -45,6 +45,7 @@
   overflow-wrap: anywhere;
   color: var(--vp-c-text-1);
   background: var(--vp-c-default-soft);
+  box-shadow: var(--aya-elevation-1);
 }
 
 /* ---- 标题：紧凑小标题 ---- */

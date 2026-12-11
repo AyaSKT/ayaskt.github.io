@@ -16,13 +16,13 @@
     /* 正文页之间的切换：旧页失焦退场与新页加载并行，新页首屏按块错峰对焦。 */
     --dur-doc-defocus: 0.22s;
     --ease-doc-defocus: cubic-bezier(0.4, 0, 1, 1);
-    --dur-doc-focus: 0.7s;
-    --ease-doc-focus: cubic-bezier(0.2, 0.7, 0.1, 1);
+    --dur-doc-focus: 0.72s;
+    --ease-doc-focus: cubic-bezier(0.16, 1, 0.3, 1);
     --dur-doc-focus-step: 50ms;
     --dur-doc-focus-delay: 30ms;
     /* 失焦 / 对焦的模糊半径。 */
-    --doc-defocus-blur: 5px;
-    --doc-focus-blur: 6px;
+    --doc-defocus-blur: 6px;
+    --doc-focus-blur: 8px;
     /* 点阵与十字比正文晚一拍对焦。 */
     --dur-doc-focus-lag: 0.2s;
 
@@ -113,23 +113,23 @@
     );
     background-size: 220% 220%;
     background-position: 0% 50%;
-    box-shadow: 0 8px 24px rgb(var(--aya-c-brand-lilac-rgb) / 38%);
+    box-shadow: var(--aya-elevation-2);
     transition:
       background-position 0.9s ease,
-      transform 0.3s ease,
-      box-shadow 0.3s ease;
+      transform 0.24s var(--ease-ios-fade),
+      box-shadow 0.24s var(--ease-ios-fade);
   }
 
   .VPHome .VPHero .actions .VPButton.brand:hover,
   .VPHome .VPHero .actions .VPButton.brand:focus-visible {
     background-position: 100% 50%;
     transform: translateY(-2px);
-    box-shadow: 0 12px 30px rgb(var(--aya-c-brand-lilac-rgb) / 52%);
+    box-shadow: var(--aya-elevation-3);
   }
 
   .VPHome .VPHero .actions .VPButton.brand:active {
     transform: translateY(0);
-    box-shadow: 0 6px 16px rgb(var(--aya-c-brand-lilac-rgb) / 44%);
+    box-shadow: var(--aya-elevation-1);
   }
 
 /* iOS 风格过渡变量 */
@@ -162,6 +162,9 @@
   --dur-sidebar-indicator: 0.38s;
   --dur-outline-out: 0.14s;
   --dur-outline-in: 0.26s;
+  /* 页面顶端/底端弹性回弹松手后的复位 */
+  --dur-overscroll-return: 0.52s;
+  --ease-overscroll-return: cubic-bezier(0.16, 1, 0.3, 1);
   /* 时间线：卡片由虚到实对焦，同批逐张错峰；首屏先等抬头标题起势 */
   --dur-timeline-enter: 0.78s;
   --dur-timeline-exit: 0.26s;

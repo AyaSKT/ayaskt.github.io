@@ -334,13 +334,7 @@ const frameStyle = computed<Record<string, string>>(() => {
 }
 
 .lyric-cover-content :deep(.lyric-card-action) {
-  color: var(--lyric-cover-text-3);
-}
-
-.lyric-cover-content :deep(.lyric-card-action:hover),
-.lyric-cover-content :deep(.lyric-card-action:focus-visible),
-.lyric-cover-content :deep(.lyric-card-furigana-toggle.is-active) {
-  color: var(--vp-c-brand-1);
+  color: var(--lyric-cover-text-1);
 }
 
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {

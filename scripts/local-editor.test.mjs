@@ -66,11 +66,13 @@ test('local editor Vite middleware is serve-only', async () => {
   assert.equal(typeof plugin.load, 'function')
 })
 
-test('local editor plugin is only registered during dev commands', () => {
+test('local editor and timeline plugins are only registered during dev commands', () => {
   const configSource = fs.readFileSync(path.join(root, 'docs/.vitepress/config.mts'), 'utf8')
-  // V6.11.1 起 dev 插件列表同时包含时间线配置插件，断言只锁定
-  // 「整个 plugins 数组由 isDevCommand 门控，且生产构建为空数组」。
-  assert.match(configSource, /plugins:\s*isDevCommand\s*\?[\s\S]*?createLocalMarkdownEditorPlugin\(\)[\s\S]*?:\s*\[\]/)
+  assert.match(configSource, /\.\.\.\(isDevCommand\s*\?\s*\[\s*createLocalMarkdownEditorPlugin\(\),\s*createTimelineConfigPlugin\(\)\s*\]\s*:\s*\[\]\)/)
+  for (const plugin of ['createLocalMarkdownEditorPlugin', 'createTimelineConfigPlugin']) {
+    const registrations = [...configSource.matchAll(new RegExp(`(?<!function )\\b${plugin}\\(\\)`, 'g'))]
+    assert.equal(registrations.length, 1, `${plugin} should only be registered inside the dev gate`)
+  }
 })
 
 test('local editor host is wired into doc pages without eager wangEditor imports', () => {

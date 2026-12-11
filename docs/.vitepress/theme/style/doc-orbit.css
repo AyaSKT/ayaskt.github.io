@@ -250,7 +250,7 @@
     top: -31px;
     right: 0;
     padding-left: 10px;
-    font: 500 10px/14px var(--doc-orbit-mono);
+    font: 500 11px/14px var(--doc-orbit-mono);
     letter-spacing: 0.22em;
     text-transform: uppercase;
     white-space: nowrap;
@@ -565,6 +565,11 @@ html[data-doc-orbit="enter"]:not([data-doc-arrive]) .VPDocAsideOutline .VPDocOut
   border: 1px dashed color-mix(in srgb, var(--vp-c-brand-1) 45%, transparent);
   border-radius: 50%;
   animation: doc-orbit-spin 16s linear infinite;
+  animation-play-state: paused;
+}
+
+.course-index .course-index-group-dot[data-orbit-visible]::after {
+  animation-play-state: running;
 }
 
 /* 组间顺延，组内卡片逐张错峰 */
@@ -745,8 +750,15 @@ html[data-doc-orbit="enter"]:not([data-doc-arrive]) .course-index-grid > .course
     radial-gradient(circle, transparent 0 2.6px, var(--doc-orbit-accent) 3px 3.8px, transparent 4.2px) right center / 9px 9px no-repeat;
 }
 
+.VPDocFooter .pager-link {
+  box-shadow: var(--aya-elevation-2);
+  transition:
+    border-color 0.25s,
+    box-shadow 0.25s var(--ease-ios-fade);
+}
+
 .VPDocFooter .pager-link .desc {
-  font: 500 10px/1.6 var(--doc-orbit-mono);
+  font: 500 11px/1.6 var(--doc-orbit-mono);
   letter-spacing: 0.2em;
   text-transform: uppercase;
   color: var(--doc-orbit-accent);
@@ -758,6 +770,7 @@ html[data-doc-orbit="enter"]:not([data-doc-arrive]) .course-index-grid > .course
 
 .VPDocFooter .pager-link:hover {
   border-color: color-mix(in srgb, var(--doc-orbit-accent) 50%, transparent);
+  box-shadow: var(--aya-elevation-3);
 }
 
 .VPDocFooter .pager-link.prev:hover .title { transform: translateX(-4px); }
@@ -977,13 +990,13 @@ html[data-doc-arrive] [data-orbit-focus] {
 }
 
 @keyframes doc-orbit-defocus {
-  to { opacity: 0; filter: blur(var(--doc-defocus-blur)); }
+  to { opacity: 0; filter: blur(var(--doc-defocus-blur)); transform: translateY(-4px) scale(0.992); }
 }
 
 @keyframes doc-orbit-focus {
-  0% { opacity: 0; filter: blur(var(--doc-focus-blur)); transform: translateY(4px); }
-  40% { opacity: 1; }
-  100% { opacity: 1; filter: none; transform: none; }
+  0% { opacity: 0; filter: blur(var(--doc-focus-blur)); transform: translateY(10px) scale(0.992); }
+  38% { opacity: 1; }
+  100% { opacity: 1; filter: blur(0); transform: none; }
 }
 
 @keyframes doc-orbit-out-x {
@@ -1055,6 +1068,40 @@ html[data-doc-arrive] [data-orbit-focus] {
 
 @keyframes doc-orbit-spin {
   to { rotate: 360deg; }
+}
+
+html.aya-page-hidden .course-index .course-index-group-dot::after,
+html.aya-page-hidden .back-top-container::before {
+  animation-play-state: paused !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .course-index .course-index-group-dot::after,
+  .back-top-container::before {
+    animation: none !important;
+  }
+
+  html[data-doc-orbit] .vp-doc > div > :is(h2, h3)::before,
+  html[data-doc-orbit] .vp-doc > div > :is(h2, h3)::after,
+  html[data-doc-orbit] .vp-doc .custom-block.example::before,
+  html[data-doc-orbit] .VPDocFooter .prev-next::before,
+  html[data-doc-orbit] .VPDocFooter .prev-next::after {
+    animation: none !important;
+    transition: none;
+  }
+
+  html[data-doc-orbit] .vp-doc > div > :is(h2, h3):not([data-orbit-in])::before {
+    opacity: 1;
+    scale: none;
+  }
+
+  html[data-doc-orbit] .vp-doc > div > :is(h2, h3):not([data-orbit-in])::after,
+  html[data-doc-orbit] .vp-doc .custom-block.example:not([data-orbit-in])::before,
+  html[data-doc-orbit] .VPDocFooter .prev-next:not([data-orbit-in])::before,
+  html[data-doc-orbit] .VPDocFooter .prev-next:not([data-orbit-in])::after {
+    opacity: 1;
+    transform: none;
+  }
 }
 
 

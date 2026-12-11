@@ -75,13 +75,7 @@ onBeforeUnmount(() => {
       </div>
 
       <div v-if="pdf" class="doc-meta-pdf">
-        <button
-          class="doc-meta-pdf-trigger"
-          type="button"
-          @click="printPdf"
-        >
-          下载 PDF
-        </button>
+        <button class="doc-meta-pdf-trigger" type="button" @click="printPdf">下载 PDF</button>
       </div>
     </div>
 
@@ -130,20 +124,28 @@ onBeforeUnmount(() => {
 }
 
 .doc-meta-pdf-trigger {
-  display: inline;
-  border: 0;
-  padding: 0;
+  border: none;
   background: transparent;
-  color: inherit;
-  font: inherit;
-  line-height: inherit;
-  cursor: pointer;
+  color: var(--vp-c-text-2);
 }
 
-.doc-meta-pdf-trigger:hover,
-.doc-meta-pdf-trigger:focus-visible {
+.doc-meta-pdf-trigger:hover {
   color: var(--vp-c-brand-1);
-  outline: none;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.doc-meta-pdf-trigger:focus-visible {
+  outline: 2px solid var(--vp-c-brand-1);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+@media (max-width: 640px), (hover: none), (pointer: coarse) {
+  .doc-meta-pdf-trigger {
+    padding: 10px 4px;
+    margin: -10px -4px;
+  }
 }
 
 @media (max-width: 640px) {

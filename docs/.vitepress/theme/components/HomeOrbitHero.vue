@@ -2,6 +2,7 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from 'vue'
 import { useData, withBase } from 'vitepress'
 import HeroHitokoto from './HeroHitokoto.vue'
+import ReactIsland from './ReactIsland.vue'
 import timelineEntries from '../generated/timeline-entries.json'
 import { readMotionDuration, readMotionEasing } from '../motion-tokens'
 
@@ -31,7 +32,6 @@ interface OrbitNode {
   key: string
   title: string
   meta: string
-  now?: boolean
   href?: string
   courses: OrbitCourse[]
 }
@@ -57,6 +57,7 @@ interface Geometry {
 const props = defineProps<{ image?: string }>()
 
 const { frontmatter } = useData()
+const loadCloseButton = () => import('../react/OrbitCloseButtonIsland')
 
 const hero = computed(() => (frontmatter.value as any)?.homeHero ?? {})
 const photoLink = computed<string | undefined>(() => hero.value.image?.link)
@@ -93,7 +94,6 @@ const nodes = computed<OrbitNode[]>(() => {
       key: g.label.replace(/^Y(\d+)\s*&\s*Y(\d+)$/, 'Y$1·$2'),
       title: match ? match[1] : g.title,
       meta: match ? match[2].toUpperCase().replace(/\s*-\s*/, ' — ') : '',
-      now: i === 0,
       courses: (g.rows ?? [{ items: g.items ?? [] }]).flatMap((row) => row.items.map(parseCourse)),
     }
   }).reverse()
@@ -129,6 +129,16 @@ const panelIndex = ref(-1)
 const panelNode = computed(() => (panelIndex.value >= 0 ? nodes.value[panelIndex.value] : null))
 // 每次打开或切换都换一个 key，让面板内容和连接线重新播放入场
 const panelRun = ref(0)
+let panelOpener: HTMLElement | null = null
+const sheetMotion = ref<'idle' | 'dragging' | 'returning'>('idle')
+let sheetDrag: {
+  handle: HTMLElement
+  pointerId: number
+  startY: number
+  lastY: number
+  lastTime: number
+  velocity: number
+} | null = null
 
 const NS = 'http://www.w3.org/2000/svg'
 const rad = (d: number) => d * Math.PI / 180
@@ -288,7 +298,8 @@ const nodePositions = computed(() => {
     const [x, y] = pt(g, angle)
     return {
       '--x': `${x}px`, '--y': `${y}px`, '--size': `${g.size}px`, '--i': String(i),
-      '--label-shift': `${Math.max(0, 76 - x)}px`,
+      // Desktop labels carry the ~142px date line; keep them 24px off the edge.
+      '--label-shift': `${Math.max(0, (g.mode === 'mobile' ? 76 : 96) - x)}px`,
     }
   })
 })
@@ -350,7 +361,7 @@ function place() {
   const natural = panel.offsetHeight
   const left = Math.max(24, Math.min(hero.clientWidth - w - 24, g.fx - w / 2))
 
-  // 面板底边停在横向重叠的圆盘（含 NOW 角标和选中环）上方；放不下时列表在面板内滚动
+  // 面板底边停在横向重叠的圆盘和选中环上方；放不下时列表在面板内滚动
   const s = g.size / 2
   let floor = hero.clientHeight - 24
   for (const a of g.angles) {
@@ -386,26 +397,103 @@ function place() {
     : null
 }
 
-function toggle(i: number) {
+function toggle(i: number, event: MouseEvent) {
   if (openIndex.value === i) return close()
+  panelOpener = event.currentTarget as HTMLElement
+  sheetMotion.value = 'idle'
   openIndex.value = i
   panelIndex.value = i
   panelRun.value += 1
-  nextTick(place)
+  const run = panelRun.value
+  nextTick(() => {
+    if (openIndex.value !== i || panelRun.value !== run) return
+    place()
+    panelEl.value?.focus({ preventScroll: true })
+  })
 }
 
-function close() {
-  openIndex.value = -1
-}
-
-function onDocumentClick(e: MouseEvent) {
+function close(restoreFocus = true) {
   if (openIndex.value < 0) return
-  if (panelEl.value?.contains(e.target as Node)) return
-  close()
+  openIndex.value = -1
+  sheetMotion.value = 'idle'
+  resetSheetDrag()
+  const opener = panelOpener
+  panelOpener = null
+  if (restoreFocus && opener?.isConnected) opener.focus({ preventScroll: true })
 }
 
-function onKeydown(e: KeyboardEvent) {
-  if (e.key === 'Escape') close()
+function onDocumentClick(event: MouseEvent) {
+  const target = event.target
+  if (openIndex.value < 0 || !(target instanceof Element) || panelEl.value?.contains(target)) return
+  const control = target.closest('a[href], button, input, select, textarea, summary, label, [contenteditable], [tabindex]')
+  close(!control)
+}
+
+function onKeydown(event: KeyboardEvent) {
+  const panel = panelEl.value
+  if (!openNode.value || !panel || event.defaultPrevented) return
+  if (event.key === 'Escape') {
+    event.preventDefault()
+    close()
+    return
+  }
+  if (event.key !== 'Tab') return
+
+  const controls = panel.querySelectorAll<HTMLElement>('button:not(:disabled), a[href]')
+  const first = controls[0]
+  const last = controls[controls.length - 1]
+  const active = document.activeElement
+  if (active === panel || !panel.contains(active) || active === (event.shiftKey ? first : last)) {
+    event.preventDefault()
+    const next = (event.shiftKey ? last : first) ?? panel
+    next.focus()
+  }
+}
+
+function startSheetDrag(event: PointerEvent) {
+  if (!openNode.value || sheetDrag || !event.isPrimary || event.button !== 0) return
+  const handle = event.currentTarget as HTMLElement
+  handle.setPointerCapture(event.pointerId)
+  sheetDrag = {
+    handle,
+    pointerId: event.pointerId,
+    startY: event.clientY,
+    lastY: event.clientY,
+    lastTime: event.timeStamp,
+    velocity: 0,
+  }
+  sheetMotion.value = 'dragging'
+}
+
+function moveSheetDrag(event: PointerEvent) {
+  if (sheetDrag?.pointerId !== event.pointerId) return
+  const distance = Math.max(0, event.clientY - sheetDrag.startY)
+  const elapsed = Math.max(1, event.timeStamp - sheetDrag.lastTime)
+  sheetDrag.velocity = (event.clientY - sheetDrag.lastY) / elapsed
+  sheetDrag.lastY = event.clientY
+  sheetDrag.lastTime = event.timeStamp
+  panelEl.value?.style.setProperty('--sheet-drag-y', `${distance}px`)
+}
+
+function endSheetDrag(event: PointerEvent) {
+  if (sheetDrag?.pointerId !== event.pointerId) return
+  const distance = event.clientY - sheetDrag.startY
+  const elapsed = event.timeStamp - sheetDrag.lastTime
+  const velocity = event.clientY === sheetDrag.lastY
+    ? sheetDrag.velocity
+    : (event.clientY - sheetDrag.lastY) / Math.max(1, elapsed)
+  const flick = distance >= 24 && elapsed < 80 && velocity >= 0.55
+  if (event.type === 'pointerup' && (distance >= 72 || flick)) close()
+  else resetSheetDrag()
+}
+
+function resetSheetDrag() {
+  if (!sheetDrag) return
+  const { handle, pointerId } = sheetDrag
+  sheetDrag = null
+  sheetMotion.value = openNode.value ? 'returning' : 'idle'
+  panelEl.value?.style.removeProperty('--sheet-drag-y')
+  if (handle.hasPointerCapture(pointerId)) handle.releasePointerCapture(pointerId)
 }
 
 function motionEnabled() {
@@ -489,7 +577,7 @@ function onHomeExitRequest(event: Event) {
   if (hero.getBoundingClientRect().bottom < window.innerHeight * 0.35) return
 
   detail.handled = true
-  close()
+  close(false)
   leaving.value = true
   const duration = readMotionDuration('--dur-home-exit', 520)
   const step = readMotionDuration('--orbit-step', 100)
@@ -568,6 +656,7 @@ onMounted(() => {
 })
 
 onBeforeUnmount(() => {
+  resetSheetDrag()
   resetHeroPointer()
   window.clearTimeout(resizeTimer)
   window.clearTimeout(exitTimer)
@@ -636,7 +725,10 @@ watch([openIndex, leaving], resetHeroPointer)
       <template v-for="(n, i) in nodes" :key="n.id">
         <a v-if="n.href" class="orbit-node" :href="n.href" :style="nodePositions[i]">
           <span class="orbit-node-disc">{{ n.key }}</span>
-          <span class="orbit-node-label"><b>{{ n.title }}</b><small>{{ n.meta }}</small></span>
+          <span class="orbit-node-label">
+            <b>{{ n.title }}<svg class="orbit-node-arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5" /></svg></b>
+            <small>{{ n.meta }}</small>
+          </span>
         </a>
         <button
           v-else
@@ -645,12 +737,10 @@ watch([openIndex, leaving], resetHeroPointer)
           :style="nodePositions[i]"
           :aria-expanded="openIndex === i"
           aria-controls="orbit-panel"
-          @click.stop="toggle(i)"
+          aria-haspopup="dialog"
+          @click.stop="toggle(i, $event)"
         >
-          <span class="orbit-node-disc">
-            {{ n.key }}
-            <span v-if="n.now" class="orbit-badge">NOW</span>
-          </span>
+          <span class="orbit-node-disc">{{ n.key }}</span>
           <span class="orbit-node-label"><b>{{ n.title }}</b><small>{{ n.meta }}</small></span>
         </button>
       </template>
@@ -674,16 +764,36 @@ watch([openIndex, leaving], resetHeroPointer)
       id="orbit-panel"
       ref="panelEl"
       class="orbit-panel"
-      :class="{ open: !!openNode }"
+      :class="{ open: !!openNode, 'is-dragging': sheetMotion === 'dragging', 'is-returning': sheetMotion === 'returning' }"
       role="dialog"
+      tabindex="-1"
       :aria-label="panelNode?.title"
       :aria-hidden="!openNode"
       :inert="openNode ? undefined : true"
       :style="panelPos ? { left: `${panelPos.left}px`, top: `${panelPos.top}px`, transformOrigin: panelPos.origin } : undefined"
     >
-      <button type="button" class="orbit-panel-close" aria-label="关闭" @click="close">
-        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" /></svg>
-      </button>
+      <div
+        class="orbit-panel-grabber"
+        aria-hidden="true"
+        @pointerdown="startSheetDrag"
+        @pointermove="moveSheetDrag"
+        @pointerup="endSheetDrag"
+        @pointercancel="endSheetDrag"
+        @lostpointercapture="endSheetDrag"
+      />
+      <ReactIsland
+        v-if="panelNode"
+        tag="span"
+        wrapper-class="orbit-panel-close"
+        :loader="loadCloseButton"
+        :component-props="{ onClose: () => close() }"
+      >
+        <template #fallback>
+          <button type="button" class="aya-glass-fallback aya-nav-fallback-icon aya-glass-focus" aria-label="关闭" @click="close()">
+            <span class="vpi-close" aria-hidden="true" />
+          </button>
+        </template>
+      </ReactIsland>
       <div v-if="panelNode" :key="`panel-${panelRun}`" class="orbit-panel-body">
         <header style="--r: 0">
           <small>{{ panelNode.meta }}</small>
@@ -708,7 +818,7 @@ watch([openIndex, leaving], resetHeroPointer)
         </ul>
       </div>
     </div>
-    <div class="orbit-scrim" @click="close" />
+    <div class="orbit-scrim" @click="close()" />
   </section>
 </template>
 
@@ -855,7 +965,7 @@ watch([openIndex, leaving], resetHeroPointer)
   left: calc(var(--fx) - var(--fw) * var(--figure-scale) / 2);
   top: calc(var(--fy) - var(--fh) * var(--figure-scale) / 2);
   opacity: 0;
-  transition: opacity var(--dur-orbit-panel) var(--o-ease), filter var(--dur-orbit-panel) var(--o-ease);
+  transition: opacity var(--dur-orbit-panel) var(--o-ease), filter var(--dur-orbit-panel) var(--ease-home-orbit), scale var(--dur-orbit-panel) var(--ease-home-orbit);
 }
 
 .orbit-hero.is-ready .orbit-figure {
@@ -912,8 +1022,7 @@ watch([openIndex, leaving], resetHeroPointer)
 
 .orbit-hero .orbit-photo { position: relative; }
 
-.orbit-hero .orbit-photo img,
-.orbit-hero .orbit-haze {
+.orbit-hero .orbit-photo img {
   translate: var(--orbit-pointer-x, 0px) var(--orbit-pointer-y, 0px);
   transition: translate var(--dur-orbit-panel) var(--o-ease);
 }
@@ -926,7 +1035,7 @@ watch([openIndex, leaving], resetHeroPointer)
   display: flex;
   align-items: center;
   gap: 10px;
-  font: 500 10px/1 var(--o-mono);
+  font: 500 11px/1 var(--o-mono);
   letter-spacing: 0.16em;
   text-transform: uppercase;
   color: var(--o-ink-3);
@@ -1120,6 +1229,10 @@ watch([openIndex, leaving], resetHeroPointer)
 }
 
 .orbit-hero .orbit-node:focus-visible { outline: none; }
+.orbit-hero .orbit-node:focus-visible .orbit-node-disc {
+  outline: 2px solid var(--o-accent);
+  outline-offset: 4px;
+}
 .orbit-hero .orbit-node:focus-visible .orbit-node-label b { text-decoration: underline; text-underline-offset: 4px; }
 
 .orbit-hero .orbit-node-label {
@@ -1137,22 +1250,24 @@ watch([openIndex, leaving], resetHeroPointer)
   font-weight: 700;
 }
 
-.orbit-hero .orbit-node-label small {
-  font: 400 10px/1 var(--o-mono);
-  letter-spacing: 0.08em;
-  color: var(--o-ink-3);
+.orbit-hero .orbit-node-arrow {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  margin-inline-start: 3px;
+  vertical-align: -0.1em;
+  color: var(--o-accent);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
-.orbit-hero .orbit-badge {
-  position: absolute;
-  top: -6px;
-  right: -12px;
-  padding: 3px 7px;
-  border-radius: var(--aya-radius-pill);
-  background: var(--o-accent);
-  color: #fff;
-  font: normal 500 9px/1 var(--o-mono);
-  letter-spacing: 0.1em;
+.orbit-hero .orbit-node-label small {
+  font: 400 11px/1 var(--o-mono);
+  letter-spacing: 0.08em;
+  color: var(--o-ink-3);
 }
 
 /* 课程面板：从被点的圆盘方向展开（transform-origin 由 place() 写入），内容逐行对焦 */
@@ -1174,8 +1289,8 @@ watch([openIndex, leaving], resetHeroPointer)
   -webkit-backdrop-filter: var(--aya-frosted-blur-panel, blur(30px)) saturate(170%);
   opacity: 0;
   visibility: hidden;
-  filter: blur(6px);
-  transform: scale(0.94);
+  filter: blur(10px);
+  transform: scale(0.94) translateY(6px);
   pointer-events: none;
   transition:
     opacity var(--panel-out) var(--ease-home-exit, ease-in),
@@ -1184,18 +1299,26 @@ watch([openIndex, leaving], resetHeroPointer)
     visibility 0s linear var(--panel-out);
 }
 
+.orbit-hero .orbit-panel:not(.open) {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
 .orbit-hero .orbit-panel.open {
   opacity: 1;
   visibility: visible;
-  filter: none;
+  filter: blur(0);
   transform: none;
   pointer-events: auto;
   transition:
-    opacity calc(var(--panel-in) * 0.7) var(--o-ease),
-    filter var(--panel-in) var(--o-ease),
-    transform var(--panel-in) var(--ease-home-orbit),
+    opacity calc(var(--panel-in) * 0.52) var(--o-ease),
+    filter var(--panel-in) var(--ease-home-orbit),
+    transform var(--panel-transform-duration, calc(var(--panel-in) * 1.08)) var(--panel-transform-ease, var(--ease-home-orbit)),
     visibility 0s;
 }
+
+.orbit-hero .orbit-panel:focus { outline: none; }
+.orbit-hero .orbit-panel-grabber { display: none; }
 
 .orbit-hero .orbit-panel-body > header,
 .orbit-hero .orbit-panel-body li {
@@ -1212,8 +1335,8 @@ watch([openIndex, leaving], resetHeroPointer)
 }
 
 .orbit-hero .orbit-panel header small {
-  padding-right: 30px;
-  font: 500 10.5px/1.5 var(--o-mono);
+  padding-right: 44px;
+  font: 500 11px/1.5 var(--o-mono);
   letter-spacing: 0.16em;
   color: var(--o-accent);
 }
@@ -1227,7 +1350,7 @@ watch([openIndex, leaving], resetHeroPointer)
 
 .orbit-hero .orbit-panel-count {
   flex-shrink: 0;
-  font: 500 10px/1 var(--o-mono);
+  font: 500 11px/1 var(--o-mono);
   letter-spacing: 0.14em;
   color: var(--o-ink-3);
 }
@@ -1300,8 +1423,12 @@ watch([openIndex, leaving], resetHeroPointer)
 
 .orbit-hero .orbit-panel li a:hover,
 .orbit-hero .orbit-panel li a:focus-visible {
-  outline: none;
   background: color-mix(in srgb, var(--o-accent) 8%, transparent);
+}
+
+.orbit-hero .orbit-panel li a:focus-visible {
+  outline: 2px solid var(--o-accent);
+  outline-offset: -2px;
 }
 
 .orbit-hero .orbit-panel li a:hover::before,
@@ -1353,32 +1480,23 @@ watch([openIndex, leaving], resetHeroPointer)
   z-index: 1;
   top: 12px;
   right: 12px;
-  display: grid;
-  place-items: center;
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  color: var(--o-ink-3);
-  transition:
-    background-color var(--dur-menu, 0.32s) var(--o-ease),
-    color var(--dur-menu, 0.32s) var(--o-ease),
-    rotate var(--dur-menu, 0.32s) var(--ease-ios-spring);
+  display: flex;
+}
+
+/* A closed panel parks at the hero's top-left, right under the nav. The glass
+   engine still counts `visibility: hidden` hosts as shapes, so the parked close
+   button would melt into the nav capsule; take it out once the fade-out ends. */
+.orbit-hero .orbit-panel:not(.open) .orbit-panel-close {
+  display: none;
+  transition: display 0s var(--panel-out) allow-discrete;
 }
 
 .orbit-hero .orbit-panel-close svg {
-  width: 12px;
-  height: 12px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.5;
-  stroke-linecap: round;
+  transition: rotate var(--dur-menu, 0.32s) var(--ease-ios-spring);
 }
 
-.orbit-hero .orbit-panel-close:is(:hover, :focus-visible) {
-  outline: none;
+.orbit-hero .orbit-panel-close button:is(:hover, :focus-visible) svg {
   rotate: 90deg;
-  color: var(--o-accent);
-  background: color-mix(in srgb, var(--o-accent) 9%, transparent);
 }
 
 /* 圆盘到面板的点线：从圆盘一端描出，末端一枚小圆点 */
@@ -1460,7 +1578,7 @@ watch([openIndex, leaving], resetHeroPointer)
 .orbit-hero .orbit-scrim { display: none; }
 
 @media (min-width: 800px) {
-  .orbit-hero.panel-open .orbit-figure { opacity: 0.18 !important; filter: blur(6px); }
+  .orbit-hero.panel-open .orbit-figure { opacity: 0.16 !important; filter: blur(9px); scale: 0.985; }
 }
 
 /* 离场：弧线从末端缩回起点，点线淡出，镜头合拢，标题上浮虚化 */
@@ -1529,7 +1647,11 @@ watch([openIndex, leaving], resetHeroPointer)
 @keyframes orbit-rise { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
 @keyframes orbit-slide-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
 @keyframes orbit-pop { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
-@keyframes orbit-panel-row { from { opacity: 0; transform: translateY(6px); filter: blur(4px); } }
+@keyframes orbit-panel-row {
+  0% { opacity: 0; transform: translateY(8px) scale(0.985); filter: blur(6px); }
+  42% { opacity: 1; }
+  100% { opacity: 1; transform: none; filter: blur(0); }
+}
 @keyframes orbit-tether-dot { from { opacity: 0; scale: 0; } }
 @keyframes orbit-ring-spin { to { rotate: 360deg; } }
 
@@ -1562,23 +1684,40 @@ watch([openIndex, leaving], resetHeroPointer)
     z-index: 70;
     width: auto;
     max-height: 70svh;
-    overflow-y: auto;
-    padding-top: 26px;
+    padding-top: 36px;
     border-radius: var(--aya-radius-xl);
     filter: none;
     transform: translateY(calc(100% + 24px));
     transform-origin: center bottom !important;
   }
-  .orbit-hero .orbit-panel.open { transform: none; }
-  /* 底部抽屉的把手 */
-  .orbit-hero .orbit-panel::before {
+  .orbit-hero .orbit-panel:not(.open) {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+.orbit-hero .orbit-panel.open { transform: translateY(var(--sheet-drag-y, 0px)); }
+  .orbit-hero .orbit-panel.open.is-dragging { transition: none; }
+  .orbit-hero .orbit-panel.open.is-returning {
+    --panel-transform-duration: var(--dur-menu);
+    --panel-transform-ease: var(--ease-ios-spring);
+  }
+  .orbit-hero .orbit-panel-grabber {
+    position: absolute;
+    inset: 0 0 auto;
+    display: block;
+    height: 36px;
+    touch-action: none;
+    cursor: grab;
+  }
+  .orbit-hero .orbit-panel.is-dragging .orbit-panel-grabber { cursor: grabbing; }
+  .orbit-hero .orbit-panel-grabber::before {
     content: "";
     position: absolute;
     top: 9px;
-    left: 50%;
+    inset-inline: 0;
     width: 36px;
     height: 4px;
-    margin-left: -18px;
+    margin-inline: auto;
     border-radius: 2px;
     background: color-mix(in srgb, var(--o-ink-3) 30%, transparent);
   }

@@ -57,7 +57,7 @@
   --vp-c-gutter: #d8dee9;
 
   /* ---- 语义色：Aurora ---- */
-  --vp-c-green-1: #7e9e63;   /* tip 绿（nord14 深化） */
+  --vp-c-green-1: #5c7d41;   /* tip 绿（nord14 深化） */
   --vp-c-green-2: #a3be8c;
   --vp-c-green-3: #b5cda1;
   --vp-c-green-soft: rgb(163 190 140 / 14%);
@@ -65,19 +65,19 @@
   --vp-c-red-2: #bf616a;
   --vp-c-red-3: #cd7f86;
   --vp-c-red-soft: rgb(191 97 106 / 14%);
-  --vp-c-purple-1: #a77ba0;  /* important 紫（nord15） */
+  --vp-c-purple-1: #8b5c84;  /* important 紫（nord15） */
   --vp-c-purple-2: #b48ead;
   --vp-c-purple-3: #c4a3bf;
   --vp-c-purple-soft: rgb(180 142 173 / 14%);
-  --vp-c-yellow-1: #c9a45a;  /* 黄（nord13 深化） */
+  --vp-c-yellow-1: #9a7322;  /* 黄（nord13 深化） */
   --vp-c-yellow-2: #ebcb8b;
   --vp-c-yellow-3: #f0d7a5;
   --vp-c-yellow-soft: rgb(235 203 139 / 14%);
 
   /* warning 黄 / definition 橙（custom.css 专用变量） */
-  --aya-c-warning-1: #c9a45a;
+  --aya-c-warning-1: #9a7322;
   --aya-c-warning-soft: rgb(235 203 139 / 16%);
-  --aya-c-definition-1: #c17a54;   /* nord12 橙深化 */
+  --aya-c-definition-1: #a85d38;   /* nord12 橙深化 */
   --aya-c-definition-soft: rgb(208 135 112 / 14%);
 
   /* ---- 左侧目录窗口背景 ---- */
@@ -193,22 +193,22 @@
   --aya-card-surface-bg: #ffffff;
   --aya-example-surface-bg: color-mix(in srgb, #ffffff 91%, var(--vp-c-bg-soft));
 
-  --vp-c-brand-1: #b85f45; /* 深陶土橙：链接与强调文字 */
-  --vp-c-brand-2: #a6533c; /* 悬停时略微加深 */
+  --vp-c-brand-1: #ad563d; /* 深陶土橙：链接与强调文字 */
+  --vp-c-brand-2: #964832; /* 悬停时略微加深 */
   --vp-c-brand-3: #d97757; /* 主强调色 */
 
-  --aya-gradient-start: #ce7153;
-  --aya-gradient-middle: #d97757;
-  --aya-gradient-end: #df9276;
+  --aya-gradient-start: #b5573c;
+  --aya-gradient-middle: #a84e35;
+  --aya-gradient-end: #b85a40;
   --home-hero-gradient-start: #b85f45;
   --home-hero-gradient-middle: #ca7053;
   --home-hero-gradient-end: #d97757;
 
-  --aya-c-brand-blue-deep: #b85f45;
-  --aya-c-brand-lilac-deep: #b85f45;
-  --aya-sidebar-active-text: #b85f45;
+  --aya-c-brand-blue-deep: #ad563d;
+  --aya-c-brand-lilac-deep: #ad563d;
+  --aya-sidebar-active-text: #ad563d;
   --aya-sidebar-active-bg: rgb(217 119 87 / 9%);
-  --aya-surface-selected: #b85f45;
+  --aya-surface-selected: #ad563d;
 
   /* 搜索、导航胶囊、点击涟漪等界面控件跟随陶土橙；正文容器的品牌通道不动。 */
   --aya-c-ui-accent-rgb: 217 119 87;
@@ -230,7 +230,7 @@
 }
 
 :root:not(.dark) .course-index {
-  --course-index-card-code-color: #b85f45;
+  --course-index-card-code-color: #ad563d;
 }
 
 /* 时间线：标题渐变沿用 hero 陶土橙，卡片与课程卡片同为白底暖黑标题。 */
@@ -282,6 +282,10 @@
 :root:not(.dark) .home-course-button.brand {
   color: #ffffff;
   box-shadow: 0 6px 20px rgb(217 119 87 / 15%);
+}
+
+:root:not(.dark) .VPHome .VPHero .actions .VPButton.brand {
+  color: #ffffff;
 }
 
 :root:not(.dark) .home-course-button.brand:hover,

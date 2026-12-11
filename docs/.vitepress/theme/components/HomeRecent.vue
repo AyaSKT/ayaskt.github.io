@@ -17,6 +17,7 @@ interface TimelineEntry {
   title: string
   description?: string
   image: string
+  clearImage?: string
   hasCover: boolean
   imageAlt: string
   imagePosition?: string
@@ -50,7 +51,7 @@ const cards = computed(() => entries.slice(0, 4).map((entry) => {
     ...splitCourse(entry.course),
     notes,
     href: notes[0] ? withBase(notes[0].href) : withBase('/timeline'),
-    image: withBase(entry.image),
+    image: withBase(entry.clearImage || entry.image),
   }
 }))
 
@@ -192,6 +193,11 @@ const timelineHref = withBase('/timeline')
   border-radius: var(--aya-radius-lg, 20px);
   background: var(--r-card);
   box-shadow: var(--aya-elevation-2);
+  transition: box-shadow var(--dur-menu, 0.32s) var(--ease-ios-fade);
+}
+
+.recent-lead:hover {
+  box-shadow: var(--aya-elevation-3);
 }
 
 .recent-lead {
@@ -218,12 +224,13 @@ const timelineHref = withBase('/timeline')
   transition: filter var(--dur-menu, 0.32s) var(--ease-ios-fade);
 }
 
-/* 封面图自带向右的白色淡出，叠一层卡片底色让深色模式也能接上 */
+/* 边缘柔化过渡到卡片底色，不使用渐进模糊 */
 .recent-lead-cover::after {
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(90deg, transparent 52%, var(--r-card) 98%);
+  z-index: 2;
+  background: linear-gradient(90deg, transparent 70%, var(--r-card) 100%);
   pointer-events: none;
 }
 
@@ -234,7 +241,7 @@ const timelineHref = withBase('/timeline')
 
 .recent-lead-stamp {
   position: absolute;
-  z-index: 1;
+  z-index: 3;
   left: 20px;
   bottom: 20px;
   display: grid;
@@ -243,8 +250,8 @@ const timelineHref = withBase('/timeline')
   border: 1px solid color-mix(in srgb, var(--vp-c-bg) 60%, transparent);
   border-radius: var(--aya-radius-sm, 12px);
   background: color-mix(in srgb, var(--vp-c-bg) 72%, transparent);
-  -webkit-backdrop-filter: blur(var(--aya-frosted-blur-sm, 12px));
-  backdrop-filter: blur(var(--aya-frosted-blur-sm, 12px));
+  -webkit-backdrop-filter: var(--aya-frosted-blur-sm, blur(10px));
+  backdrop-filter: var(--aya-frosted-blur-sm, blur(10px));
   box-shadow: var(--aya-elevation-1);
 }
 
@@ -254,7 +261,7 @@ const timelineHref = withBase('/timeline')
 }
 
 .recent-lead-stamp small {
-  font: 500 10px/1 var(--r-mono);
+  font: 500 11px/1 var(--r-mono);
   letter-spacing: 0.22em;
   color: var(--r-accent);
 }
@@ -284,7 +291,7 @@ const timelineHref = withBase('/timeline')
   align-items: center;
   gap: 10px;
   margin: 0;
-  font: 500 10.5px/1 var(--r-mono);
+  font: 500 11px/1 var(--r-mono);
   letter-spacing: 0.18em;
   color: var(--r-accent);
 }
@@ -431,7 +438,8 @@ const timelineHref = withBase('/timeline')
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, transparent 55%, var(--r-card));
+  z-index: 2;
+  background: linear-gradient(180deg, transparent 68%, var(--r-card) 100%);
   pointer-events: none;
 }
 
@@ -477,13 +485,20 @@ const timelineHref = withBase('/timeline')
 @media (max-width: 959px) {
   .home-recent-grid { grid-template-columns: minmax(0, 1fr); gap: 14px; }
   .recent-lead { grid-template-columns: minmax(0, 1fr); }
-  .recent-lead-cover { min-height: 0; aspect-ratio: 16 / 8; }
-  .recent-lead-cover::after { background: linear-gradient(180deg, transparent 55%, var(--r-card)); }
+  .recent-lead-cover {
+    min-height: 0;
+    aspect-ratio: 16 / 8;
+  }
+  .recent-lead-cover::after { background: linear-gradient(180deg, transparent 68%, var(--r-card) 100%); }
   .recent-lead-body { padding: 4px 26px 24px; }
 
   .recent-card { flex-direction: row; }
-  .recent-card-cover { flex: 0 0 clamp(120px, 34%, 240px); aspect-ratio: auto; min-height: 118px; }
-  .recent-card-cover::after { background: linear-gradient(90deg, transparent 50%, var(--r-card)); }
+  .recent-card-cover {
+    flex: 0 0 clamp(120px, 34%, 240px);
+    aspect-ratio: auto;
+    min-height: 118px;
+  }
+  .recent-card-cover::after { background: linear-gradient(90deg, transparent 68%, var(--r-card) 100%); }
   .recent-card-body { padding: 16px 20px 16px 6px; }
   .recent-card strong { margin-top: 8px; }
   .recent-card-foot { padding-top: 10px; }

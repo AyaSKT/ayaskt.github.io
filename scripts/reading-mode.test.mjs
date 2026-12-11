@@ -56,30 +56,29 @@ test('ReadingModeControl applies the agreed root classes and feedback messages',
   assert.match(source, /function enterHotZone/, 'hot-zone entry should pass through arming logic')
   assert.match(source, /aria-pressed/)
   assert.match(source, /aria-label/)
-  assert.match(source, /fill="currentColor"/, 'book icon should inherit nav color')
+  assert.match(source, /showSiteToast\(text, \{ type: 'info', duration: 1800 \}\)/)
 })
 
-test('reading mode CSS hides portrait control and matches navbar frosted styling', () => {
+test('reading mode hides the portrait control and offers keyboard and touch exits', () => {
   const css = read('docs/.vitepress/theme/style/reading-mode.css')
+  const source = read('docs/.vitepress/theme/components/ReadingModeControl.vue')
+  const island = read('docs/.vitepress/theme/react/ReadingModeButtonIsland.tsx')
 
   assert.match(css, /\.VPNavBar \.reading-mode-control/)
-  assert.match(css, /--aya-nav-tab-bg/)
-  assert.match(css, /--aya-nav-tab-border/)
-  assert.match(css, /--aya-nav-tab-frosted-blur/)
-  assert.match(css, /--aya-nav-pill-frosted-blur/)
   assert.match(css, /@media \(orientation: portrait\)[\s\S]*\.reading-mode-control/)
-  assert.match(css, /\.reading-mode-control\.is-active/)
-  assert.match(css, /var\(--vp-c-text-1\)/, 'active state should invert against text color')
-  assert.match(css, /var\(--vp-c-bg\)/, 'active state should invert against page background')
   assert.match(css, /@keyframes readingModeShake/)
+  assert.match(css, /\.reading-mode-exit\s*{[^}]*position: fixed;[^}]*env\(safe-area-inset-bottom, 0px\)/s)
+  assert.match(source, /event\.key !== 'Escape' \|\| event\.defaultPrevented/)
+  assert.match(source, /focus\(\{ preventScroll: true \}\)/)
+  assert.match(source, /<Teleport to="body">\s*<div v-if="effectiveActive"[^>]*class="reading-mode-exit"/)
+  assert.match(island, /size="lg"[\s\S]*退出阅读/)
 })
 
-test('reading mode CSS fades full surfaces and keeps navbar frosted blur live', () => {
+test('reading mode CSS fades full surfaces and keeps the hover zones', () => {
   const css = read('docs/.vitepress/theme/style/reading-mode.css')
 
   assert.match(css, /html\.reading-mode-active \.VPNavBar\s*{[\s\S]*opacity:\s*0\.001;/, 'navbar should stay paintable at near-zero opacity')
-  assert.match(css, /html\.reading-mode-active \.VPNavBar\s*{[\s\S]*visibility:\s*visible;/, 'navbar should not use visibility:hidden because it delays backdrop-filter rendering')
-  assert.match(css, /html\.reading-mode-active \.VPNavBar \.VPNavBarAppearance,[\s\S]*will-change:\s*backdrop-filter, opacity;/, 'frosted nav pills should be kept in the compositor')
+  assert.match(css, /html\.reading-mode-active \.VPNavBar\s*{[\s\S]*visibility:\s*visible;/, 'navbar should remain paintable')
   assert.match(css, /html\.reading-mode-active\.reading-mode-nav-visible \.VPNavBar\s*{[\s\S]*opacity:\s*1;/)
   assert.match(css, /html\.reading-mode-active \.VPSidebar\s*{[\s\S]*opacity:\s*0;/)
   assert.match(css, /html\.reading-mode-active \.VPSidebar\s*{[\s\S]*animation:\s*none !important;/, 'sidebar entrance animation should not override reading-mode opacity')

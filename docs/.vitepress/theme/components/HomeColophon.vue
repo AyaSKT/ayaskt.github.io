@@ -142,7 +142,7 @@ const cells = computed(() => [
 .colophon-cells div:nth-last-child(-n + 3) { border-bottom: 0; }
 
 .colophon-cells dt {
-  font: 500 10px/1 var(--c-mono);
+  font: 500 11px/1 var(--c-mono);
   letter-spacing: 0.2em;
   color: var(--c-accent);
 }

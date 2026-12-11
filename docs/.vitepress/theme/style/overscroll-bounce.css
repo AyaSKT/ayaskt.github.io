@@ -1,0 +1,19 @@
+/* 根滚动容器的弹性回弹由 overscroll-bounce.ts 接管，见该文件说明。
+ * 位移直接写到具体内容容器的 inline `translate`，避免在 body 上改继承 CSS 变量触发全树样式重算。
+ * 不能加在 .VPContent 或 .content 上——它们里面有 position: fixed 的
+ * .aside-container 与 .back-top-container，translate 会让它们改按内容层定位。
+ */
+html.aya-overscroll-bounce,
+html.aya-overscroll-bounce body {
+  overscroll-behavior-y: none;
+}
+
+@media print {
+  body[data-aya-overscroll] :is(
+    .VPContent > :not(.VPDoc),
+    .VPDoc .content-container > :not(.back-top-container),
+    .VPFooter
+  ) {
+    translate: none !important;
+  }
+}

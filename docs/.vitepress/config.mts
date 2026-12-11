@@ -1,4 +1,6 @@
 import { defineConfig } from 'vitepress'
+import react from '@vitejs/plugin-react'
+import tailwindcss from '@tailwindcss/vite'
 import { execFileSync, spawnSync } from 'node:child_process'
 import fs from 'node:fs'
 import path from 'node:path'
@@ -308,6 +310,89 @@ function transformMarkdownComponentAssetAttrs(
   }, sourceWithLyricCoverTone)
 }
 
+function fnv1a32(input: string): string {
+  let hash = 0x811c9dc5
+  for (let i = 0; i < input.length; i++) {
+    hash ^= input.charCodeAt(i)
+    hash = Math.imul(hash, 0x01000193)
+  }
+  return (hash >>> 0).toString(36)
+}
+
+/**
+ * Page-level MathJax SVG optimization:
+ * 1. Deduplicates identical glyph `<path>` definitions across all `<mjx-container>` blocks
+ *    into a single hidden `<svg class="aya-mjx-defs">` appended at the end of the page.
+ * 2. Strips redundant inner `data-latex="..."` attributes while preserving
+ *    `[data-mml-node="math"][data-latex]` needed by `MathCopy.vue`.
+ */
+export function deduplicateMathJaxSvg(html: string): string {
+  if (!html.includes('<mjx-container')) return html
+
+  const pathToId = new Map<string, string>()
+  const idToPath = new Map<string, string>()
+
+  const getCanonicalId = (d: string): string => {
+    const existing = pathToId.get(d)
+    if (existing) return existing
+    let base = `mjx-p-${fnv1a32(d)}`
+    let candidate = base
+    let suffix = 0
+    while (idToPath.has(candidate) && idToPath.get(candidate) !== d) {
+      candidate = `${base}-${++suffix}`
+    }
+    pathToId.set(d, candidate)
+    idToPath.set(candidate, d)
+    return candidate
+  }
+
+  const transformed = html.replace(/<mjx-container\b[^>]*>[\s\S]*?<\/mjx-container>/g, (container) => {
+    const localIdMap = new Map<string, string>()
+
+    let next = container.replace(/<defs>([\s\S]*?)<\/defs>/g, (_defsMatch, defsInner: string) => {
+      const remaining = defsInner.replace(
+        /<path\s+id="([^"]+)"\s+d="([^"]+)"\s*(?:\/>|><\/path>)/g,
+        (_pathMatch, oldId: string, d: string) => {
+          localIdMap.set(oldId, getCanonicalId(d))
+          return ''
+        },
+      )
+      return remaining.trim() ? `<defs>${remaining}</defs>` : ''
+    })
+
+    if (localIdMap.size > 0) {
+      next = next.replace(/(xlink:href|href)="#([^"]+)"/g, (hrefMatch, attr: string, oldId: string) => {
+        const canonical = localIdMap.get(oldId)
+        return canonical ? `${attr}="#${canonical}"` : hrefMatch
+      })
+    }
+
+    // Keep data-latex only on outer [data-mml-node="math"] for click-to-copy (MathCopy.vue).
+    next = next.replace(/<g\b[^>]*\bdata-latex="[^"]*"[^>]*>/g, (tag) => {
+      if (tag.includes('data-mml-node="math"')) return tag
+      return tag.replace(/\s+data-latex="[^"]*"/g, '')
+    })
+
+    return next
+  })
+
+  if (idToPath.size === 0) return transformed
+
+  let defsPaths = ''
+  for (const [id, d] of idToPath) {
+    defsPaths += `<path id="${id}" d="${d}"/>`
+  }
+
+  return `${transformed}\n<span class="aya-mjx-defs-host" aria-hidden="true" v-pre><svg class="aya-mjx-defs" xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute;width:0;height:0;overflow:hidden"><defs>${defsPaths}</defs></svg></span>`
+}
+
+function registerMathJaxSvgDedup(md: any) {
+  const render = md.renderer.render.bind(md.renderer)
+  md.renderer.render = (tokens: any[], options: any, env: any) => {
+    return deduplicateMathJaxSvg(render(tokens, options, env))
+  }
+}
+
 function registerComponentAssetImports(md: any) {
   const render = md.renderer.render.bind(md.renderer)
 
@@ -428,7 +513,7 @@ const isDevCommand = process.argv.includes('dev') || process.argv.includes('serv
 const uestcIcon = fs.readFileSync(
   path.resolve(__dirname, '../Index-assets/logos/UESTC.svg'),
   'utf-8'
-)
+).replace(/^<\?xml[^?]*\?>\s*/i, '')
 
 interface LocalEditorPathResult {
   ok: boolean
@@ -1604,9 +1689,38 @@ export default defineConfig({
   },
 
   vite: {
-    plugins: isDevCommand
-      ? [createLocalMarkdownEditorPlugin(), createTimelineConfigPlugin()]
-      : [],
+    plugins: [
+      {
+        name: 'gp-blogs:glass-nav-overrides',
+        enforce: 'pre',
+        resolveId(source, importer) {
+          if (!importer?.split('?')[0].includes('/vitepress/dist/client/theme-default/components/')) return
+          const overrides = new Map([
+            ['./VPNavBarSearchButton.vue', 'GlassNavBarSearchButton.vue'],
+            ['./VPNavBarMenu.vue', 'GlassNavBarMenu.vue'],
+            ['./VPSwitchAppearance.vue', 'GlassSwitchAppearance.vue'],
+            ['./VPNavBarSocialLinks.vue', 'GlassNavBarSocialLinks.vue'],
+            ['./VPNavBarExtra.vue', 'GlassNavBarExtra.vue'],
+            ['./VPNavBarHamburger.vue', 'GlassNavBarHamburger.vue'],
+          ])
+          const replacement = overrides.get(source)
+          if (replacement) return fileURLToPath(new URL(`./theme/components/nav/${replacement}`, import.meta.url))
+        },
+      },
+      react({ include: /\/\.vitepress\/theme\/.*\.[jt]sx$/, jsxRuntime: 'automatic' }),
+      tailwindcss(),
+      {
+        name: 'gp-blogs:dev-viewport',
+        apply: 'serve',
+        // VitePress dev hardcodes a viewport tag before its client adds the configured head.
+        transformIndexHtml: (html) => html.replace(/\s*<meta name="viewport"[^>]*>/, ''),
+      },
+      ...(isDevCommand ? [createLocalMarkdownEditorPlugin(), createTimelineConfigPlugin()] : []),
+    ],
+    resolve: {
+      alias: { '@': fileURLToPath(new URL('./theme', import.meta.url)) },
+      dedupe: ['react', 'react-dom'],
+    },
     server: {
       // giscus 的 iframe 跨域加载 /giscus/*.css 主题与 /fonts/ 字体
       cors: { origin: ['https://giscus.app'] },
@@ -1630,6 +1744,7 @@ export default defineConfig({
     },
   },
   head: [
+    ['meta', { name: 'viewport', content: 'width=device-width, initial-scale=1.0, viewport-fit=cover' }],
     ['link', { rel: 'icon', type: 'image/png', sizes: '256x256', href: '/site-logo.png?v=20260803' }],
     ['link', { rel: 'icon', type: 'image/x-icon', href: '/favicon.ico?v=20260803' }],
     // 字体自托管:docs:assets 阶段由 scripts/download-fonts.mjs 从 Google Fonts
@@ -1658,7 +1773,7 @@ export default defineConfig({
         transformer: (html, displayMode) =>
           displayMode
             ? `<span class="mathjax-block" v-pre>${html}</span>`
-            : `<span v-pre>${html}</span>`
+            : `<span class="mathjax-inline" v-pre>${html}</span>`
       })
       if (mathjaxInstance) {
         await mathjaxInstance.outputStyle()
@@ -1717,6 +1832,7 @@ export default defineConfig({
       registerMindMapFence(md)
       registerDocMeta(md)
       registerComponentAssetImports(md)
+      registerMathJaxSvgDedup(md)
     }
   },
   themeConfig: {
@@ -1728,16 +1844,16 @@ export default defineConfig({
 
 
     nav: [
-      { text: '主页', link: '/index' },
+      { text: '主页', link: '/index', activeMatch: '^/$' },
       { text: '时间线', link: '/timeline', activeMatch: '^/timeline(?:\\.html)?$' },
 
       {
         text: '第四学年',
-        activeMatch: '^/Y4S1/(MC|ADC|IS)/',
+        activeMatch: '^/Y4S1/(MC|ADC|CC)/',
         items: [
           { text: '移动通信 MC', link: '/Y4S1/MC/MC-README.md', activeMatch: '^/Y4S1/MC/' },
           { text: '高阶数字通信 ADC', link: '/Y4S1/ADC/ADC-README.md', activeMatch: '^/Y4S1/ADC/' },
-          { text: '信息安全 IS', link: '/Y4S1/IS/IS-README.md', activeMatch: '^/Y4S1/IS/' },
+          { text: '纠错编码 CC', link: '/Y4S1/CC/CC-README.md', activeMatch: '^/Y4S1/CC/' },
         ]
       },
 
@@ -1808,13 +1924,22 @@ export default defineConfig({
         },
       ],
 
-      // 信息安全 IS：当路径在 /Y4S1/IS/ 下时显示
-      '/Y4S1/IS/': [
+      // 纠错编码 CC：当路径在 /Y4S1/CC/ 下时显示
+      '/Y4S1/CC/': [
         {
-          text: '信息安全 IS 课程总览',
+          text: '纠错编码 CC 课程总览',
           collapsed: false,
           items: [
-            { text: 'Introduction', link: '/Y4S1/IS/IS-README.md' },
+            { text: 'Introduction', link: '/Y4S1/CC/CC-README.md' },
+            { text: '1 编码理论导论', link: '/Y4S1/CC/Lecture 1' },
+            { text: '2 检错、纠错与译码', link: '/Y4S1/CC/Lecture 2' },
+            { text: '3 有限域', link: '/Y4S1/CC/Lecture 3' },
+            { text: '4-1 线性码基础', link: '/Y4S1/CC/Lecture 4-1' },
+            { text: '4-2 生成矩阵、校验矩阵与等价码', link: '/Y4S1/CC/Lecture 4-2' },
+            { text: '4-3 线性码的编码与译码', link: '/Y4S1/CC/Lecture 4-3' },
+            { text: '5-1 码的界与典型码', link: '/Y4S1/CC/Lecture 5-1' },
+            { text: '5-2 低冗余非线性码', link: '/Y4S1/CC/Lecture 5-2' },
+            { text: '6 码的构造', link: '/Y4S1/CC/Lecture 6' },
           ],
         },
       ],
@@ -2271,7 +2396,8 @@ export default defineConfig({
       { icon: 'github', link: 'https://github.com/ayaskt' },
       {
         icon: { svg: uestcIcon },
-        link: 'https://www.uestc.edu.cn/'
+        link: 'https://www.uestc.edu.cn/',
+        ariaLabel: '电子科技大学',
       }
     ],
 

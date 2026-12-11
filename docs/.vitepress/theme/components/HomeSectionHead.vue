@@ -1,4 +1,7 @@
 <script setup lang="ts">
+import ReactIsland from './ReactIsland.vue'
+
+const loadMore = () => import('../react/LinkGlassButtonIsland')
 defineProps<{
   num: string
   label: string
@@ -17,10 +20,20 @@ defineProps<{
       <h2 :id="headingId">{{ title }}</h2>
     </div>
     <span class="home-section-rule" />
-    <a v-if="moreText && moreHref" class="home-section-more" :href="moreHref">
-      {{ moreText }}
-      <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11m-4-4 4 4-4 4" /></svg>
-    </a>
+    <ReactIsland
+      v-if="moreText && moreHref"
+      tag="span"
+      wrapper-class="home-section-more"
+      :loader="loadMore"
+      :component-props="{ text: moreText, href: moreHref }"
+    >
+      <template #fallback>
+        <a class="aya-glass-fallback aya-glass-focus" :href="moreHref">
+          {{ moreText }}
+          <span class="vpi-arrow-right" aria-hidden="true" />
+        </a>
+      </template>
+    </ReactIsland>
   </div>
 </template>
 
@@ -74,38 +87,17 @@ h2 {
 
 .home-section-more {
   display: inline-flex;
-  align-items: center;
-  gap: 6px;
+  flex-shrink: 0;
   margin-bottom: 2px;
-  padding: 7px 14px;
-  border: 1px solid color-mix(in srgb, var(--vp-c-brand-1) 28%, var(--vp-c-divider));
-  border-radius: var(--aya-radius-pill, 999px);
-  background: var(--vp-c-bg);
-  box-shadow: var(--aya-elevation-1);
-  font: 500 12px/1 ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
   letter-spacing: 0.06em;
-  color: var(--vp-c-brand-1);
-  text-decoration: none;
-  white-space: nowrap;
-  transition: background var(--dur-menu, 0.32s) var(--ease-ios-fade);
 }
 
-.home-section-more:hover {
-  background: color-mix(in srgb, var(--vp-c-brand-1) 10%, var(--vp-c-bg));
-}
-
-.home-section-more svg {
-  width: 14px;
-  height: 14px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.6;
-  stroke-linecap: round;
-  stroke-linejoin: round;
+.home-section-more :deep(svg) {
   transition: translate var(--dur-menu, 0.32s) var(--ease-ios-fade);
 }
 
-.home-section-more:hover svg { translate: 3px 0; }
+.home-section-more:hover :deep(svg) { translate: 3px 0; }
 
 @media (min-width: 640px) {
   .home-section-head { padding: 0 48px; }
@@ -120,6 +112,6 @@ h2 {
   .home-section-num { font-size: 48px; }
   h2 { font-size: 22px; }
   .home-section-rule { display: none; }
-  .home-section-more { margin-left: auto; padding: 6px 11px; }
+  .home-section-more { margin-left: auto; }
 }
 </style>

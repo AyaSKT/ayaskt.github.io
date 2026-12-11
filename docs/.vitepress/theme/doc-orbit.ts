@@ -26,6 +26,14 @@ let arriveWithSidebar = false
 let disposeTracking = () => {}
 let disposePending = () => {}
 
+if (typeof document !== 'undefined') {
+  const syncPageVisibility = () => {
+    document.documentElement.classList.toggle('aya-page-hidden', document.hidden)
+  }
+  syncPageVisibility()
+  document.addEventListener('visibilitychange', syncPageVisibility)
+}
+
 const prefersMotion = () => window.matchMedia('(prefers-reduced-motion: no-preference)').matches
 
 /** 路由 View Transition 是否正在进行（不包括日夜外观切换）。 */
@@ -269,6 +277,21 @@ function startTracking() {
     }
   }
 
+  // 离屏的旋转装饰环暂停动画，进入视口再恢复。
+  const spinObserver = new IntersectionObserver((entries) => {
+    for (const entry of entries) {
+      entry.target.toggleAttribute('data-orbit-visible', entry.isIntersecting)
+    }
+  })
+  const observedDots = new WeakSet<Element>()
+  const watchSpinDots = () => {
+    for (const dot of document.querySelectorAll<HTMLElement>('.course-index .course-index-group-dot')) {
+      if (observedDots.has(dot)) continue
+      observedDots.add(dot)
+      spinObserver.observe(dot)
+    }
+  }
+
   const aside = document.querySelector('.VPDoc .aside')
   const outlineObserver = new MutationObserver(syncOutline)
   if (aside) {
@@ -276,12 +299,13 @@ function startTracking() {
   }
 
   // 标题由 VitePress 在内容更新后才写入，晚到的 DOM 用一次 RAF 补齐。
-  const contentObserver = new MutationObserver(() => { collect(); watchReveals(); schedule() })
+  const contentObserver = new MutationObserver(() => { collect(); watchReveals(); watchSpinDots(); schedule() })
   const doc = document.querySelector('.vp-doc')
   if (doc) contentObserver.observe(doc, { childList: true, subtree: false })
 
   collect()
   watchReveals()
+  watchSpinDots()
   syncHeadings()
   syncOutline()
   window.addEventListener('scroll', schedule, { passive: true })
@@ -290,6 +314,7 @@ function startTracking() {
   return () => {
     if (frame) cancelAnimationFrame(frame)
     revealer.disconnect()
+    spinObserver.disconnect()
     outlineObserver.disconnect()
     contentObserver.disconnect()
     window.removeEventListener('scroll', schedule)

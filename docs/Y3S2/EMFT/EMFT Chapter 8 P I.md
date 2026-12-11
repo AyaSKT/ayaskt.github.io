@@ -122,6 +122,10 @@ $$
 k_c=\omega\sqrt{\mu\varepsilon_c}=\beta-j\alpha
 $$
 
+$$
+k_c = \omega \sqrt{\mu \varepsilon_c} = \beta - j \alpha
+$$
+
 其中 $\alpha$ 为衰减常数，$\beta$ 为相位常数。
 
 
@@ -150,6 +154,9 @@ $$
 
 $$
 \nabla^2\dot{\vec E}+k^2\dot{\vec E}=0
+$$
+$$
+\nabla^2 \dot{ \vec{E}} + k
 $$
 
 可得：

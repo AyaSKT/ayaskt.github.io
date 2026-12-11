@@ -6,6 +6,7 @@ import { Transformer } from 'markmap-lib'
 import { Markmap, deriveOptions } from 'markmap-view'
 import type { IMarkmapJSONOptions } from 'markmap-view'
 import 'katex/dist/katex.min.css'
+import ReactIsland from './ReactIsland.vue'
 
 type ExportFormat = 'svg' | 'png' | 'pdf'
 
@@ -72,6 +73,7 @@ const props = withDefaults(defineProps<{
 const svgRef = ref<SVGElement | null>(null)
 const surfaceRef = ref<HTMLElement | null>(null)
 const exportMenuRef = ref<HTMLElement | null>(null)
+const loadGlassSurface = () => import('../react/GlassSurfaceIsland')
 const error = ref('')
 const isExpanded = ref(false)
 const isClosingExpanded = ref(false)
@@ -761,6 +763,7 @@ onBeforeUnmount(() => {
       :role="isModalActive ? 'dialog' : undefined"
       :aria-modal="isModalActive ? 'true' : undefined"
       :aria-label="isModalActive ? ariaLabel : undefined"
+      @animationend.self="scheduleFit"
     >
       <header class="mind-map-header" :class="{ 'has-no-title': !hasTitle }">
         <p v-if="hasTitle" class="mind-map-title">
@@ -769,6 +772,7 @@ onBeforeUnmount(() => {
 
         <div class="mind-map-controls" aria-label="思维导图控制">
           <div class="mind-map-control-pill is-expand">
+            <ReactIsland tag="span" data-glass-host="" class="mind-map-glass" aria-hidden="true" :loader="loadGlassSurface" />
             <button
               type="button"
               class="mind-map-control"
@@ -786,6 +790,7 @@ onBeforeUnmount(() => {
             :class="{ 'is-menu-open': isExportMenuOpen }"
             aria-label="视图和导出"
           >
+            <ReactIsland tag="span" data-glass-host="" class="mind-map-glass" aria-hidden="true" :loader="loadGlassSurface" />
             <button type="button" class="mind-map-control" aria-label="适配视图" @click="fitMap">
               适配
             </button>
@@ -821,6 +826,7 @@ onBeforeUnmount(() => {
                   role="menu"
                   aria-label="选择导出格式"
                 >
+                  <ReactIsland tag="span" data-glass-host="" class="mind-map-glass" aria-hidden="true" :loader="loadGlassSurface" />
                   <button
                     type="button"
                     class="mind-map-export-option"
@@ -993,6 +999,30 @@ onBeforeUnmount(() => {
 .mind-map-control-pill > * {
   position: relative;
   z-index: 1;
+}
+
+/* 液态玻璃底层：就绪后接管胶囊和导出菜单的底色、描边与模糊，未就绪（无 WebGL2）时保留原磨砂样式。 */
+.mind-map-control-pill > .mind-map-glass,
+.mind-map-export-menu > .mind-map-glass {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.mind-map-export-menu > :not(.mind-map-glass) {
+  position: relative;
+  z-index: 1;
+}
+
+:is(.mind-map-control-pill, .mind-map-export-menu):has(> .mind-map-glass[data-glass-ready]) {
+  overflow: visible;
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
 }
 
 .mind-map-control-pill.is-tools.is-menu-open {
@@ -1255,7 +1285,11 @@ onBeforeUnmount(() => {
 
 .mind-map.is-modal-active .mind-map-panel {
   position: fixed;
-  inset: var(--mind-map-modal-inset);
+  inset:
+    max(var(--mind-map-modal-inset), env(safe-area-inset-top, 0px))
+    max(var(--mind-map-modal-inset), env(safe-area-inset-right, 0px))
+    max(var(--mind-map-modal-inset), env(safe-area-inset-bottom, 0px))
+    max(var(--mind-map-modal-inset), env(safe-area-inset-left, 0px));
   z-index: 1001;
   display: flex;
   flex-direction: column;
@@ -1425,12 +1459,29 @@ onBeforeUnmount(() => {
   }
 
   .mind-map.is-modal-active .mind-map-panel {
-    inset: 10px;
+    --mind-map-modal-inset: 10px;
     padding: 10px;
   }
 
   .mind-map.is-modal-active .mind-map-surface {
     min-height: 0;
+  }
+}
+
+@media (pointer: coarse) {
+  .mind-map {
+    --mind-map-square-size: 38px;
+  }
+
+  .mind-map-control-pill,
+  .mind-map-control-pill.is-tools {
+    height: auto;
+    min-height: 48px;
+  }
+
+  .mind-map-control {
+    height: 38px;
+    line-height: 38px;
   }
 }
 

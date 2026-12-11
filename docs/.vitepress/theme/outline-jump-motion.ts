@@ -10,6 +10,7 @@ import { readMotionDuration } from './motion-tokens'
 const OUTLINE_SELECTOR = '.VPDocAsideOutline a[href]'
 const MOTION_TARGET_SELECTOR = '.VPDoc .main'
 const PENDING_TTL = 1200
+const REQUEST_EVENT = 'aya:outline-jump'
 // 令牌 --dur-outline-out / --dur-outline-in 可在 custom/tokens.css 覆盖，以下为兜底值
 const FADE_OUT_DURATION = 140
 const FADE_IN_DURATION = 260
@@ -101,6 +102,11 @@ function playAnimateCss(element: HTMLElement, name: 'animate__fadeOut' | 'animat
   })
 }
 
+/** Outline entries that are not `.VPDocAsideOutline` links (the nav outline menu) opt in here, right before `router.go`. */
+export function requestOutlineJumpMotion(href: string) {
+  window.dispatchEvent(new CustomEvent(REQUEST_EVENT, { detail: href }))
+}
+
 export function createOutlineJumpMotion() {
   let pending: PendingOutlineJump | undefined
   let runId = 0
@@ -109,9 +115,11 @@ export function createOutlineJumpMotion() {
     if (!(target instanceof Element)) return
 
     const link = target.closest<HTMLAnchorElement>(OUTLINE_SELECTOR)
-    if (!link) return
+    if (link) markPendingHref(link.href)
+  }
 
-    const nextUrl = toUrl(link.href)
+  function markPendingHref(href: string) {
+    const nextUrl = toUrl(href)
     const currentUrl = toUrl(window.location.href)
     if (!nextUrl.hash || !sameDocument(nextUrl, currentUrl)) return
 
@@ -200,13 +208,20 @@ export function createOutlineJumpMotion() {
     }
   }
 
+  function onRequest(event: Event) {
+    const href = (event as CustomEvent<unknown>).detail
+    if (typeof href === 'string') markPendingHref(href)
+  }
+
   function attach() {
     window.addEventListener('pointerdown', onPointerDown, { capture: true })
     window.addEventListener('keydown', onKeyDown, { capture: true })
+    window.addEventListener(REQUEST_EVENT, onRequest)
 
     return () => {
       window.removeEventListener('pointerdown', onPointerDown, { capture: true })
       window.removeEventListener('keydown', onKeyDown, { capture: true })
+      window.removeEventListener(REQUEST_EVENT, onRequest)
       pending = undefined
       runId += 1
     }

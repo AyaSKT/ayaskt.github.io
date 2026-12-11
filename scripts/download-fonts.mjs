@@ -5,8 +5,8 @@
  * 下载过的分片会被跳过(URL 自带内容 hash,天然幂等)。
  * dev 使用 --offline,保留已有字体;首次运行时生成空样式表并使用系统字体。
  */
-import { createWriteStream, existsSync, mkdirSync, readdirSync, statSync, unlinkSync } from 'node:fs'
-import { join, resolve } from 'node:path'
+import { createWriteStream, existsSync, mkdirSync, readdirSync, readFileSync, realpathSync, statSync, unlinkSync, writeFileSync } from 'node:fs'
+import { dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { pipeline } from 'node:stream/promises'
 
@@ -25,7 +25,10 @@ const CONCURRENCY = 8
 const CHROME_UA = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36'
 
 function familyParam(f) {
-  return `${f.family.replace(/ /g, '+')}:wght@${f.weights.join(';')}`
+  const min = Math.min(...f.weights)
+  const max = Math.max(...f.weights)
+  const range = min === max ? `${min}` : `${min}..${max}`
+  return `${f.family.replace(/ /g, '+')}:wght@${range}`
 }
 
 function buildCssUrl() {
@@ -102,10 +105,48 @@ async function downloadFaces(faces) {
   return { total: seen.size, downloaded }
 }
 
+/** 将指向同一可变字体 woff2 的多个字重声明合并为单个范围字重（如 `font-weight: 400 700`） */
+export function mergeVariableFaces(faces) {
+  const merged = []
+  const byKey = new Map()
+
+  for (const face of faces) {
+    const fileName = face.url.split('/').pop() || face.url.split('?')[0].split('/').pop()
+    const key = `${face.family}|${face.style}|${fileName}|${face.unicodeRange}`
+    const nums = (face.weight.match(/\d+/g) ?? []).map(Number).filter(Number.isFinite)
+    const existing = byKey.get(key)
+
+    if (!existing) {
+      const entry = {
+        ...face,
+        fileName,
+        minWeight: nums.length ? Math.min(...nums) : null,
+        maxWeight: nums.length ? Math.max(...nums) : null,
+      }
+      byKey.set(key, entry)
+      merged.push(entry)
+    } else if (nums.length && existing.minWeight !== null && existing.maxWeight !== null) {
+      existing.minWeight = Math.min(existing.minWeight, ...nums)
+      existing.maxWeight = Math.max(existing.maxWeight, ...nums)
+    }
+  }
+
+  return merged.map(({ fileName, minWeight, maxWeight, ...face }) => ({
+    ...face,
+    url: face.url,
+    fileName,
+    weight:
+      minWeight !== null && maxWeight !== null
+        ? (minWeight === maxWeight ? String(minWeight) : `${minWeight} ${maxWeight}`)
+        : face.weight,
+  }))
+}
+
 /** 生成指向本地文件的 fonts.css */
 function writeLocalCss(faces) {
-  const blocks = faces.map((face) => {
-    const fileName = face.url.split('/').pop()
+  const deduped = mergeVariableFaces(faces)
+  const blocks = deduped.map((face) => {
+    const fileName = face.fileName || face.url.split('/').pop()
     const lines = [
       '@font-face {',
       `  font-family: '${face.family}';`,
@@ -120,9 +161,24 @@ function writeLocalCss(faces) {
   })
   const header = '/* 本文件由 scripts/download-fonts.mjs 自动生成,请勿手工修改。 */\n'
   writeFileSync(outputCssPath, header + blocks.join('\n\n') + '\n')
+  return deduped.length
 }
 
 async function main() {
+  if (process.argv.includes('--compact')) {
+    if (!existsSync(outputCssPath)) {
+      throw new Error(`fonts.css not found at ${outputCssPath}`)
+    }
+    const existing = parseFontFaces(readFileSync(outputCssPath, 'utf8'))
+    if (!existing.length) {
+      console.log('Fonts: no @font-face rules to compact.')
+      return
+    }
+    const count = writeLocalCss(existing)
+    console.log(`Fonts: compacted ${existing.length} -> ${count} @font-face rules in ${relative(process.cwd(), outputCssPath)}.`)
+    return
+  }
+
   if (process.argv.includes('--offline')) {
     if (existsSync(outputCssPath)) {
       console.log('Fonts: using local fonts.css (offline dev mode).')
@@ -139,19 +195,17 @@ async function main() {
   if (!faces.length) throw new Error('No @font-face rules found in Google Fonts response')
 
   const { total, downloaded } = await downloadFaces(faces)
-  writeLocalCss(faces)
+  const written = writeLocalCss(faces)
 
   console.log(
-    `Fonts: ${faces.length} faces, ${total} woff2 files in ${relative(process.cwd(), fontsDir)}`
+    `Fonts: ${written} faces (${faces.length} parsed), ${total} woff2 files in ${relative(process.cwd(), fontsDir)}`
       + ` (downloaded ${downloaded} this run).`
   )
 }
 
-// node:fs 的 writeFileSync / path.relative / dirname 补充导入
-import { writeFileSync } from 'node:fs'
-import { dirname, relative } from 'node:path'
-
-main().catch((error) => {
-  console.error(error)
-  process.exit(1)
-})
+if (process.argv[1] && realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url))) {
+  main().catch((error) => {
+    console.error(error)
+    process.exit(1)
+  })
+}

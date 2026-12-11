@@ -77,3 +77,30 @@ test('the default download used by production still fails when Google Fonts is u
   assert.match(readFileSync(fixture.requests, 'utf8'), /fonts\.googleapis\.com/)
   assert.equal(existsSync(fixture.cssPath), false)
 })
+
+test('compact merges duplicate variable-font weight blocks into a single range declaration', (t) => {
+  const fixture = offlineFixture(t)
+  mkdirSync(fixture.fontsDir, { recursive: true })
+  const duplicated = [400, 500, 600, 700]
+    .map((w) => [
+      '@font-face {',
+      `  font-family: 'Noto Sans SC';`,
+      `  font-style: normal;`,
+      `  font-weight: ${w};`,
+      `  font-display: swap;`,
+      `  unicode-range: U+4e00-4eff;`,
+      `  src: url(/fonts/slice.1.woff2) format('woff2');`,
+      '}',
+    ].join('\n'))
+    .join('\n\n')
+  writeFileSync(fixture.cssPath, duplicated)
+
+  const result = fixture.run('--compact')
+  assert.equal(result.status, 0, result.stderr)
+  assert.equal(existsSync(fixture.requests), false)
+
+  const compacted = readFileSync(fixture.cssPath, 'utf8')
+  assert.equal(compacted.match(/@font-face/g)?.length, 1)
+  assert.match(compacted, /font-weight: 400 700;/)
+  assert.match(compacted, /src: url\(\/fonts\/slice\.1\.woff2\) format\('woff2'\);/)
+})

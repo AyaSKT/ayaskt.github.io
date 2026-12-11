@@ -133,15 +133,15 @@ $$
 > [!NOTE]
 > $x_{\mathrm{ev}}[n]$ 和 $x_{\mathrm{od}}[n]$ 分别表示 $x[n]$ 的偶分量和奇分量。
 
-| 序列 | 离散时间傅里叶变换 |
-|---|---|
-| $x[n]$ | $X(e^{j\omega})$ |
-| $x[-n]$ | $X(e^{-j\omega})$ |
-| $x^*[-n]$ | $X^*(e^{j\omega})$ |
-| $\operatorname{Re}\{x[n]\}$ | $X_{\mathrm{cs}}(e^{j\omega}) = \dfrac{1}{2}\left\{X(e^{j\omega}) + X^*(e^{-j\omega})\right\}$ |
+| 序列                           | 离散时间傅里叶变换                                                                                      |
+| ---------------------------- | ---------------------------------------------------------------------------------------------- |
+| $x[n]$                       | $X(e^{j\omega})$                                                                               |
+| $x[-n]$                      | $X(e^{-j\omega})$                                                                              |
+| $x^*[-n]$                    | $X^*(e^{j\omega})$                                                                             |
+| $\operatorname{Re}\{x[n]\}$  | $X_{\mathrm{cs}}(e^{j\omega}) = \dfrac{1}{2}\left\{X(e^{j\omega}) + X^*(e^{-j\omega})\right\}$ |
 | $j\operatorname{Im}\{x[n]\}$ | $X_{\mathrm{ca}}(e^{j\omega}) = \dfrac{1}{2}\left\{X(e^{j\omega}) - X^*(e^{-j\omega})\right\}$ |
-| $x_{\mathrm{cs}}[n]$ | $X_{\mathrm{re}}(e^{j\omega})$ |
-| $x_{\mathrm{ca}}[n]$ | $jX_{\mathrm{im}}(e^{j\omega})$ |
+| $x_{\mathrm{cs}}[n]$         | $X_{\mathrm{re}}(e^{j\omega})$                                                                 |
+| $x_{\mathrm{ca}}[n]$         | $jX_{\mathrm{im}}(e^{j\omega})$                                                                |
 
 > [!NOTE]  
 > $X_{\mathrm{cs}}(e^{j\omega})$ 和 $X_{\mathrm{ca}}(e^{j\omega})$ 分别表示 $X(e^{j\omega})$ 的共轭对称部分和共轭反对称部分。  

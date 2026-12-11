@@ -170,8 +170,7 @@ test('TimelinePage keeps dates and card actions visible across portrait widths',
   const source = fs.readFileSync(timelinePagePath, 'utf8')
 
   assert.doesNotMatch(source, /class="timeline-mobile-period"/)
-  assert.match(source, /\.timeline-intro\s*{[^}]*min-height:\s*clamp\(360px,\s*56svh,\s*560px\);/s)
-  assert.match(source, /\.timeline-intro-copy\s*{[^}]*min-height:\s*0;/s)
+  assert.match(source, /@media\s*\(max-width:\s*760px\)\s*{[\s\S]*?\.timeline-intro\s*{[^}]*min-height:\s*auto;/)
   assert.match(source, /\.timeline-cover\s*{[^}]*width:\s*100%;[^}]*max-width:\s*100%;[^}]*min-width:\s*0;/s)
   assert.match(source, /@container\s*\(max-width:\s*639px\)\s*{[\s\S]*?\.timeline-description\s*{[\s\S]*?display:\s*none;/)
   assert.match(source, /@media\s*\(max-width:\s*760px\)\s*{[\s\S]*?\.timeline-card-trigger\s*{[\s\S]*?height:\s*max\(96px,\s*25\.875cqw\);/)
@@ -190,9 +189,10 @@ test('TimelinePage stages route entrance, scroll reveal, and route exit motion',
   assert.match(timelineSource, /timeline-page-exit-request/)
   assert.match(timelineSource, /is-initial-reveal/)
   assert.match(timelineSource, /is-scroll-reveal/)
-  assert.match(timelineSource, /@keyframes timelineCardExpand/)
-  assert.match(timelineSource, /@keyframes timelineCardSlideIn/)
-  assert.match(timelineSource, /@keyframes timelineCardCollapse/)
+  assert.match(timelineSource, /\.timeline-drawer-grid\s*\{[^}]*grid-template-rows:\s*0fr;[^}]*transition:\s*grid-template-rows var\(--dur-menu\)/)
+  assert.match(timelineSource, /\.timeline-drawer-grid\.is-expanded\s*\{[^}]*grid-template-rows:\s*1fr;/)
+  assert.match(timelineSource, /\.timeline-drawer-grid\.is-expanded \.timeline-note-link\s*\{[^}]*animation:\s*timeline-row-focus\b/)
+  assert.match(timelineSource, /@keyframes timeline-row-focus/)
   assert.match(timelineSource, /@media\s*\(prefers-reduced-motion:\s*reduce\)[\s\S]*animation:\s*none\s*!important/)
   assert.match(transitionSource, /await requestTimelinePageExit\(to\)/)
   assert.match(transitionSource, /new CustomEvent\(['"]timeline-page-exit-request['"]/)
@@ -381,7 +381,7 @@ test('MindMap exposes a compact interactive SVG surface', () => {
   assert.match(source, /animate__zoomIn/)
   assert.match(source, /animate__zoomOut/)
   assert.match(source, /\.mind-map\.is-modal-active\s+\.mind-map-backdrop\s*{[^}]*position:\s*fixed;[^}]*backdrop-filter:\s*blur\(/s)
-  assert.match(source, /\.mind-map\.is-modal-active\s+\.mind-map-panel\s*{[^}]*position:\s*fixed;[^}]*inset:\s*var\(--mind-map-modal-inset\)/s)
+  assert.match(source, /\.mind-map\.is-modal-active\s+\.mind-map-panel\s*{[^}]*position:\s*fixed;[^}]*inset:\s*max\(var\(--mind-map-modal-inset\),\s*env\(safe-area-inset-top/s)
   assert.match(source, /\.mind-map\.is-modal-active\s+\.mind-map-panel\s*{[^}]*width:\s*auto;/s)
   assert.match(source, /:global\(html\.mind-map-modal-open\)/)
   assert.doesNotMatch(source, /--mind-map-border:[^;\n]*var\(--vp-c-brand-1\)/)
@@ -606,4 +606,21 @@ test('documents requested song examples in the LyricCard lab', () => {
   assert.match(docSource, /мой друг магнитофон/)
   assert.doesNotMatch(docSource, /Paper Moon Signal/)
   assert.doesNotMatch(docSource, /Дорога к дождю/)
+})
+
+test('deduplicates repeated MathJax SVG defs and strips inner data-latex while preserving MathCopy root', async () => {
+  const { deduplicateMathJaxSvg } = await import('../docs/.vitepress/config.mts')
+  const sample = [
+    '<p><mjx-container jax="SVG"><svg><g data-mml-node="math" data-latex="x+1"><g data-mml-node="mi" data-latex="x"><use xlink:href="#MJX-1-X"></use></g></g><defs><path id="MJX-1-X" d="M10 10L20 20Z"></path></defs></svg></mjx-container>',
+    '<mjx-container jax="SVG"><svg><g data-mml-node="math" data-latex="x^2"><g data-mml-node="mi" data-latex="x"><use xlink:href="#MJX-2-X"></use></g></g><defs><path id="MJX-2-X" d="M10 10L20 20Z"></path></defs></svg></mjx-container></p>',
+  ].join('')
+
+  const result = deduplicateMathJaxSvg(sample)
+  assert.equal(result.match(/M10 10L20 20Z/g)?.length, 1, 'identical glyph path should appear only once per page')
+  assert.equal(result.match(/<defs>/g)?.length, 1, 'only the shared page-level defs block remains')
+  assert.match(result, /<span class="aya-mjx-defs-host"[^>]*v-pre><svg class="aya-mjx-defs"/)
+  assert.match(result, /data-mml-node="math" data-latex="x\+1"/)
+  assert.match(result, /data-mml-node="math" data-latex="x\^2"/)
+  assert.doesNotMatch(result, /data-mml-node="mi"[^>]*data-latex=/)
+  assert.doesNotMatch(result, /#MJX-[12]-X/)
 })

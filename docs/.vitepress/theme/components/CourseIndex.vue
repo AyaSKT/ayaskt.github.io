@@ -187,6 +187,16 @@ const resolvedGroups = computed(() =>
               alt=""
               loading="lazy"
             >
+            <!-- The snapshot paints the primary cover and cannot reproduce the blur masks. -->
+            <img
+              v-if="item.coverUrl"
+              class="course-index-cover-blur"
+              data-glass-skip=""
+              :src="item.coverUrl"
+              alt=""
+              loading="lazy"
+              aria-hidden="true"
+            >
             <span v-else class="course-index-cover-code">{{ item.code }}</span>
           </span>
 
@@ -194,6 +204,7 @@ const resolvedGroups = computed(() =>
             <img
               v-if="item.coverUrl"
               class="course-index-card-body-bg"
+              data-glass-skip=""
               :src="item.coverUrl"
               alt=""
               loading="lazy"
@@ -206,7 +217,7 @@ const resolvedGroups = computed(() =>
             </span>
           </span>
 
-          <span class="course-index-preview" aria-hidden="true">
+          <span class="course-index-preview" data-glass-skip="" aria-hidden="true">
             <span class="course-index-preview-body">
               <span class="course-index-preview-code">{{ item.code }}</span>
               <span class="course-index-preview-title">{{ item.title }}</span>
@@ -244,24 +255,9 @@ const resolvedGroups = computed(() =>
   --course-index-card-bg: var(--aya-card-bg, var(--vp-c-bg));
   --course-index-card-border: transparent;
   --course-index-card-hover-border: transparent;
-  --course-index-card-outline-shadow:
-    var(--aya-card-outline-shadow, 0 0 0 1px color-mix(in srgb, var(--vp-c-divider) 62%, transparent)),
-    0 0 0 3px rgb(0 0 0 / 3%),
-    0 0 24px 6px rgb(0 0 0 / 7%),
-    0 0 46px 12px rgb(0 0 0 / 5%);
-  --course-index-card-feather-shadow: 0 0 18px 5px rgb(0 0 0 / 5.5%);
-  --course-index-card-depth-shadow: 0 16px 38px rgb(0 0 0 / 13%);
-  --course-index-card-inner-shadow: none;
-  --course-index-card-hover-outline-shadow:
-    var(--aya-card-hover-outline-shadow, 0 0 0 1px color-mix(in srgb, var(--vp-c-brand-1) 28%, transparent)),
-    0 0 0 4px color-mix(in srgb, var(--vp-c-brand-1) 15%, transparent),
-    0 0 28px 8px color-mix(in srgb, var(--vp-c-brand-1) 20%, transparent),
-    0 0 58px 14px color-mix(in srgb, var(--vp-c-brand-3) 12%, transparent);
-  --course-index-card-hover-feather-shadow: 0 0 22px 7px color-mix(in srgb, var(--vp-c-brand-1) 18%, transparent);
-  --course-index-card-hover-depth-shadow: 0 18px 42px color-mix(in srgb, var(--vp-c-brand-1) 14%, transparent);
-  --course-index-preview-shadow:
-    0 0 0 1px color-mix(in srgb, var(--vp-c-divider) 58%, transparent),
-    0 24px 70px rgb(34 42 60 / 18%);
+  --course-index-card-shadow: var(--aya-elevation-2);
+  --course-index-card-hover-shadow: var(--aya-elevation-3);
+  --course-index-preview-shadow: var(--aya-elevation-4);
   --course-index-card-code-color: var(--vp-c-brand-1);
   container-type: inline-size;
   display: grid;
@@ -276,24 +272,9 @@ const resolvedGroups = computed(() =>
   --course-index-card-bg: var(--aya-card-bg, var(--vp-c-bg));
   --course-index-card-border: transparent;
   --course-index-card-hover-border: transparent;
-  --course-index-card-outline-shadow:
-    var(--aya-card-outline-shadow, 0 0 0 1px color-mix(in srgb, var(--vp-c-divider) 42%, transparent)),
-    0 0 0 3px rgb(0 0 0 / 18%),
-    0 0 26px 7px rgb(0 0 0 / 25%),
-    0 0 52px 14px rgb(0 0 0 / 18%);
-  --course-index-card-feather-shadow: 0 0 18px 6px rgb(0 0 0 / 22%);
-  --course-index-card-depth-shadow: 0 16px 38px rgb(0 0 0 / 42%);
-  --course-index-card-inner-shadow: none;
-  --course-index-card-hover-outline-shadow:
-    var(--aya-card-hover-outline-shadow, 0 0 0 1px color-mix(in srgb, var(--vp-c-brand-1) 22%, transparent)),
-    0 0 0 4px color-mix(in srgb, var(--vp-c-brand-1) 14%, transparent),
-    0 0 30px 8px color-mix(in srgb, var(--vp-c-brand-1) 18%, transparent),
-    0 0 62px 16px color-mix(in srgb, var(--vp-c-brand-1) 12%, transparent);
-  --course-index-card-hover-feather-shadow: 0 0 24px 8px color-mix(in srgb, var(--vp-c-brand-1) 16%, transparent);
-  --course-index-card-hover-depth-shadow: 0 18px 42px color-mix(in srgb, var(--vp-c-brand-1) 18%, rgb(0 0 0 / 34%));
-  --course-index-preview-shadow:
-    0 0 0 1px color-mix(in srgb, var(--vp-c-divider) 42%, transparent),
-    0 24px 70px rgb(0 0 0 / 36%);
+  --course-index-card-shadow: var(--aya-elevation-2);
+  --course-index-card-hover-shadow: var(--aya-elevation-3);
+  --course-index-preview-shadow: var(--aya-elevation-4);
   --course-index-card-code-color: var(--vp-c-brand-1);
 }
 
@@ -373,11 +354,7 @@ const resolvedGroups = computed(() =>
   background-clip: padding-box;
   color: var(--vp-c-text-1);
   text-decoration: none;
-  box-shadow:
-    var(--course-index-card-outline-shadow),
-    var(--course-index-card-feather-shadow),
-    var(--course-index-card-depth-shadow),
-    var(--course-index-card-inner-shadow);
+  box-shadow: var(--course-index-card-shadow);
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
   transition:
@@ -392,16 +369,12 @@ const resolvedGroups = computed(() =>
   z-index: 2;
   border-color: var(--course-index-card-hover-border);
   background: var(--course-index-card-bg);
-  box-shadow:
-    var(--course-index-card-hover-outline-shadow),
-    var(--course-index-card-hover-feather-shadow),
-    var(--course-index-card-hover-depth-shadow),
-    var(--course-index-card-inner-shadow);
+  box-shadow: var(--course-index-card-hover-shadow);
   transform: translateY(-3px);
 }
 
 .course-index-card:focus-visible {
-  outline: 2px solid color-mix(in srgb, var(--vp-c-brand-1) 76%, white);
+  outline: 2px solid var(--vp-c-brand-1);
   outline-offset: 3px;
 }
 
@@ -450,6 +423,42 @@ const resolvedGroups = computed(() =>
   object-fit: cover;
 }
 
+.course-index-cover .course-index-cover-blur {
+  --course-cover-blur-mask: linear-gradient(180deg, transparent 66%, rgb(0 0 0 / 22%) 80%, rgb(0 0 0 / 68%) 92%, #000 100%);
+  z-index: 2;
+  filter: blur(14px) saturate(1.2);
+  transform: scale(1.08);
+  mask-image: var(--course-cover-blur-mask);
+  -webkit-mask-image: var(--course-cover-blur-mask);
+  pointer-events: none;
+}
+
+.course-index-cover:not(.is-fallback)::before {
+  content: "";
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 38%;
+  z-index: 3;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    transparent 0%,
+    rgb(255 255 255 / 16%) 40%,
+    rgb(255 255 255 / 44%) 74%,
+    color-mix(in srgb, var(--vp-c-bg) 26%, rgb(255 255 255 / 42%)) 100%
+  );
+}
+
+:global(.dark .course-index-cover:not(.is-fallback)::before) {
+  background: linear-gradient(
+    180deg,
+    transparent 0%,
+    rgb(9 13 20 / 18%) 40%,
+    rgb(9 13 20 / 44%) 74%,
+    color-mix(in srgb, var(--vp-c-bg) 30%, rgb(9 13 20 / 44%)) 100%
+  );
+}
+
 .course-index-cover.is-fallback {
   display: grid;
   place-items: center;
@@ -457,7 +466,7 @@ const resolvedGroups = computed(() =>
 
 .course-index-cover-code {
   position: relative;
-  z-index: 2;
+  z-index: 3;
   color: rgb(31 40 53 / 76%);
   font-size: 0.95rem;
   font-weight: 800;
@@ -486,14 +495,14 @@ const resolvedGroups = computed(() =>
   z-index: 1;
   pointer-events: none;
   background:
-    linear-gradient(180deg, rgb(255 255 255 / 42%), rgb(255 255 255 / 68%)),
-    color-mix(in srgb, var(--vp-c-bg) 26%, transparent);
+    linear-gradient(180deg, rgb(255 255 255 / 78%), rgb(255 255 255 / 92%)),
+    color-mix(in srgb, var(--vp-c-bg) 32%, transparent);
 }
 
 :global(.dark .course-index-card-body::after) {
   background:
-    linear-gradient(180deg, rgb(9 13 20 / 44%), rgb(9 13 20 / 68%)),
-    color-mix(in srgb, var(--vp-c-bg) 30%, transparent);
+    linear-gradient(180deg, rgb(22 27 36 / 78%), rgb(22 27 36 / 92%)),
+    color-mix(in srgb, var(--vp-c-bg) 36%, transparent);
 }
 
 .course-index-card-body-bg {
@@ -555,14 +564,20 @@ const resolvedGroups = computed(() =>
   border-radius: 10px;
   corner-shape: squircle;
   overflow: hidden;
-  background: var(--course-index-card-bg);
+  background: color-mix(in srgb, var(--course-index-card-bg) 88%, transparent);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
   box-shadow: var(--course-index-preview-shadow);
   opacity: 0;
+  visibility: hidden;
+  filter: none;
   pointer-events: none;
-  transform: translateY(8px) scale(0.98);
+  transform: translateY(10px) scale(0.96);
   transition:
-    opacity 0.18s ease,
-    transform 0.18s ease;
+    opacity 0.22s var(--ease-ios-fade, cubic-bezier(0.16, 1, 0.3, 1)),
+    filter 0.36s var(--ease-home-orbit, cubic-bezier(0.22, 1, 0.36, 1)),
+    transform 0.36s var(--ease-home-orbit, cubic-bezier(0.22, 1, 0.36, 1)),
+    visibility 0s linear 0.22s;
 }
 
 .course-index-preview-body {
@@ -587,8 +602,17 @@ const resolvedGroups = computed(() =>
 @media (hover: hover) and (pointer: fine) and (min-width: 769px) {
   .course-index-card:hover .course-index-preview,
   .course-index-card:focus-visible .course-index-preview {
+    backdrop-filter: var(--aya-frosted-blur-md, blur(14px));
+    -webkit-backdrop-filter: var(--aya-frosted-blur-md, blur(14px));
     opacity: 1;
+    visibility: visible;
+    filter: blur(0);
     transform: translateY(0) scale(1);
+    transition:
+      opacity 0.22s var(--ease-ios-fade, cubic-bezier(0.16, 1, 0.3, 1)),
+      filter 0.36s var(--ease-home-orbit, cubic-bezier(0.22, 1, 0.36, 1)),
+      transform 0.36s var(--ease-home-orbit, cubic-bezier(0.22, 1, 0.36, 1)),
+      visibility 0s;
   }
 }
 
@@ -621,6 +645,33 @@ const resolvedGroups = computed(() =>
     min-height: 84px;
     border-radius: var(--course-index-radius) 0 0 var(--course-index-radius);
     corner-shape: squircle;
+  }
+
+  .course-index-cover .course-index-cover-blur {
+    --course-cover-blur-mask: linear-gradient(90deg, transparent 64%, rgb(0 0 0 / 22%) 78%, rgb(0 0 0 / 68%) 91%, #000 100%);
+  }
+
+  .course-index-cover:not(.is-fallback)::before {
+    inset: 0 0 0 auto;
+    width: 38%;
+    height: 100%;
+    background: linear-gradient(
+      90deg,
+      transparent 0%,
+      rgb(255 255 255 / 16%) 40%,
+      rgb(255 255 255 / 44%) 74%,
+      color-mix(in srgb, var(--vp-c-bg) 26%, rgb(255 255 255 / 42%)) 100%
+    );
+  }
+
+  :global(.dark .course-index-cover:not(.is-fallback)::before) {
+    background: linear-gradient(
+      90deg,
+      transparent 0%,
+      rgb(9 13 20 / 18%) 40%,
+      rgb(9 13 20 / 44%) 74%,
+      color-mix(in srgb, var(--vp-c-bg) 30%, rgb(9 13 20 / 44%)) 100%
+    );
   }
 
   .course-index-card-body {
@@ -657,9 +708,25 @@ const resolvedGroups = computed(() =>
     transition: none;
   }
 
+  .course-index-preview {
+    filter: none;
+  }
+
   .course-index-card:hover,
   .course-index-card:focus-visible {
     transform: none;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .course-index-cover .course-index-cover-blur {
+    display: none;
+  }
+
+  .course-index-preview {
+    background: var(--course-index-card-bg);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
   }
 }
 </style>

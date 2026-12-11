@@ -14,9 +14,8 @@
   --aya-sidebar-active: rgb(255 255 255 / 56%);
   --aya-sidebar-active-bg: rgb(var(--aya-c-brand-blue-rgb) / 20%);
   --aya-sidebar-active-text: #3a7a9b;
-  --aya-sidebar-window-shadow: 0 18px 42px rgb(92 102 114 / 18%);
+  --aya-sidebar-window-shadow: var(--aya-elevation-3);
   --aya-sidebar-frosted-blur: blur(22px);
-  --aya-sidebar-item-frosted-blur: blur(12px);
   --aya-sidebar-layout-offset: max(0px, calc((100vw - var(--vp-layout-max-width)) / 2));
   /* VitePress 版心左右留白，导航栏标题与右侧目录都按这个值内缩。 */
   --aya-sidebar-gutter: 32px;
@@ -27,14 +26,14 @@
 .dark {
   --aya-sidebar-bg: rgb(10 14 20 / 56%);
   --aya-sidebar-bg-strong: rgb(18 24 34 / 68%);
-  --aya-sidebar-border: rgb(255 255 255 / 14%);
+  --aya-sidebar-border: transparent;
   --aya-sidebar-text: rgb(221 231 243 / 68%);
   --aya-sidebar-text-strong: rgb(247 250 255 / 88%);
   --aya-sidebar-hover: rgb(255 255 255 / 7%);
   --aya-sidebar-active: rgb(255 255 255 / 10%);
   --aya-sidebar-active-bg: rgb(var(--aya-c-brand-blue-rgb) / 14%);
   --aya-sidebar-active-text: var(--aya-c-brand-blue);
-  --aya-sidebar-window-shadow: 0 18px 44px rgb(0 0 0 / 42%);
+  --aya-sidebar-window-shadow: var(--aya-elevation-3);
 }
 
 /* 指示器由脚本插入 .nav 末尾，靠内联 width/height 定尺寸。浮动窗一套样式只在桌面档
@@ -112,6 +111,45 @@
     direction: ltr;
   }
 
+  /* 内容可滚动时，仅对存在溢出内容的上下边缘施加柔和渐隐，贴合圆角窗口边界。 */
+  html:has(.VPDoc) .VPSidebar .nav[data-sidebar-edge-fade="bottom"] {
+    --aya-sidebar-edge-mask: linear-gradient(
+      to bottom,
+      #000 0%,
+      #000 calc(100% - 28px),
+      rgb(0 0 0 / 48%) calc(100% - 10px),
+      transparent 100%
+    );
+    mask-image: var(--aya-sidebar-edge-mask);
+    -webkit-mask-image: var(--aya-sidebar-edge-mask);
+  }
+
+  html:has(.VPDoc) .VPSidebar .nav[data-sidebar-edge-fade="top"] {
+    --aya-sidebar-edge-mask: linear-gradient(
+      to bottom,
+      transparent 0%,
+      rgb(0 0 0 / 48%) 10px,
+      #000 28px,
+      #000 100%
+    );
+    mask-image: var(--aya-sidebar-edge-mask);
+    -webkit-mask-image: var(--aya-sidebar-edge-mask);
+  }
+
+  html:has(.VPDoc) .VPSidebar .nav[data-sidebar-edge-fade="both"] {
+    --aya-sidebar-edge-mask: linear-gradient(
+      to bottom,
+      transparent 0%,
+      rgb(0 0 0 / 48%) 10px,
+      #000 28px,
+      #000 calc(100% - 28px),
+      rgb(0 0 0 / 48%) calc(100% - 10px),
+      transparent 100%
+    );
+    mask-image: var(--aya-sidebar-edge-mask);
+    -webkit-mask-image: var(--aya-sidebar-edge-mask);
+  }
+
   /* 分组展开到一半时内容才刚够溢出，滚动条会在动画中途冒出来。sidebar-motion 在
      起点没有滚动条时打上这个标记，动画期间把它染透明；槽宽不变，也不影响滚动。
      scrollbar-color 覆盖 Firefox 与新版 Chrome/Safari，伪元素覆盖旧版 WebKit。 */
@@ -147,11 +185,11 @@
     border-radius: var(--aya-sidebar-active-radius);
     corner-shape: squircle;
     background: var(--aya-sidebar-active-bg);
-    box-shadow: 0 0 0 1px rgb(var(--aya-c-brand-blue-rgb) / 32%), 0 8px 18px rgb(54 87 113 / 6%);
+    box-shadow: var(--aya-elevation-1);
   }
 
   .dark .sidebar-active-indicator::before {
-    box-shadow: 0 0 0 1px rgb(var(--aya-c-brand-blue-rgb) / 22%), 0 8px 18px rgb(0 0 0 / 18%);
+    box-shadow: var(--aya-elevation-1);
   }
 
   /* VitePress 把 .group 宽度写死为 --vp-sidebar-width - 64px（按它自己的 32px 内边距算）。
@@ -187,8 +225,6 @@
 
   html:has(.VPDoc) .VPSidebar .VPSidebarItem.level-0 > .item:hover {
     background: var(--aya-sidebar-hover);
-    backdrop-filter: var(--aya-sidebar-item-frosted-blur);
-    -webkit-backdrop-filter: var(--aya-sidebar-item-frosted-blur);
   }
 
   html:has(.VPDoc) .VPSidebar .VPSidebarItem .items {
@@ -253,8 +289,6 @@
   html:has(.VPDoc) .VPSidebar .VPSidebarItem .link:hover {
     color: var(--aya-sidebar-text-strong);
     background: var(--aya-sidebar-hover);
-    backdrop-filter: var(--aya-sidebar-item-frosted-blur);
-    -webkit-backdrop-filter: var(--aya-sidebar-item-frosted-blur);
   }
 
   html:has(.VPDoc) .VPSidebar .VPSidebarItem.is-active > .item > .link,
@@ -262,8 +296,6 @@
     color: var(--aya-sidebar-active-text);
     background: transparent;
     box-shadow: none;
-    backdrop-filter: none;
-    -webkit-backdrop-filter: none;
   }
 
   html:has(.VPDoc) .VPSidebar .VPSidebarItem .link .text,
@@ -349,7 +381,7 @@
     corner-shape: squircle;
     background: var(--aya-sidebar-bg) !important;
     background-clip: padding-box;
-    box-shadow: var(--aya-sidebar-window-shadow);
+    box-shadow: var(--aya-elevation-4);
     backdrop-filter: var(--aya-sidebar-frosted-blur);
     -webkit-backdrop-filter: var(--aya-sidebar-frosted-blur);
     overflow: hidden;

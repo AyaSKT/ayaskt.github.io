@@ -59,6 +59,7 @@ let timelineTrack: HTMLElement | null = null
 let timelineElements: HTMLElement[] = []
 let timelineDots: (HTMLElement | null)[] = []
 let timelineObserver: IntersectionObserver | undefined
+let dotVisibilityObserver: IntersectionObserver | undefined
 let resizeObserver: ResizeObserver | undefined
 let enterFrame = 0
 let exitTimer = 0
@@ -294,6 +295,17 @@ onMounted(() => {
     resizeObserver.observe(timelineRoot.querySelector('.timeline') ?? timelineRoot)
   }
 
+  if ('IntersectionObserver' in window) {
+    dotVisibilityObserver = new IntersectionObserver((changes) => {
+      for (const change of changes) {
+        change.target.toggleAttribute('data-dot-visible', change.isIntersecting)
+      }
+    })
+    timelineElements.forEach((entry) => dotVisibilityObserver?.observe(entry))
+  } else {
+    timelineElements.forEach((entry) => entry.setAttribute('data-dot-visible', ''))
+  }
+
   if (!motion) {
     timelineElements.forEach((entry) => entry.classList.add('is-motion-revealed'))
     kickFill()
@@ -324,6 +336,8 @@ onBeforeUnmount(() => {
   window.removeEventListener('resize', kickFill)
   timelineObserver?.disconnect()
   timelineObserver = undefined
+  dotVisibilityObserver?.disconnect()
+  dotVisibilityObserver = undefined
   resizeObserver?.disconnect()
   resizeObserver = undefined
   if (enterFrame) window.cancelAnimationFrame(enterFrame)
@@ -409,6 +423,14 @@ onBeforeUnmount(() => {
                 :alt="entry.imageAlt"
                 :style="{ objectPosition: entry.imagePosition }"
                 loading="lazy"
+              >
+              <img
+                class="timeline-cover-blur"
+                :src="entry.image"
+                alt=""
+                :style="{ objectPosition: entry.imagePosition }"
+                loading="lazy"
+                aria-hidden="true"
               >
             </span>
 
@@ -592,6 +614,7 @@ html.timeline-page-active .VPPage {
   color: var(--timeline-accent);
   font: 500 11px/1 var(--timeline-mono);
   letter-spacing: 0.22em;
+  text-wrap: balance;
   gap: 14px;
   align-items: center;
 }
@@ -888,6 +911,15 @@ html.timeline-page-active .VPPage {
   opacity: 1;
   scale: 1;
   animation: timeline-spin 14s linear infinite;
+  animation-play-state: paused;
+}
+
+.timeline-entry.is-current[data-dot-visible] .timeline-dot::after {
+  animation-play-state: running;
+}
+
+:global(html.aya-page-hidden) .timeline-entry.is-current .timeline-dot::after {
+  animation-play-state: paused !important;
 }
 
 /* 节点到卡片的点线连接 */
@@ -917,7 +949,7 @@ html.timeline-page-active .VPPage {
   border: 1px solid color-mix(in srgb, var(--vp-c-divider) 80%, transparent);
   border-radius: var(--timeline-card-radius);
   background: var(--timeline-card-bg);
-  box-shadow: var(--aya-elevation-1, none);
+  box-shadow: var(--aya-elevation-2, none);
   transition:
     border-color var(--dur-menu) var(--ease-ios-fade),
     box-shadow var(--dur-menu) var(--ease-ios-fade),
@@ -936,7 +968,7 @@ html.timeline-page-active .VPPage {
 .timeline-card:focus-within,
 .timeline-entry.is-open .timeline-card {
   border-color: color-mix(in srgb, var(--timeline-accent) 42%, var(--vp-c-divider));
-  box-shadow: var(--aya-elevation-2, none);
+  box-shadow: var(--aya-elevation-3, none);
   translate: 0 -2px;
 }
 
@@ -970,7 +1002,7 @@ html.timeline-page-active .VPPage {
 }
 
 .timeline-card-trigger:focus-visible {
-  outline: 2px solid color-mix(in srgb, var(--timeline-accent) 82%, var(--vp-c-bg));
+  outline: 2px solid var(--vp-c-brand-1);
   outline-offset: -4px;
 }
 
@@ -987,6 +1019,21 @@ html.timeline-page-active .VPPage {
   align-self: stretch;
 }
 
+.timeline-cover::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: 40%;
+  z-index: 2;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    color-mix(in srgb, var(--timeline-card-bg) 48%, transparent) 62%,
+    var(--timeline-card-bg) 100%
+  );
+}
+
 .timeline-cover-image {
   display: block;
   width: 100%;
@@ -996,9 +1043,31 @@ html.timeline-page-active .VPPage {
   transition: filter var(--dur-menu) var(--ease-ios-fade);
 }
 
+.timeline-cover-blur {
+  --timeline-cover-blur-mask: linear-gradient(90deg, transparent 50%, rgb(0 0 0 / 18%) 68%, rgb(0 0 0 / 62%) 86%, #000 100%);
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: blur(11px) saturate(0.8) contrast(0.96);
+  transform: scale(1.06);
+  mask-image: var(--timeline-cover-blur-mask);
+  -webkit-mask-image: var(--timeline-cover-blur-mask);
+  pointer-events: none;
+  transition: filter var(--dur-menu) var(--ease-ios-fade);
+}
+
 .timeline-card:hover .timeline-cover-image,
 .timeline-entry.is-open .timeline-cover-image {
   filter: saturate(0.92) contrast(1);
+}
+
+.timeline-card:hover .timeline-cover-blur,
+.timeline-entry.is-open .timeline-cover-blur {
+  filter: blur(11px) saturate(0.96) contrast(1);
 }
 
 .timeline-copy {
@@ -1044,6 +1113,7 @@ html.timeline-page-active .VPPage {
   font-weight: 700;
   line-height: 1.2;
   letter-spacing: -0.01em;
+  text-wrap: balance;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
 }
@@ -1199,7 +1269,7 @@ html.timeline-page-active .VPPage {
 }
 
 .timeline-note-link:focus-visible {
-  outline: 2px solid color-mix(in srgb, var(--timeline-accent) 62%, transparent);
+  outline: 2px solid var(--vp-c-brand-1);
   outline-offset: 2px;
 }
 
@@ -1304,6 +1374,10 @@ html.timeline-page-active .VPPage {
   animation: timeline-cover-wipe calc(var(--dur-timeline-enter) * 1.3) var(--timeline-ease) calc(var(--timeline-entry-delay, 0ms) + 0.14s) backwards;
 }
 
+.timeline-entry.is-motion-revealing .timeline-cover-blur {
+  animation: timeline-cover-blur-in calc(var(--dur-timeline-enter) * 1.2) var(--timeline-ease) calc(var(--timeline-entry-delay, 0ms) + 0.2s) backwards;
+}
+
 .timeline-entry.is-motion-revealing .timeline-copy > * {
   animation: timeline-focus-in calc(var(--dur-timeline-enter) * 0.8) var(--timeline-focus) calc(var(--timeline-entry-delay, 0ms) + 0.16s + var(--k, 0) * 0.055s) backwards;
 }
@@ -1352,8 +1426,13 @@ html.timeline-page-active .VPPage {
 }
 
 @keyframes timeline-cover-wipe {
-  from { clip-path: inset(0 100% 0 0); transform: scale(1.1); }
-  to { clip-path: inset(0 0 0 0); }
+  from { clip-path: inset(0 100% 0 0); transform: scale(1.1); filter: blur(5px) saturate(0.72) contrast(0.96); }
+  to { clip-path: inset(0 0 0 0); filter: saturate(0.72) contrast(0.96); }
+}
+
+@keyframes timeline-cover-blur-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 
 @keyframes timeline-period-in {
@@ -1362,7 +1441,9 @@ html.timeline-page-active .VPPage {
 }
 
 @keyframes timeline-row-focus {
-  from { opacity: 0; filter: blur(4px); transform: translateY(6px); }
+  from { opacity: 0; filter: blur(6px); transform: translateY(8px); }
+  42% { opacity: 1; }
+  to { opacity: 1; filter: blur(0); transform: none; }
 }
 
 @keyframes timeline-defocus {
@@ -1428,7 +1509,7 @@ html.timeline-page-active .VPPage {
   }
 
   .timeline-year {
-    font-size: 10px;
+    font-size: 11px;
     letter-spacing: 0.12em;
   }
 
@@ -1563,6 +1644,28 @@ html.timeline-page-active .VPPage {
 @media (prefers-reduced-motion: reduce) {
   html.timeline-page-active {
     scroll-behavior: auto;
+  }
+
+  .timeline-page *,
+  .timeline-page *::before,
+  .timeline-page *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .timeline-page.is-motion-ready:not(.is-intro) :is(.timeline-kicker, .timeline-intro h1, .timeline-lead, .timeline-stats, .timeline-ruler, .timeline-mark, .timeline-track),
+  .timeline-page.is-motion-ready .timeline-entry.is-motion-pending :is(.timeline-card, .timeline-period, .timeline-rail) {
+    opacity: 1;
+  }
+
+  .timeline-page.is-motion-ready .timeline-entry.is-motion-pending .timeline-card-trigger {
+    pointer-events: auto;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .timeline-cover-blur {
+    display: none;
   }
 }
 </style>

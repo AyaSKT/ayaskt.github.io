@@ -329,19 +329,19 @@ watch(
   );
   background-size: 220% 220%;
   background-position: 0% 50%;
-  box-shadow: 0 6px 20px rgb(var(--aya-c-brand-lilac-rgb, 194 199 248) / 35%);
+  box-shadow: var(--aya-elevation-2);
 }
 
 .home-course-button.brand:hover,
 .home-course-button.brand:focus-visible {
   background-position: 100% 50%;
   transform: translateY(-2px);
-  box-shadow: 0 10px 28px rgb(var(--aya-c-brand-lilac-rgb, 194 199 248) / 50%);
+  box-shadow: var(--aya-elevation-3);
 }
 
 .home-course-button.brand:active {
   transform: translateY(0);
-  box-shadow: 0 4px 14px rgb(var(--aya-c-brand-lilac-rgb, 194 199 248) / 40%);
+  box-shadow: var(--aya-elevation-1);
 }
 
 /* Alt variant — subtle gray/white */
@@ -349,9 +349,7 @@ watch(
   color: var(--vp-c-text-1);
   background-color: var(--vp-c-bg);
   border-color: transparent;
-  box-shadow:
-    var(--aya-card-outline-shadow, 0 0 0 1px color-mix(in srgb, var(--vp-c-divider) 62%, transparent)),
-    var(--aya-card-feather, 0 0 14px 4px rgb(0 0 0 / 3.5%));
+  box-shadow: var(--aya-elevation-2);
 }
 
 .home-course-button.alt:hover,
@@ -360,14 +358,12 @@ watch(
   border-color: transparent;
   color: var(--vp-c-text-1);
   transform: translateY(-1px);
-  box-shadow:
-    var(--aya-card-hover-outline-shadow, 0 0 0 1px color-mix(in srgb, var(--vp-c-brand-1) 28%, transparent)),
-    0 3px 10px color-mix(in srgb, var(--vp-c-brand-1) 12%, transparent);
+  box-shadow: var(--aya-elevation-3);
 }
 
 .home-course-button.alt:active {
   transform: translateY(0);
-  box-shadow: var(--aya-card-outline-shadow, 0 0 0 1px color-mix(in srgb, var(--vp-c-divider) 62%, transparent));
+  box-shadow: var(--aya-elevation-1);
 }
 
 /* Mobile: disable circle-wrap, full width rows */

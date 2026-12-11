@@ -1,8 +1,6 @@
 :root {
   --aya-reading-mode-fade-duration: 0.24s;
   --aya-reading-mode-shift: 8px;
-  --aya-reading-mode-toast-bg: rgb(28 34 42 / 86%);
-  --aya-reading-mode-toast-text: #fff;
 }
 
 .VPNavBar .VPNavBarAppearance {
@@ -23,99 +21,6 @@
 
 .VPNavBar .VPNavBarHamburger {
   order: 30;
-}
-
-.VPNavBar .reading-mode-control {
-  position: relative;
-  z-index: 3;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  overflow: visible;
-  color: var(--aya-nav-tab-text);
-  transition:
-    color 0.22s var(--ease-ios-fade),
-    background-color 0.22s var(--ease-ios-fade),
-    border-color 0.22s var(--ease-ios-fade),
-    box-shadow 0.22s var(--ease-ios-fade),
-    transform 0.22s var(--ease-ios-fade);
-}
-
-.VPNavBar .reading-mode-control::after {
-  content: "";
-  position: absolute;
-  inset: 1px;
-  z-index: 0;
-  border-radius: inherit;
-  background: none;
-  opacity: 0;
-  pointer-events: none;
-}
-
-.VPNavBar .reading-mode-control > * {
-  position: relative;
-  z-index: 1;
-}
-
-.reading-mode-button {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 30px;
-  height: 30px;
-  padding: 0;
-  border: 0;
-  border-radius: 999px;
-  color: inherit;
-  background: transparent;
-  cursor: pointer;
-}
-
-.reading-mode-button:hover {
-  color: var(--vp-c-text-1);
-  background: var(--aya-nav-tab-hover);
-  backdrop-filter: var(--aya-nav-pill-frosted-blur);
-  -webkit-backdrop-filter: var(--aya-nav-pill-frosted-blur);
-}
-
-.reading-mode-button:focus-visible {
-  outline: 2px solid rgb(255 255 255 / 78%);
-  outline-offset: 2px;
-}
-
-.reading-mode-icon {
-  display: block;
-  width: 18px;
-  height: 18px;
-  color: currentColor;
-}
-
-.reading-mode-icon path {
-  fill: currentColor;
-}
-
-.VPNavBar .reading-mode-control.is-active {
-  color: var(--vp-c-bg);
-  border-color: color-mix(in srgb, var(--vp-c-text-1) 72%, transparent);
-  background: var(--vp-c-text-1) !important;
-  background-color: var(--vp-c-text-1) !important;
-  box-shadow:
-    var(--aya-nav-tab-feather-shadow),
-    0 14px 32px rgb(0 0 0 / 16%);
-}
-
-.VPNavBar .reading-mode-control.is-active::after {
-  background: none;
-  opacity: 0;
-}
-
-.dark .VPNavBar .reading-mode-control.is-active {
-  color: var(--vp-c-bg);
-  background: var(--vp-c-text-1) !important;
-  background-color: var(--vp-c-text-1) !important;
-  box-shadow:
-    var(--aya-nav-tab-feather-shadow),
-    0 14px 32px rgb(0 0 0 / 34%);
 }
 
 .reading-mode-control.is-shaking {
@@ -144,37 +49,6 @@
   }
 }
 
-.reading-mode-toast {
-  position: fixed;
-  z-index: 1000000;
-  max-width: min(280px, calc(100vw - 32px));
-  padding: 8px 12px;
-  border: 1px solid rgb(255 255 255 / 18%);
-  border-radius: 12px;
-  color: var(--aya-reading-mode-toast-text);
-  background: var(--aya-reading-mode-toast-bg);
-  box-shadow: 0 12px 30px rgb(0 0 0 / 18%);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
-  font-size: 13px;
-  line-height: 1.45;
-  pointer-events: none;
-  transform: translateY(0);
-  animation: readingModeToastIn 0.2s var(--ease-ios-fade) both;
-}
-
-@keyframes readingModeToastIn {
-  from {
-    opacity: 0;
-    transform: translateY(4px);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
 .VPNavBar,
 html:has(.VPDoc) .VPSidebar,
 .VPDoc .aside {
@@ -185,7 +59,7 @@ html:has(.VPDoc) .VPSidebar,
 }
 
 html.reading-mode-active .VPNavBar {
-  /* Keep the nav paintable so backdrop-filter pills render during the reveal. */
+  /* Keep the navbar paintable during the reveal. */
   opacity: 0.001;
   visibility: visible;
   pointer-events: none;
@@ -203,16 +77,6 @@ html.reading-mode-active.reading-mode-nav-visible .VPNavBar {
   pointer-events: auto;
   transform: translateY(0);
   transition-delay: 0s;
-}
-
-html.reading-mode-active .VPNavBar .VPNavBarMenu,
-html.reading-mode-active .VPNavBar .DocSearch-Button,
-html.reading-mode-active .VPNavBar .VPNavBarSearchButton,
-html.reading-mode-active .VPNavBar .VPNavBarAppearance,
-html.reading-mode-active .VPNavBar .VPNavBarSocialLinks,
-html.reading-mode-active .VPNavBar .VPNavBarExtra > .button,
-html.reading-mode-active .VPNavBar .reading-mode-control {
-  will-change: backdrop-filter, opacity;
 }
 
 html.reading-mode-active .VPSidebar {
@@ -288,55 +152,40 @@ html.reading-mode-aside-visible .reading-mode-aside-zone {
   pointer-events: none;
 }
 
-@media (min-width: 768px) {
-  .VPNavBar .reading-mode-control {
-    height: 38px;
-    padding: 0 4px;
-    border: 1px solid var(--aya-nav-tab-border);
-    border-radius: 999px;
-    background: var(--aya-nav-tab-bg) !important;
-    background-color: var(--aya-nav-tab-bg) !important;
-    background-clip: padding-box;
-    box-shadow:
-      var(--aya-nav-tab-feather-shadow),
-      var(--aya-nav-tab-shadow);
-    backdrop-filter: var(--aya-nav-tab-frosted-blur) !important;
-    -webkit-backdrop-filter: var(--aya-nav-tab-frosted-blur) !important;
+.reading-mode-exit {
+  position: fixed;
+  z-index: 60;
+  bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+  left: calc(20px + env(safe-area-inset-left, 0px));
+  opacity: 0.8;
+  transition: opacity var(--aya-reading-mode-fade-duration) var(--ease-ios-fade);
+}
+
+.reading-mode-exit:is(:hover, :focus-within) {
+  opacity: 1;
+}
+
+.reading-mode-exit-fallback {
+  --aya-fallback-height: 48px;
+  padding-inline: 24px;
+  background: #2e3440;
+  color: #fff;
+}
+
+.dark .reading-mode-exit-fallback {
+  background: #eceff4;
+  color: #18222e;
+}
+
+@media (hover: none), (pointer: coarse) {
+  .reading-mode-exit {
+    opacity: 1;
   }
 }
 
-@media (min-width: 768px) and (max-width: 899px) and (orientation: landscape) {
-  .VPNavBar .reading-mode-control {
-    padding: 0 2px;
-  }
-}
-
-@media (max-width: 767px) {
-  .VPNavBar .reading-mode-control {
-    width: 34px;
-    min-width: 34px;
-    height: 34px;
-    flex: 0 0 34px;
-    border: 1px solid var(--aya-nav-tab-border);
-    border-radius: 999px;
-    background: var(--aya-nav-tab-bg) !important;
-    background-color: var(--aya-nav-tab-bg) !important;
-    background-clip: padding-box;
-    box-shadow:
-      var(--aya-nav-tab-feather-shadow),
-      0 10px 24px rgb(0 0 0 / 7%);
-    backdrop-filter: var(--aya-nav-tab-frosted-blur) !important;
-    -webkit-backdrop-filter: var(--aya-nav-tab-frosted-blur) !important;
-  }
-
-  .reading-mode-button {
-    width: 32px;
-    height: 32px;
-  }
-
-  .reading-mode-icon {
-    width: 18px;
-    height: 18px;
+@media print {
+  .reading-mode-exit {
+    display: none;
   }
 }
 
@@ -346,23 +195,8 @@ html.reading-mode-aside-visible .reading-mode-aside-zone {
   }
 }
 
-@media (prefers-reduced-transparency: reduce) {
-  .VPNavBar .reading-mode-control,
-  .reading-mode-toast {
-    background: var(--vp-c-bg-elv) !important;
-    background-color: var(--vp-c-bg-elv) !important;
-    backdrop-filter: none !important;
-    -webkit-backdrop-filter: none !important;
-  }
-
-  .VPNavBar .reading-mode-control::after {
-    content: none !important;
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .reading-mode-control.is-shaking,
-  .reading-mode-toast {
+  .reading-mode-control.is-shaking {
     animation: none !important;
   }
 
@@ -372,9 +206,7 @@ html.reading-mode-aside-visible .reading-mode-aside-zone {
   html.reading-mode-active .VPNavBar,
   html.reading-mode-active .VPSidebar,
   html.reading-mode-active .VPDoc .aside {
-    transition:
-      opacity 0.08s linear,
-      visibility 0s linear 0s !important;
+    transition: opacity 0.08s linear, visibility 0s linear 0s !important;
     transform: none !important;
   }
 }

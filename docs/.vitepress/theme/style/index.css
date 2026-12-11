@@ -13,6 +13,7 @@
 @import './reading-mode.css';
 @import './home-reveal.css';
 @import './doc-orbit.css';
+@import './safe-area.css';
 
 /* 短页/长页切换时（如 ADC README ↔ Lecture）滚动条显隐会改变 clientWidth，
    导致用百分比 / 100vw 定位的导航栏左右跳动。预留 gutter 后宽度恒定；
@@ -79,15 +80,22 @@ html {
   cursor: pointer;
 }
 
-/* 行内长公式在窄屏内独立滚动，避免撑宽整页 */
-.vp-doc mjx-container[jax="SVG"]:not([display="true"]) {
-  display: inline-block;
+/* 外层负责滚动；inline-grid 从内层文字行取得基线，保留 SVG 的上下标对齐。 */
+.vp-doc .mathjax-inline {
+  display: inline-grid;
   max-width: 100%;
   overflow-x: auto;
   overflow-y: hidden;
-  vertical-align: middle;
+  vertical-align: baseline;
   -webkit-overflow-scrolling: touch;
   scrollbar-width: thin;
+}
+
+/* 内层保持自然基线，长公式在外层横向滚动，避免撑宽整页。 */
+.vp-doc .mathjax-inline mjx-container[jax="SVG"] {
+  display: block;
+  overflow: visible;
+  white-space: nowrap;
 }
 
 /* 原始 pre（非代码围栏）也必须约束在正文宽度内 */
@@ -131,6 +139,7 @@ html {
   max-width: 100%;
   margin-left: auto;
   margin-right: auto;
+  box-shadow: var(--aya-elevation-1);
 }
 
 /* 文档内图片整体居中 */
@@ -203,7 +212,7 @@ html {
   .VPLocalNav,
   .VPDoc .aside,
   .VPDocFooter,
-  .giscus-comment,
+  .aya-comments,
   .giscus,
   #comments,
   .giscus-frame,
@@ -398,6 +407,7 @@ html {
   padding: 20px 24px 16px;
   margin: 16px 0;
   background: rgb(var(--aya-c-brand-blue-rgb) / 8%);
+  box-shadow: var(--aya-elevation-1);
 }
 
 .dark .custom-block.example {
@@ -513,8 +523,8 @@ html {
   overflow: hidden;
   height: 0;
   opacity: 0;
-  filter: blur(3px);
-  transform: translateY(-6px);
+  filter: blur(6px);
+  transform: translateY(-8px) scale(0.99);
   transform-origin: center top;
 }
 
@@ -522,7 +532,7 @@ html {
   height: auto;
   opacity: 1;
   filter: blur(0);
-  transform: translateY(0);
+  transform: none;
 }
 
 /* 动画期间才提示合成层，避免常驻 will-change 占用内存 */
@@ -535,33 +545,40 @@ html {
     filter: none;
     transform: none;
   }
+
+  .VPHero,
+  .VPHero .name,
+  .VPHero .image-bg,
+  .VPFeatures,
+  .VPFeatures .VPFeature {
+    animation: none !important;
+  }
 }
 
 .solution-toggle {
   border: none;
-  border-radius: 999px;
+  border-radius: 4px;
   background: transparent;
   cursor: pointer;
   font-size: 0.85em;
   padding: 4px 8px;
   line-height: 1;
-  opacity: 0.62;
-  color: color-mix(in srgb, var(--vp-c-brand-2) 62%, var(--vp-c-text-2));
+  color: var(--vp-c-brand-1);
   font-family: inherit;
   white-space: nowrap;
   flex-shrink: 0;
-  transition:
-    opacity 0.18s var(--ease-ios-fade),
-    color 0.18s var(--ease-ios-fade),
-    background-color 0.18s var(--ease-ios-fade);
+  transition: color 0.18s var(--ease-ios-fade);
 }
 
-.solution-toggle:hover,
-.solution-toggle:focus-visible {
-  opacity: 1;
+.solution-toggle:hover {
   color: var(--vp-c-brand-2);
-  background-color: color-mix(in srgb, var(--vp-c-brand-2) 12%, transparent);
-  outline: none;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.solution-toggle:focus-visible {
+  outline: 2px solid var(--vp-c-brand-1);
+  outline-offset: 2px;
 }
 
 .example-solution + .example-stem {
@@ -660,8 +677,10 @@ html {
   }
 
   .solution-toggle {
-    font-size: 0.8em;
-    padding: 2px 4px;
+    min-height: 40px;
+    font-size: 0.9em;
+    padding: 10px 6px;
+    margin: -10px -6px;
   }
 
   .example-stem,
@@ -873,4 +892,12 @@ html.home-nav-ready .VPNavBar.home,
   .VPFeatures .item:nth-child(2) .VPFeature { animation-delay: .10s; }
   .VPFeatures .item:nth-child(3) .VPFeature { animation-delay: .16s; }
   .VPFeatures .item:nth-child(4) .VPFeature { animation-delay: .22s; }
+}
+
+/* 窄屏目录下拉里长标题换行显示，不再被截掉后半句；单行时仍是 32px 行高。 */
+.VPLocalNavOutlineDropdown .items .outline-link {
+  padding-block: 6px;
+  line-height: 20px;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
