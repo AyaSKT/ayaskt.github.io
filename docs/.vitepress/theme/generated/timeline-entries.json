@@ -48,6 +48,78 @@
     ]
   },
   {
+    "id": "mc-2026-12-83a9ceb0",
+    "period": "2026.12",
+    "course": "MC",
+    "title": "Lecture 1 - 5",
+    "description": "无线通信 Wireless Communication",
+    "image": "/timeline-covers/wireless-transceiver-cbffc60020-faded.webp",
+    "clearImage": "/timeline-covers/wireless-transceiver-cbffc60020-clear.webp",
+    "hasCover": true,
+    "imageAlt": "MC 2026年12月笔记封面",
+    "imagePosition": "center",
+    "accent": "blue",
+    "dateAccent": "green",
+    "noteMeta": "MC · 2026年12月 · 9 篇笔记",
+    "updatedAt": "2026-12-14T09:45:00.000Z",
+    "notes": [
+      {
+        "title": "1 Introduction to Wireless Communication Systems",
+        "href": "/Y4S1/MC/Lecture%201.html",
+        "updatedAt": "2026-12-14T08:00:00.000Z",
+        "locked": true
+      },
+      {
+        "title": "2 II Small-Scale Fading and Multipath",
+        "href": "/Y4S1/MC/Lecture%202%20II.html",
+        "updatedAt": "2026-12-14T08:30:00.000Z",
+        "locked": true
+      },
+      {
+        "title": "2 I Wireless Channel and Large-Scale Path Loss",
+        "href": "/Y4S1/MC/Lecture%202%20I.html",
+        "updatedAt": "2026-12-14T08:15:00.000Z",
+        "locked": true
+      },
+      {
+        "title": "3 II Orthogonal Frequency Division Multiplexing",
+        "href": "/Y4S1/MC/Lecture%203%20II.html",
+        "updatedAt": "2026-12-14T08:50:00.000Z",
+        "locked": true
+      },
+      {
+        "title": "3 I Digital Modulation Techniques",
+        "href": "/Y4S1/MC/Lecture%203%20I.html",
+        "updatedAt": "2026-12-14T08:45:00.000Z",
+        "locked": true
+      },
+      {
+        "title": "4 II Channel Coding, Spread Spectrum and Equalization",
+        "href": "/Y4S1/MC/Lecture%204%20II.html",
+        "updatedAt": "2026-12-14T09:20:00.000Z",
+        "locked": true
+      },
+      {
+        "title": "4 I Diversity and MIMO Techniques",
+        "href": "/Y4S1/MC/Lecture%204%20I.html",
+        "updatedAt": "2026-12-14T09:05:00.000Z",
+        "locked": true
+      },
+      {
+        "title": "5 II Cellular Network Procedures and Evolution",
+        "href": "/Y4S1/MC/Lecture%205%20II.html",
+        "updatedAt": "2026-12-14T09:45:00.000Z",
+        "locked": true
+      },
+      {
+        "title": "5 I Cellular Design and Multiple Access",
+        "href": "/Y4S1/MC/Lecture%205%20I.html",
+        "updatedAt": "2026-12-14T09:35:00.000Z",
+        "locked": true
+      }
+    ]
+  },
+  {
     "id": "adc-2026-11-70b99638",
     "period": "2026.11",
     "course": "高阶数字通信 ADC",
@@ -118,7 +190,7 @@
     "hasCover": true,
     "imageAlt": "CC 2026年11月笔记封面",
     "imagePosition": "center",
-    "accent": "purple",
+    "accent": "green",
     "dateAccent": "amber",
     "noteMeta": "CC · 2026年11月 · 9 篇笔记",
     "updatedAt": "2026-11-06T09:27:10.000Z",

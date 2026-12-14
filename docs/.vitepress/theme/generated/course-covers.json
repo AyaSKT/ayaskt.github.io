@@ -62,5 +62,14 @@
   "Y4S1/CC/Lecture 4-3.md": "Y4S1/CC/Lecture 4-3.attachments/standard-array-cosets.png",
   "Y4S1/CC/Lecture 5-1.md": "Y4S1/CC/Lecture 5-1.attachments/reed-solomon-erasure-decoding.png",
   "Y4S1/CC/Lecture 5-2.md": "Y4S1/CC/Lecture 5-2.attachments/vandermonde-erasure-system.png",
-  "Y4S1/CC/Lecture 6.md": "Y4S1/CC/Lecture 6.attachments/plotkin-codewords.png"
+  "Y4S1/CC/Lecture 6.md": "Y4S1/CC/Lecture 6.attachments/plotkin-codewords.png",
+  "Y4S1/MC/Lecture 1.md": "Y4S1/MC/Lecture 1.attachments/wireless-transceiver.png",
+  "Y4S1/MC/Lecture 2 I.md": "Y4S1/MC/Lecture 2 I.attachments/large-small-scale-fading.png",
+  "Y4S1/MC/Lecture 2 II.md": "Y4S1/MC/Lecture 2 II.attachments/jakes-doppler-spectrum.png",
+  "Y4S1/MC/Lecture 3 I.md": "Y4S1/MC/Lecture 3 I.attachments/raised-cosine-filter.png",
+  "Y4S1/MC/Lecture 3 II.md": "Y4S1/MC/Lecture 3 II.attachments/ofdm-subcarriers-time-freq.png",
+  "Y4S1/MC/Lecture 4 I.md": "Y4S1/MC/Lecture 4 I.attachments/diversity-principle.png",
+  "Y4S1/MC/Lecture 4 II.md": "Y4S1/MC/Lecture 4 II.attachments/conv-state-trellis.png",
+  "Y4S1/MC/Lecture 5 I.md": "Y4S1/MC/Lecture 5 I.attachments/hexagonal-reuse-ij.png",
+  "Y4S1/MC/Lecture 5 II.md": "Y4S1/MC/Lecture 5 II.attachments/handoff-threshold-scenario.png"
 }
