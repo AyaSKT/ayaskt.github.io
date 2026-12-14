@@ -6,474 +6,371 @@ lastUpdated: 2026-11-06T17:23:31+08:00
 
 ## 章节目录
 
-- [4-16 系统编码 Systematic Encoding](#_4-16-系统编码-systematic-encoding)
-  - [4-16-1 信息映射 Information Mapping](#_4-16-1-信息映射-information-mapping)
-  - [4-16-2 系统形式 Systematic Form](#_4-16-2-系统形式-systematic-form)
-- [4-17 陪集及其划分 Cosets and Partitions](#_4-17-陪集及其划分-cosets-and-partitions)
-  - [4-17-1 陪集定义 Coset Definition](#_4-17-1-陪集定义-coset-definition)
-  - [4-17-2 陪集划分 Coset Partition](#_4-17-2-陪集划分-coset-partition)
-- [4-18 陪集首与标准阵列 Coset Leaders and Standard Arrays](#_4-18-陪集首与标准阵列-coset-leaders-and-standard-arrays)
-  - [4-18-1 陪集首 Coset Leaders](#_4-18-1-陪集首-coset-leaders)
-  - [4-18-2 标准阵列的构造 Constructing a Standard Array](#_4-18-2-标准阵列的构造-constructing-a-standard-array)
-- [4-19 最近邻译码 Nearest-Neighbor Decoding](#_4-19-最近邻译码-nearest-neighbor-decoding)
-  - [4-19-1 错误图样 Error Patterns](#_4-19-1-错误图样-error-patterns)
-  - [4-19-2 最近邻规则 Nearest-Neighbor Rule](#_4-19-2-最近邻规则-nearest-neighbor-rule)
-- [4-20 伴随式及其性质 Syndromes and Their Properties](#_4-20-伴随式及其性质-syndromes-and-their-properties)
-  - [4-20-1 伴随式定义 Syndrome Definition](#_4-20-1-伴随式定义-syndrome-definition)
-  - [4-20-2 线性性与陪集对应 Linearity and Coset Correspondence](#_4-20-2-线性性与陪集对应-linearity-and-coset-correspondence)
-  - [4-20-3 错误图样的伴随式 Syndrome of an Error Pattern](#_4-20-3-错误图样的伴随式-syndrome-of-an-error-pattern)
-- [4-21 伴随式查表译码 Syndrome Look-Up Decoding](#_4-21-伴随式查表译码-syndrome-look-up-decoding)
-  - [4-21-1 查找表与译码步骤 Look-Up Table and Decoding Steps](#_4-21-1-查找表与译码步骤-look-up-table-and-decoding-steps)
-  - [4-21-2 查表计算与平局选择 Lookup Calculations and Tie Handling](#_4-21-2-查表计算与平局选择-lookup-calculations-and-tie-handling)
-- [4-22 可纠错误的唯一性 Uniqueness of Correctable Errors](#_4-22-可纠错误的唯一性-uniqueness-of-correctable-errors)
-  - [4-22-1 唯一性证明 Uniqueness Proof](#_4-22-1-唯一性证明-uniqueness-proof)
-  - [4-22-2 部分查找表与完整查找表 Partial and Complete Tables](#_4-22-2-部分查找表与完整查找表-partial-and-complete-tables)
-- [4-23 六位码的伴随式表 A Six-Bit Syndrome Table](#_4-23-六位码的伴随式表-a-six-bit-syndrome-table)
-  - [4-23-1 单比特错误的伴随式 Syndromes of Single-Bit Errors](#_4-23-1-单比特错误的伴随式-syndromes-of-single-bit-errors)
-  - [4-23-2 补齐剩余陪集 Completing the Remaining Coset](#_4-23-2-补齐剩余陪集-completing-the-remaining-coset)
+- [4-10 线性码的编码 Encoding with a Linear Code](#_4-10-线性码的编码-encoding-with-a-linear-code)
+  - [4-10-1 矩阵乘法编码与系统码优势 Matrix Encoding and Standard-Form Advantages](#_4-10-1-矩阵乘法编码与系统码优势-matrix-encoding-and-standard-form-advantages)
+- [4-11 陪集、标准阵列与最近邻译码 Cosets, Standard Array and Decoding](#_4-11-陪集、标准阵列与最近邻译码-cosets-standard-array-and-decoding)
+  - [4-11-1 陪集的定义与六大性质 Definition and Properties of Cosets](#_4-11-1-陪集的定义与六大性质-definition-and-properties-of-cosets)
+  - [4-11-2 陪集首、错误图样与标准阵列译码 Coset Leaders and Standard Array Decoding](#_4-11-2-陪集首、错误图样与标准阵列译码-coset-leaders-and-standard-array-decoding)
+- [4-12 伴随式译码 Syndrome Decoding](#_4-12-伴随式译码-syndrome-decoding)
+  - [4-12-1 伴随式的定义与一一对应定理 Definition and Syndrome Bijection](#_4-12-1-伴随式的定义与一一对应定理-definition-and-syndrome-bijection)
+  - [4-12-2 伴随式查找表（SDA）构造与译码流程 Syndrome Look-Up Table and Procedure](#_4-12-2-伴随式查找表-sda-构造与译码流程-syndrome-look-up-table-and-procedure)
+  - [4-12-3 基于纠错半径的快速建表法 Fast SDA Construction via Low-Weight Errors](#_4-12-3-基于纠错半径的快速建表法-fast-sda-construction-via-low-weight-errors)
+- [4-13 综合练习 Exercises](#_4-13-综合练习-exercises)
+- [4-14 本讲小结 Summary](#_4-14-本讲小结-summary)
 
-## 4-16 系统编码 Systematic Encoding
+## 4-10 线性码的编码 Encoding with a Linear Code
 
-### 4-16-1 信息映射 Information Mapping
+### 4-10-1 矩阵乘法编码与系统码优势 Matrix Encoding and Standard-Form Advantages
 
-经**信源编码 Source Coding** 后，消息可表示为向量 $\boldsymbol u\in\mathbb F_q^k$。
+经信源编码后，所有明文消息均可被切分并表示为有限域向量空间 $\mathbb{F}_q^k$ 中的长度 $k$ 信息向量 $\mathbf{u} = (u_1, \dots, u_k)$。利用 $[n, k, d]$-线性码 $C$ 进行**信道编码 Channel Encoding**，就是建立从信息空间 $\mathbb{F}_q^k$ 到码字子空间 $C \subseteq \mathbb{F}_q^n$ 的线性双射。
 
-:::: definition 信道编码 Channel Coding
-
-对 $[n,k,d]$ **线性码 Linear Code** $C$，**信道编码 Channel Coding** 使用满行秩**生成矩阵 Generator Matrix** $G$，将信息映射为
+:::: definition 线性码矩阵编码 Matrix Encoding Scheme
+设 $\mathbf{G}$ 是 $[n, k, d]$-线性码 $C$ 的 $k \times n$ 生成矩阵。对任意信息向量 $\mathbf{u} \in \mathbb{F}_q^k$，编码器通过一次矩阵乘法输出码字：
 
 $$
-\boldsymbol c=\boldsymbol uG\in C.
+\boxed{
+\mathbf{v} = \mathbf{u}\mathbf{G} \in C.
+}
 $$
-
 ::::
 
-其中：
+由于 $\mathbf{G}$ 行满秩，映射 $\mathbf{u} \mapsto \mathbf{u}\mathbf{G}$ 是一一映射（单射且满射），且硬件实现只需极少量有限域乘加运算（在 $\mathbb{F}_2$ 上仅需若干异或门），因此线性码的**编码极其高效**。
 
-- $\boldsymbol u$：信息向量；
-- $\boldsymbol c$：**码字 Codeword**；
-- $G$：生成矩阵。
-
-码率为 $R_c=k/n$。
-
----
-
-### 4-16-2 系统形式 Systematic Form
-
-:::: definition 系统编码 Systematic Encoding
-
-**系统编码 Systematic Encoding** 在码字的固定坐标中保留信息向量。若 $G=[I_k\;X]$，其输出为
+若进一步采用**标准形式生成矩阵** $\mathbf{G} = (\mathbf{I}_k \mid \mathbf{X})$，还将获得两项突出的工程优势：
+1. **校验矩阵直出**：无需解方程，直接写出 $\mathbf{H} = (-\mathbf{X}^T \mid \mathbf{I}_{n - k})$；
+2. **信息位透明提取（系统编码 Systematic Encoding）**：编码结果为
 
 $$
-\boldsymbol c=(\boldsymbol u,\boldsymbol uX).
+\mathbf{v} = \mathbf{u}\mathbf{G} = \mathbf{u}(\mathbf{I}_k \mid \mathbf{X}) = (\mathbf{u} \mid \mathbf{u}\mathbf{X}).
 $$
 
-前 $k$ 个符号为**信息符号 Information Symbols**，后 $n-k$ 个符号为**校验符号 Check Symbols**。
+码字的前 $k$ 位原封不动地保留了原始消息 $\mathbf{u}$（称为**信息位 Message Digits**），后 $n - k$ 位 $\mathbf{u}\mathbf{X}$ 是为抗噪声附加的冗余（称为**校验位 / 监督位 Check Digits**）。接收端纠错恢复 $\mathbf{v}$ 后，直接截取前 $k$ 位即可零开销还原消息 $\mathbf{u}$。
 
-::::
+## 4-11 陪集、标准阵列与最近邻译码 Cosets, Standard Array and Decoding
 
-正确译码得到 $\boldsymbol c$ 后，直接读取前 $k$ 个坐标即可恢复 $\boldsymbol u$。
+### 4-11-1 陪集的定义与六大性质 Definition and Properties of Cosets
 
-例如，在 $\mathbb F_2$ 上取
-
-$$
-G=\begin{bmatrix}
-1&0&1&1\\
-0&1&0&1
-\end{bmatrix},
-$$
-
-则 $(1,0)G=1011$、$(0,1)G=0101$、$(1,1)G=1110$，生成的码为
-
-$$
-C=\{0000,1011,0101,1110\}.
-$$
-
-:::: stem L4-3-E1
-
-在 $\mathbb F_2$ 上，设
-
-$$
-S=\{1000,0110,0010,0001,1001\}.
-$$
-
-求所生成码的生成矩阵、校验约束和参数 $[n,k,d]$。
-
-::::
-
-:::: solution
-
-其中 $0110+0010=0100$，所以 $S$ 张成四个标准基向量，生成矩阵可取 $G=I_4$。对应码为 $\mathbb F_2^4$，参数为 $[4,4,1]$，**对偶码 Dual Code** 仅包含零向量。
-
-此时没有非平凡校验约束，所有接收向量均为码字，因而没有检错能力。
-
-> [!NOTE]
-> 为统一矩阵记号，可将 $H$ 视为 $0\times4$ 空矩阵，伴随式长度为零。
-
-::::
-
-## 4-17 陪集及其划分 Cosets and Partitions
-
-### 4-17-1 陪集定义 Coset Definition
+线性码的编码实现较为直接，因此一个线性码能否在工程中实用，关键取决于**是否拥有高效的译码算法**。回想第 2 章的最近邻译码：若对接收字 $\mathbf{w}$ 逐一计算它与全部 $q^k$ 个码字的汉明距离，复杂度随 $k$ 呈指数增长。借助线性码的加法群结构，可将整个接收空间 $\mathbb{F}_q^n$ 按“相同的错误偏移”划分为若干互不相交的等价类，即**陪集**。
 
 :::: definition 陪集 Coset
-
-对任意 $\boldsymbol a\in\mathbb F_q^n$，码 $C$ 的**陪集 Coset** 为
+设 $C$ 是 $\mathbb{F}_q^n$ 上的线性码，$\mathbf{u} \in \mathbb{F}_q^n$ 为任意向量。由 $\mathbf{u}$ 决定的 $C$ 的**陪集 Coset** 定义为将 $C$ 中所有码字统一平移 $\mathbf{u}$ 得到的集合：
 
 $$
-\boldsymbol a+C
-=\left\{\boldsymbol a+\boldsymbol c:\boldsymbol c\in C\right\}.
+\boxed{
+C + \mathbf{u} = \mathbf{u} + C \triangleq \{\mathbf{v} + \mathbf{u} : \mathbf{v} \in C\}.
+}
 $$
-
 ::::
 
-平移是双射，所以每个陪集包含 $q^k$ 个向量，并保持原码的两两距离。除了 $C=\boldsymbol0+C$ 本身，其他陪集不含零向量，因而不构成线性子空间。
+例如，对二元线性码 $C = \{000, 101, 010, 111\} \subseteq \mathbb{F}_2^3$，逐一平移可见：
+- $C + 000 = C + 010 = C + 101 = C + 111 = \{000, 101, 010, 111\} = C$；
+- $C + 001 = C + 011 = C + 100 = C + 110 = \{001, 100, 011, 110\} = \mathbb{F}_2^3 \setminus C$。
+
+全部 $8$ 个字被恰好划分成 $2$ 个互不相交、各含 $4$ 个元素的陪集。一般地，线性码的陪集满足以下六条核心性质：
+
+:::: definition 定理 4.8.4（陪集的基本性质） Properties of Cosets
+设 $C$ 是 $\mathbb{F}_q$ 上的 $[n, k, d]$-线性码，则：
+1. **全空间覆盖**：$\mathbb{F}_q^n$ 中的每个向量 $\mathbf{u}$ 都包含在某个陪集中（因为 $\mathbf{0} \in C \implies \mathbf{u} \in \mathbf{u} + C$）；
+2. **等大小与等距性**：对任意 $\mathbf{u} \in \mathbb{F}_q^n$，$\lvert \mathbf{u} + C \rvert = \lvert C \rvert = q^k$；实际上平移保持汉明距离，故 $\mathbf{u} + C$ 本身也是参数为 $(n, q^k, d)$ 的分组码；
+3. **代表元无关性**：若 $\mathbf{u} \in \mathbf{v} + C$，则 $\mathbf{u} + C = \mathbf{v} + C$；
+4. **划分性**：任意两个陪集要么完全重合，要么交集为空；
+5. **陪集总数**：整个 $\mathbb{F}_q^n$ 被精确划分为 $q^n / q^k = q^{n - k}$ 个互不相交的陪集；
+6. **同陪集充要条件**：$\mathbf{u}$ 与 $\mathbf{v}$ 落在同一陪集中，**当且仅当 $\mathbf{u} - \mathbf{v} \in C$**。
+::::
 
 ---
 
-### 4-17-2 陪集划分 Coset Partition
+### 4-11-2 陪集首、错误图样与标准阵列译码 Coset Leaders and Standard Array Decoding
 
-两个向量属于同一陪集，当且仅当它们的差是码字：
-
-$$
-\boldsymbol a+C=\boldsymbol b+C
-\iff \boldsymbol a-\boldsymbol b\in C.
-$$
-
-若两个陪集有公共元素 $\boldsymbol z=\boldsymbol a+\boldsymbol c_1=\boldsymbol b+\boldsymbol c_2$，就有 $\boldsymbol a-\boldsymbol b=\boldsymbol c_2-\boldsymbol c_1\in C$，因此两个陪集相同。不同陪集互不相交，将 $\mathbb F_q^n$ 划分为
+设发送码字为 $\mathbf{v} \in C$，经信道传输后收到字 $\mathbf{w} \in \mathbb{F}_q^n$，定义信道引入的**错误图样（错误串）Error Pattern** 为
 
 $$
-\frac{q^n}{q^k}=q^{n-k}
+\mathbf{e} \triangleq \mathbf{w} - \mathbf{v} \implies \mathbf{w} = \mathbf{v} + \mathbf{e}.
 $$
 
-个大小相同的集合。
+由于 $\mathbf{w} - \mathbf{e} = \mathbf{v} \in C$，由定理 4.8.4(6) 可得一条关键结论：**错误图样 $\mathbf{e}$ 与接收字 $\mathbf{w}$ 必然位于同一个陪集 $\mathbf{w} + C$ 中**，且两者的汉明距离等于错误图样的重量：
+
+$$
+d(\mathbf{w}, \mathbf{v}) = \mathrm{wt}(\mathbf{w} - \mathbf{v}) = \mathrm{wt}(\mathbf{e}).
+$$
+
+因此，寻找距 $\mathbf{w}$ 最近的合法码字 $\mathbf{v} \in C$，**等价于在 $\mathbf{w}$ 所在的陪集 $\mathbf{w} + C$ 中寻找汉明重量最小的向量 $\mathbf{e}$**，随后令 $\hat{\mathbf{v}} = \mathbf{w} - \mathbf{e}$。
+
+:::: definition 陪集首与标准阵列 Coset Leader and Standard Array
+1. 在一个陪集中，**汉明重量最小**的向量称为该陪集的**陪集首 Coset Leader**（若同一陪集中有多个向量并列达到最小重量，则任选其一作为陪集首）；
+2. 将线性码 $C$ 的全部 $q^{n - k}$ 个陪集按行排成一张 $q^{n - k} \times q^k$ 表格，首行放码字集 $C = \mathbf{0} + C$（$\mathbf{0}$ 在最左列），其余每一行以该陪集的陪集首 $\mathbf{u}_i$ 开头、第 $j$ 列元素为 $\mathbf{u}_i + \mathbf{c}_j$，所得阵列称为**标准阵列 Standard Array**。
+::::
+
+**标准阵列译码规则**：收到 $\mathbf{w} \in \mathbb{F}_q^n$ 后，在标准阵列中定位 $\mathbf{w}$ 所在的行，读出该行最左端的陪集首 $\mathbf{e}$，译码为
+
+$$
+\boxed{
+\hat{\mathbf{v}} = \mathbf{w} - \mathbf{e}
+}
+$$
+
+（该结果恰为 $\mathbf{w}$ 所在列首行的码字）。
+
+:::: stem L4-3-E1
+设二元 $[4, 2]$-线性码 $C = \{0000,\; 1011,\; 0101,\; 1110\}$。
+1. 列出 $C$ 的全部陪集并构造标准阵列，指出哪些陪集的陪集首不唯一；
+2. 利用标准阵列分别对接收字 $\mathbf{w}_1 = 1101$ 与 $\mathbf{w}_2 = 1111$ 进行最近邻译码。
+::::
+
+:::: solution
+1. 共有 $2^{4 - 2} = 4$ 个陪集。首行为 $C$ 本身（陪集首 $0000$）；在剩余向量中依次选取重量最小的字作为陪集首（$0001, 0010, 1000$），生成标准阵列如下：
+
+| 陪集 | 陪集首 $\mathbf{u}_i$ | $\mathbf{u}_i + 1011$ | $\mathbf{u}_i + 0101$ | $\mathbf{u}_i + 1110$ |
+| :---: | :---: | :---: | :---: | :---: |
+| $0000 + C$ | $\mathbf{0000}$ | $1011$ | $0101$ | $1110$ |
+| $0001 + C$ | $\mathbf{0001}$ | $1010$ | $0100$ | $1111$ |
+| $0010 + C$ | $\mathbf{0010}$ | $1001$ | $0111$ | $1100$ |
+| $1000 + C$ | $\mathbf{1000}$ | $0011$ | $1101$ | $0110$ |
+
+注意第 $2$ 个陪集 $0001 + C$ 中同时包含两个重量为 $1$ 的字 $0001$ 与 $0100$，因此该陪集的陪集首**不唯一**（任选其一即可，此处选 $0001$）；而其余三个陪集的陪集首均唯一。
+
+2. 查表译码（$\mathbb{F}_2$ 上减法即加法）：
+   - 对 $\mathbf{w}_1 = 1101$：位于第 $4$ 行（$1000 + C$）、第 $3$ 列，唯一陪集首为 $\mathbf{e} = 1000$，故译码为
+
+$$
+\hat{\mathbf{v}}_1 = 1101 - 1000 = 1101 + 1000 = 0101
+$$
+
+（恰为第 $3$ 列首行码字）。
+   - 对 $\mathbf{w}_2 = 1111$：位于第 $2$ 行（$0001 + C$）、第 $4$ 列，按所选陪集首 $\mathbf{e} = 0001$ 译码为
+
+$$
+\hat{\mathbf{v}}_2 = 1111 - 0001 = 1111 + 0001 = 1110
+$$
+
+（若陪集首改选 $0100$，则译为 $1011$，两者与 $1111$ 同为并列最近邻，距离均为 $1$）。
+::::
+
+## 4-12 伴随式译码 Syndrome Decoding
+
+### 4-12-1 伴随式的定义与一一对应定理 Definition and Syndrome Bijection
+
+标准阵列译码在概念上将最近邻译码规约到了陪集首的查找，但存储整张标准阵列仍需保存全部 $q^n$ 个向量，当码长 $n$ 较大时存储与检索开销依然过高。实际上，译码时仅需确定接收字 $\mathbf{w}$ 属于哪一个陪集，从而找出对应的陪集首 $\mathbf{e}$，而无需保存每个陪集内的其余 $q^k - 1$ 个向量。校验矩阵 $\mathbf{H}$ 为区分各个陪集提供了直接的代数标识。
+
+:::: definition 伴随式（校正子） Syndrome
+设 $C$ 是 $\mathbb{F}_q$ 上的 $[n, k, d]$-线性码，$\mathbf{H}$ 是其 $(n - k) \times n$ 校验矩阵。对任意向量 $\mathbf{w} \in \mathbb{F}_q^n$，定义 $\mathbf{w}$ 的**伴随式（校正子）Syndrome** 为长度为 $n - k$ 的行向量：
+
+$$
+\boxed{
+S(\mathbf{w}) = S_{\mathbf{H}}(\mathbf{w}) \triangleq \mathbf{w}\mathbf{H}^T \in \mathbb{F}_q^{n - k}.
+}
+$$
+::::
+
+（严格而言，伴随式依赖于校验矩阵 $\mathbf{H}$ 的选取，无歧义时省去下标 $\mathbf{H}$。）
+
+:::: definition 定理 4.8.11（伴随式基本定理） Fundamental Properties of Syndromes
+对任意 $\mathbf{u}, \mathbf{v} \in \mathbb{F}_q^n$，伴随式满足：
+1. **线性性**：$S(\mathbf{u} + \mathbf{v}) = S(\mathbf{u}) + S(\mathbf{v})$；
+2. **码字检验性**：$S(\mathbf{u}) = \mathbf{0} \iff \mathbf{u} \in C$；
+3. **同陪集判定性**：
+
+$$
+\boxed{
+S(\mathbf{u}) = S(\mathbf{v}) \iff \mathbf{u} \text{ 与 } \mathbf{v} \text{ 属于 } C \text{ 的同一个陪集.}
+}
+$$
+::::
+
+**证明**：
+- (1) 直接由矩阵乘法分配律：$(\mathbf{u} + \mathbf{v})\mathbf{H}^T = \mathbf{u}\mathbf{H}^T + \mathbf{v}\mathbf{H}^T$；
+- (2) 即注 4.5.5(1)：$\mathbf{u}\mathbf{H}^T = \mathbf{0} \iff \mathbf{u} \in C$；
+- (3) 结合 (1)、(2) 与定理 4.8.4(6)：
+
+$$
+S(\mathbf{u}) = S(\mathbf{v}) \iff S(\mathbf{u} - \mathbf{v}) = \mathbf{0} \iff \mathbf{u} - \mathbf{v} \in C \iff \mathbf{u} + C = \mathbf{v} + C.
+$$
+
+由此立即得到**陪集与伴随式的一一对应（Remark 4.8.12）**：
+- 同一陪集内所有向量共享同一个伴随式，不同陪集的伴随式互不相同；
+- 陪集总数为 $q^{n - k}$，而伴随式空间 $\mathbb{F}_q^{n - k}$ 的总向量数亦为 $q^{n - k}$，因此**陪集集合与 $\mathbb{F}_q^{n - k}$ 构成严格双射**，$\mathbb{F}_q^{n - k}$ 中的每一个向量都恰好作为某个陪集的伴随式出现一次。
+
+特别地，若发送 $\mathbf{v} \in C$、接收 $\mathbf{w} = \mathbf{v} + \mathbf{e}$，则 $S(\mathbf{w}) = S(\mathbf{v}) + S(\mathbf{e}) = \mathbf{0} + S(\mathbf{e}) = S(\mathbf{e})$，即**伴随式只取决于错误图样 $\mathbf{e}$，与发送码字 $\mathbf{v}$ 完全无关**。
+
+---
+
+### 4-12-2 伴随式查找表（SDA）构造与译码流程 Syndrome Look-Up Table and Procedure
+
+既然每个陪集由其伴随式唯一标识，可将标准阵列压缩为仅含两列、共 $q^{n - k}$ 行的查表结构（存储开销较完整标准阵列减少 $q^k$ 倍）：
+
+:::: definition 伴随式查找表 Syndrome Look-Up Table / Standard Decoding Array (SDA)
+将线性码 $C$ 的每个陪集首 $\mathbf{u}$ 与其对应伴随式 $S(\mathbf{u}) = \mathbf{u}\mathbf{H}^T$ 一一配对构成的表格称为**伴随式查找表 Syndrome Look-Up Table**（亦称**标准译码阵列 Standard Decoding Array, SDA**）。
+::::
+
+**伴随式译码三步流程**：
+1. 对接收字 $\mathbf{w}$ 计算伴随式 $S(\mathbf{w}) = \mathbf{w}\mathbf{H}^T$；
+2. 在伴随式查找表中查出满足 $S(\mathbf{u}) = S(\mathbf{w})$ 的陪集首 $\mathbf{u}$；
+3. 将 $\mathbf{w}$ 译码为 $\hat{\mathbf{v}} = \mathbf{w} - \mathbf{u}$。
 
 :::: stem L4-3-E2
-
-设 $C=\{000,101,010,111\}$，它是一个 $[3,2]$ 二元线性码。
-
-求 $C$ 的全部不同陪集，并判断 $010+C$、$100+C$ 分别等于哪个陪集。
-
-::::
-
-:::: solution
-
-全部向量只分为两个不同陪集：
+继续考察例 L4-3-E1 的二元线性码 $C = \{0000, 1011, 0101, 1110\}$，其校验矩阵为
 
 $$
-\begin{aligned}
-C&=\{000,101,010,111\},\\
-001+C&=\{001,100,011,110\}.
-\end{aligned}
-$$
-
-例如 $010+C=C$（因 $010\in C$），$100+C=001+C$（因 $100-001=101\in C$）。更换代表元不一定产生新的陪集。
-
-::::
-
-## 4-18 陪集首与标准阵列 Coset Leaders and Standard Arrays
-
-### 4-18-1 陪集首 Coset Leaders
-
-:::: definition 陪集首 Coset Leader
-
-陪集中**汉明重量 Hamming Weight** 最小的向量称为**陪集首 Coset Leader**。
-
-::::
-
-一个陪集可能有多个同重量的最小向量，构造译码器时需要固定其中一个。
-
----
-
-### 4-18-2 标准阵列的构造 Constructing a Standard Array
-
-:::: definition 标准阵列 Standard Array
-
-**标准阵列 Standard Array** 的首行依次列出码字 $\boldsymbol c_1=\boldsymbol0,\boldsymbol c_2,\ldots,\boldsymbol c_{q^k}$。其余每行选一个尚未列出的陪集首 $\boldsymbol e_i$，再填入
-
-$$
-\boldsymbol e_i+\boldsymbol c_1,
-\boldsymbol e_i+\boldsymbol c_2,
-\ldots,
-\boldsymbol e_i+\boldsymbol c_{q^k}.
-$$
-
-::::
-
-阵列共有 $q^{n-k}$ 行、$q^k$ 列，每个 $\mathbb F_q^n$ 向量恰好出现一次。同一列中的元素都按该行陪集首译为列顶的码字。
-
-对 $C=\{0000,1011,0101,1110\}$，可选陪集首 $0000$、$0001$、$0010$、$1000$。其中 $0001+C$ 同时含有重量为 $1$ 的 $0001$ 和 $0100$，两者都可以担任该陪集的陪集首。
-
-![alt text](<Lecture 4-3.attachments/standard-array-cosets.png>)
-
-## 4-19 最近邻译码 Nearest-Neighbor Decoding
-
-### 4-19-1 错误图样 Error Patterns
-
-:::: definition 错误图样 Error Pattern
-
-设发送码字为 $\boldsymbol c$，接收向量为 $\boldsymbol y$。**错误图样 Error Pattern** 定义为
-
-$$
-\boldsymbol e=\boldsymbol y-\boldsymbol c,
-\qquad
-\boldsymbol e\in\boldsymbol y+C.
-$$
-
-::::
-
-线性码满足 $-C=C$，所以 $\boldsymbol y-C=\boldsymbol y+C$。遍历全部候选码字 $\boldsymbol c\in C$，等价于遍历接收向量所在陪集 $\boldsymbol y+C$ 中的全部错误图样 $\boldsymbol e$。
-
----
-
-### 4-19-2 最近邻规则 Nearest-Neighbor Rule
-
-:::: definition 最近邻译码 Nearest-Neighbor Decoding
-
-**最近邻译码 Nearest-Neighbor Decoding** 选取与接收向量**汉明距离 Hamming Distance** 最小的码字：
-
-$$
-\widehat{\boldsymbol c}\in\operatorname*{arg\,min}_{\boldsymbol c\in C}d_H(\boldsymbol y,\boldsymbol c).
-$$
-
-::::
-
-由汉明距离与重量的关系，
-
-$$
-d_H(\boldsymbol y,\boldsymbol c)
-=\operatorname{wt}(\boldsymbol y-\boldsymbol c)
-=\operatorname{wt}(\boldsymbol e).
-$$
-
-因此，选取 $\boldsymbol y+C$ 的陪集首 $\widehat{\boldsymbol e}$ 后，输出
-
-$$
-\widehat{\boldsymbol c}=\boldsymbol y-\widehat{\boldsymbol e}.
-$$
-
-> [!NOTE]
-> 在符号独立出错的 $q$ 元对称信道上，若错误率 $p<(q-1)/q$，最近邻规则等价于**最大似然译码 Maximum-Likelihood Decoding**。对非对称信道或各符号可靠度不等的情形，应改用相应的概率度量。
-
-:::: stem L4-3-E3
-
-对 $C=\{0000,1011,0101,1110\}$，沿用上节标准阵列，分别译码 $\boldsymbol y_1=1101$ 和 $\boldsymbol y_2=1111$，并判断最近码字是否唯一。
-
-::::
-
-:::: solution
-
-对 $\boldsymbol y=1101$，标准阵列给出陪集首 $1000$，因此
-
-$$
-\widehat{\boldsymbol c}=1101+1000=0101.
-$$
-
-该陪集只有一个重量为 $1$ 的向量，所以最近码字唯一。对 $\boldsymbol y=1111$，选用陪集首 $0001$ 时得到
-
-$$
-\widehat{\boldsymbol c}=1111+0001=1110.
-$$
-
-若改选同一陪集中的 $0100$，则输出 $1011$。两个候选码字与接收向量的距离均为 $1$；该码的**最小距离 Minimum Distance** 为 $2$，无法保证任意单比特错误都能唯一纠正。
-
-::::
-
-## 4-20 伴随式及其性质 Syndromes and Their Properties
-
-### 4-20-1 伴随式定义 Syndrome Definition
-
-:::: definition 伴随式 Syndrome
-
-设 $H$ 为 $C$ 的**校验矩阵 Parity-Check Matrix**。向量 $\boldsymbol y$ 的**伴随式 Syndrome** 为
-
-$$
-S(\boldsymbol y)=\boldsymbol yH^{\mathsf T}
-\in\mathbb F_q^{n-k}.
-$$
-
-::::
-
-伴随式的数值依赖于所选 $H$。更换校验矩阵的基会改变伴随式坐标，但不会改变哪些向量属于同一陪集。
-
----
-
-### 4-20-2 线性性与陪集对应 Linearity and Coset Correspondence
-
-矩阵乘法直接给出线性性和零伴随式判据：
-
-$$
-\begin{aligned}
-S(\boldsymbol u+\boldsymbol v)&=S(\boldsymbol u)+S(\boldsymbol v),\\
-S(\boldsymbol u)=\boldsymbol0&\iff\boldsymbol u\in C.
-\end{aligned}
-$$
-
-两个向量的伴随式相同，当且仅当它们属于同一陪集：
-
-$$
-\begin{aligned}
-S(\boldsymbol u)=S(\boldsymbol v)
-&\iff S(\boldsymbol u-\boldsymbol v)=\boldsymbol0\\
-&\iff\boldsymbol u-\boldsymbol v\in C\\
-&\iff\boldsymbol u+C=\boldsymbol v+C.
-\end{aligned}
-$$
-
-由于 $H$ 的秩为 $n-k$，映射 $S:\mathbb F_q^n\to\mathbb F_q^{n-k}$ 满射，恰有 $q^{n-k}$ 个不同伴随式。每个伴随式唯一标识一个陪集。
-
----
-
-### 4-20-3 错误图样的伴随式 Syndrome of an Error Pattern
-
-对于 $\boldsymbol y=\boldsymbol c+\boldsymbol e$，有
-
-$$
-S(\boldsymbol y)=S(\boldsymbol c)+S(\boldsymbol e)=S(\boldsymbol e).
-$$
-
-因此伴随式仅取决于错误图样，与发送码字无关。零伴随式说明接收向量属于 $C$；但若错误图样本身是非零码字，伴随式同样为零，从而造成漏检。
-
-## 4-21 伴随式查表译码 Syndrome Look-Up Decoding
-
-### 4-21-1 查找表与译码步骤 Look-Up Table and Decoding Steps
-
-:::: definition 伴随式查找表 Syndrome Look-Up Table
-
-**伴随式查找表 Syndrome Look-Up Table** 为每个伴随式保存一个选定的陪集首。
-
-::::
-
-查找表仅需保存 $q^{n-k}$ 个陪集首，远少于完整标准阵列中的 $q^n$ 个向量。
-
-对四位码 $C=\{0000,1011,0101,1110\}$ 取
-
-$$
-H=\begin{bmatrix}
-1&0&1&0\\
-1&1&0&1
-\end{bmatrix},
-$$
-
-可得到下表。
-
-| 伴随式 $S(\boldsymbol e)$ | 选定的陪集首 $\boldsymbol e$ |
-| --- | --- |
-| $00$ | $0000$ |
-| $01$ | $0001$ |
-| $10$ | $0010$ |
-| $11$ | $1000$ |
-
-译码步骤：
-
-1. 计算接收向量的伴随式 $S(\boldsymbol y)$；
-2. 查表取得对应的陪集首 $\widehat{\boldsymbol e}$；
-3. 输出 $\widehat{\boldsymbol c}=\boldsymbol y-\widehat{\boldsymbol e}$。
-
-在 $\mathbb F_2$ 中减法与加法相同；在一般有限域上须按域减法恢复码字。
-
----
-
-### 4-21-2 查表计算与平局选择 Lookup Calculations and Tie Handling
-
-沿用 L4-3-E3 中的接收向量，伴随式查表译码计算如下：
-
-$$
-\begin{aligned}
-S(1101)&=(1,1),
-&\widehat{\boldsymbol c}&=1101+1000=0101,\\
-S(1111)&=(0,1),
-&\widehat{\boldsymbol c}&=1111+0001=1110.
-\end{aligned}
-$$
-
-构造查找表时，也可按重量由低到高枚举向量，每遇到尚未出现的伴随式即记录该向量为陪集首；若多个同重量向量对应同一伴随式，则按预先约定择一保留。
-
-## 4-22 可纠错误的唯一性 Uniqueness of Correctable Errors
-
-### 4-22-1 唯一性证明 Uniqueness Proof
-
-设码的最小距离为 $d$，保证纠错能力为
-
-$$
-t=\left\lfloor\frac{d-1}{2}\right\rfloor.
-$$
-
-若两个不同错误图样 $\boldsymbol e_1$、$\boldsymbol e_2$ 均满足重量不超过 $t$，则它们的伴随式必不相同。否则 $\boldsymbol e_1-\boldsymbol e_2\in C\setminus\{\boldsymbol0\}$，但
-
-$$
-\operatorname{wt}(\boldsymbol e_1-\boldsymbol e_2)
-\leq\operatorname{wt}(\boldsymbol e_1)+\operatorname{wt}(\boldsymbol e_2)
-\leq2t<d,
-$$
-
-与最小距离定义矛盾。
-
----
-
-### 4-22-2 部分查找表与完整查找表 Partial and Complete Tables
-
-因此，重量不超过 $t$ 的错误图样都是所在陪集中唯一的最小重量向量。
-
-> [!NOTE]
-> 若译码器仅在保证纠错范围内工作，查找表可只保存重量不超过 $t$ 的错误图样，遇到表外伴随式时报告译码失败；若要求完整最近邻译码，则需为其余陪集补选陪集首。
-
-重量不超过 $t$ 的错误图样数为
-
-$$
-\sum_{i=0}^{t}\binom ni(q-1)^i
-$$
-
-个。重量超过 $t$ 的错误不再保证都能正确纠正。
-
-:::: stem L4-3-E4
-
-设二元校验矩阵 $H$ 的各列互不相同，且每列重量均为奇数。
-
-证明任意非零码字的重量至少为 $4$。
-
-::::
-
-:::: solution
-
-奇重量列必非零，不同的二元非零列又不可能两两相关。
-
-对任意三列 $\boldsymbol h_i,\boldsymbol h_j,\boldsymbol h_\ell$，在 $\mathbb F_2$ 中其各分量之和的奇偶性满足
-
-$$
-\sum_r(h_{ri}+h_{rj}+h_{r\ell})=1+1+1=1,
-$$
-
-故三列之和不为零。任意至多三列都线性无关，于是每个非零码字的重量至少为 $4$；当码包含非零码字时，$d(C)\geq4$。
-
-::::
-
-## 4-23 六位码的伴随式表 A Six-Bit Syndrome Table
-
-### 4-23-1 单比特错误的伴随式 Syndromes of Single-Bit Errors
-
-考虑二元校验矩阵
-
-$$
-H=\begin{bmatrix}
-1&0&1&1&0&0\\
-1&1&1&0&1&0\\
-0&1&1&0&0&1
+\mathbf{H} =
+\begin{bmatrix}
+1 & 0 & 1 & 0 \\
+1 & 1 & 0 & 1
 \end{bmatrix}.
 $$
 
-其六列均非零且互不相同，第 $2$、$3$、$4$ 列之和为零，故对应码为 $[6,3,3]$ 码，可以纠正任意单比特错误。若 $\boldsymbol e_i$ 仅在第 $i$ 位为 $1$，则 $S(\boldsymbol e_i)$ 即为 $H$ 第 $i$ 列的转置。
+1. 构造该码的伴随式查找表（SDA）；
+2. 用伴随式译码流程分别对 $\mathbf{w}_1 = 1101$ 与 $\mathbf{w}_2 = 1111$ 进行译码。
+::::
+
+:::: solution
+1. 取例 L4-3-E1 中选定的四个陪集首 $0000, 0001, 0010, 1000$，逐一计算 $S(\mathbf{u}) = \mathbf{u}\mathbf{H}^T$（单比特陪集首的伴随式即为 $\mathbf{H}$ 对应列的转置）：
+
+| 陪集首 $\mathbf{u}$ | 伴随式 $S(\mathbf{u}) = \mathbf{u}\mathbf{H}^T$ |
+| :---: | :---: |
+| $0000$ | $00$ |
+| $0001$ | $01$ |
+| $0010$ | $10$ |
+| $1000$ | $11$ |
+
+可见 $\mathbb{F}_2^2$ 中全部 $4$ 个向量均恰好出现一次。
+
+2. 伴随式译码：
+   - 对 $\mathbf{w}_1 = 1101$：
+
+$$
+S(1101) = \begin{bmatrix} 1 & 1 & 0 & 1 \end{bmatrix}
+\begin{bmatrix} 1 & 1 \\ 0 & 1 \\ 1 & 0 \\ 0 & 1 \end{bmatrix}
+= (1,\; 1+1+1) = (1, 1).
+$$
+
+   查表得陪集首 $\mathbf{u} = 1000$，故译码为 $\hat{\mathbf{v}}_1 = 1101 + 1000 = 0101$。
+   - 对 $\mathbf{w}_2 = 1111$：
+
+$$
+S(1111) = (1 + 1,\; 1 + 1 + 1) = (0, 1).
+$$
+
+   查表得陪集首 $\mathbf{u} = 0001$，故译码为 $\hat{\mathbf{v}}_2 = 1111 + 0001 = 1110$。结果与标准阵列译码完全一致。
+::::
 
 ---
 
-### 4-23-2 补齐剩余陪集 Completing the Remaining Coset
+### 4-12-3 基于纠错半径的快速建表法 Fast SDA Construction via Low-Weight Errors
 
-零错误和六个单比特错误共覆盖七个伴随式，剩余伴随式为 $101$。满足该伴随式的最小错误重量为 $2$，例如
+若建立伴随式查找表仍需先枚举完整标准阵列，则预处理开销依然过高。利用码的最小距离 $d$，可以直接从低重量错误图样出发构造 SDA，无需列出全部标准阵列。
+
+:::: definition 引理 4.8.16（纠错半径内错误图样的伴随式互异性） Distinct Syndromes within Correction Radius
+设 $C$ 是 $\mathbb{F}_q$ 上的 $[n, k, d]$-线性码。若 $\mathbf{e}_1, \mathbf{e}_2 \in \mathbb{F}_q^n$ 是两个**不同**的字，且均满足
 
 $$
-S(000101)=S(001010)=S(110000)=101.
+\mathrm{wt}(\mathbf{e}_1) \le \left\lfloor \frac{d - 1}{2} \right\rfloor,
+\qquad
+\mathrm{wt}(\mathbf{e}_2) \le \left\lfloor \frac{d - 1}{2} \right\rfloor,
 $$
 
-固定选用 $000101$ 作为陪集首后，即得完整的 $8$ 项查找表。这样可使译码器对所有接收向量均有输出，但仍无法纠正任意双比特错误。
+则它们的伴随式必然互不相同：$S(\mathbf{e}_1) \neq S(\mathbf{e}_2)$。
+::::
 
-![alt text](<Lecture 4-3.attachments/six-bit-syndrome-table.png>)
+**证明**：反证。若 $S(\mathbf{e}_1) = S(\mathbf{e}_2)$，则 $\mathbf{e}_1 - \mathbf{e}_2$ 是 $C$ 中的非零码字。由重量三角不等式得
+
+$$
+0 < \mathrm{wt}(\mathbf{e}_1 - \mathbf{e}_2) \le \mathrm{wt}(\mathbf{e}_1) + \mathrm{wt}(\mathbf{e}_2) \le 2\left\lfloor \frac{d - 1}{2} \right\rfloor \le d - 1 < d(C),
+$$
+
+与最小距离为 $d(C)$ 矛盾。
+
+由此得到**快速构造伴随式查找表的方法（Remark 4.8.17）**：
+1. 由校验矩阵 $\mathbf{H}$ 确定最小距离 $d$ 及纠错半径 $t = \lfloor (d - 1)/2 \rfloor$；
+2. 枚举全部满足 $\mathrm{wt}(\mathbf{e}) \le t$ 的错误图样 $\mathbf{e}$——由引理 4.8.16，它们必分属不同陪集且各自是所在陪集的**唯一陪集首**，直接计算它们的伴随式 $S(\mathbf{e}) = \mathbf{e}\mathbf{H}^T$ 填入表内；
+3. 若此时已填满全部 $q^{n - k}$ 个伴随式（即完备码），建表完成；否则对尚未出现的剩余伴随式 $\mathbf{s}$，按重量 $t + 1, t + 2, \dots$ 由小到大寻找满足 $\mathbf{u}\mathbf{H}^T = \mathbf{s}$ 的最轻向量 $\mathbf{u}$ 补齐即可。
+
+:::: stem L4-3-E3
+已知二元线性码 $C$ 的校验矩阵为
+
+$$
+\mathbf{H} =
+\begin{bmatrix}
+1 & 0 & 1 & 1 & 0 & 0 \\
+1 & 1 & 1 & 0 & 1 & 0 \\
+0 & 1 & 1 & 0 & 0 & 1
+\end{bmatrix}.
+$$
+
+利用快速建表法构造 $C$ 的完整伴随式查找表。
+::::
+
+:::: solution
+**第一步：判定参数与最小距离**。
+$\mathbf{H}$ 为 $3 \times 6$ 矩阵（后三列为 $\mathbf{I}_3$），故 $n = 6,\; n - k = 3,\; k = 3$，共有 $2^3 = 8$ 个陪集与 $8$ 个伴随式。观察 $\mathbf{H}$ 的 $6$ 列无零列且两两互异，故任意 $2$ 列线性无关；但第 $2, 3, 4$ 列满足 $(0,1,1)^T + (1,1,1)^T + (1,0,0)^T = \mathbf{0}$，存在 $3$ 列线性相关，因此 $d(C) = 3$，纠错半径 $t = \lfloor (3 - 1)/2 \rfloor = 1$。
+
+**第二步：列出全部重量 $\le 1$ 的错误图样**。
+重量为 $0$ 的字有 $1$ 个，重量为 $1$ 的字有 $6$ 个，共 $7$ 个字，它们必是各自陪集的唯一陪集首，其伴随式直接为 $\mathbf{0}$ 以及 $\mathbf{H}$ 的各列转置（第 $1$ 至 $7$ 行）。
+
+**第三步：补全剩余伴随式**。
+$\mathbb{F}_2^3$ 共 $8$ 个向量，前 $7$ 行已涵盖除 `101` 以外的全部向量。剩下的唯一伴随式 `101` 对应的陪集首重量必 $\ge 2$。检查两列之和等于 $(1, 0, 1)^T$ 的组合，恰有三组重量为 $2$ 的解：
+- 第 $4$ 列 $+$ 第 $6$ 列：$(1,0,0)^T + (0,0,1)^T = (1,0,1)^T \implies 000101$；
+- 第 $3$ 列 $+$ 第 $5$ 列：$(1,1,1)^T + (0,1,0)^T = (1,0,1)^T \implies 001010$；
+- 第 $1$ 列 $+$ 第 $2$ 列：$(1,1,0)^T + (0,1,1)^T = (1,0,1)^T \implies 110000$。
+
+任选其一（如 `000101`）填入末行，即得完整的伴随式查找表：
+
+| 陪集首 $\mathbf{u}$ | 伴随式 $S(\mathbf{u}) = \mathbf{u}\mathbf{H}^T$ | 说明 |
+| :---: | :---: | --- |
+| $000000$ | $000$ | 无错（重量 $0$） |
+| $100000$ | $110$ | $\mathbf{H}$ 第 $1$ 列 |
+| $010000$ | $011$ | $\mathbf{H}$ 第 $2$ 列 |
+| $001000$ | $111$ | $\mathbf{H}$ 第 $3$ 列 |
+| $000100$ | $100$ | $\mathbf{H}$ 第 $4$ 列 |
+| $000010$ | $010$ | $\mathbf{H}$ 第 $5$ 列 |
+| $000001$ | $001$ | $\mathbf{H}$ 第 $6$ 列 |
+| $000101$ | $101$ | 重量 $2$（并列候选：$001010, 110000$） |
+::::
+
+## 4-13 综合练习 Exercises
+
+:::: stem L4-3-E4
+求由二元集合 $S = \{1000,\; 0110,\; 0010,\; 0001,\; 1001\} \subseteq \mathbb{F}_2^4$ 生成的线性码 $C = \langle S \rangle$ 的生成矩阵、校验矩阵及参数 $[n, k, d]$。
+::::
+
+:::: solution
+将 $S$ 排成 $5 \times 4$ 矩阵并在 $\mathbb{F}_2$ 上化简为行最简形（RREF）：
+- $R_2 + R_3 = 0110 + 0010 = 0100$；
+- $R_5 + R_1 + R_4 = 1001 + 1000 + 0001 = 0000$。
+
+由此得 $4$ 个标准基向量 $\{1000, 0100, 0010, 0001\}$，即 $C = \mathbb{F}_2^4$：
+- **生成矩阵**：$\mathbf{G} = \mathbf{I}_4$；
+- **对偶码与校验矩阵**：$C^\perp = \{\mathbf{0}\}$ 维数为 $0$，不存在非空基，故**没有校验矩阵**；
+- **码参数**：最小非零重量为 $1$，故为二元 **$[4, 4, 1]$-线性码**。
+::::
+
+:::: stem L4-3-E5
+设 $n \ge 4$，$\mathbf{H}$ 为长度为 $n$ 的二元线性码 $C$ 的校验矩阵。假设 $\mathbf{H}$ 的所有列互不相同，且每一列的汉明重量均为奇数。证明：$d(C) \ge 4$。
+::::
+
+:::: solution
+根据定理 4.5.6，证明 $d(C) \ge 4$ 等价于证明 $\mathbf{H}$ 中**任意 $3$ 列（及更少列）在 $\mathbb{F}_2$ 上线性无关**：
+1. **任意 $1$ 列线性无关**：每列重量均为奇数（$\ge 1$），故 $\mathbf{H}$ 中不存在全零列；
+2. **任意 $2$ 列线性无关**：$\mathbf{H}$ 中任意两列 $\mathbf{c}_i, \mathbf{c}_j$（$i \neq j$）互不相同，故在 $\mathbb{F}_2$ 上必有 $\mathbf{c}_i + \mathbf{c}_j \neq \mathbf{0}$；
+3. **任意 $3$ 列线性无关**：任取三列 $\mathbf{c}_i, \mathbf{c}_j, \mathbf{c}_l$，由引理 4.3.5（模 $2$ 意义下重量可加），其和的重量满足
+
+$$
+\mathrm{wt}(\mathbf{c}_i + \mathbf{c}_j + \mathbf{c}_l)
+\equiv \mathrm{wt}(\mathbf{c}_i) + \mathrm{wt}(\mathbf{c}_j) + \mathrm{wt}(\mathbf{c}_l)
+\equiv 1 + 1 + 1 \equiv 1 \pmod{2}.
+$$
+
+奇数重量的向量不可能是全零向量（全零向量重量为 $0$，是偶数），因此 $\mathbf{c}_i + \mathbf{c}_j + \mathbf{c}_l \neq \mathbf{0}$，任意三列线性无关。
+
+综上，$d(C) \ge 4$。
+::::
+
+## 4-14 本讲小结 Summary
+
+| 内容 | 公式 / 结论 | 备注 |
+| --- | --- | --- |
+| 线性码矩阵编码 | $\mathbf{v} = \mathbf{u}\mathbf{G}$；标准形下 $\mathbf{v} = (\mathbf{u} \mid \mathbf{u}\mathbf{X})$ | 前 $k$ 位为信息位，后 $n-k$ 位为校验位 |
+| 陪集与划分性质 | $\mathbf{u} + C = \{\mathbf{u} + \mathbf{c} : \mathbf{c} \in C\}$，共 $q^{n-k}$ 个，各含 $q^k$ 个字 | $\mathbf{u}, \mathbf{v}$ 同陪集 $\iff \mathbf{u} - \mathbf{v} \in C$ |
+| 陪集首与标准阵列 | 每陪集最轻向量为陪集首 $\mathbf{e}$；译码 $\hat{\mathbf{v}} = \mathbf{w} - \mathbf{e}$ | 错误图样 $\mathbf{e} = \mathbf{w} - \mathbf{v}$ 必与 $\mathbf{w}$ 同陪集 |
+| 伴随式定义与性质 | $S(\mathbf{w}) = \mathbf{w}\mathbf{H}^T \in \mathbb{F}_q^{n-k}$；$S(\mathbf{u}) = S(\mathbf{v}) \iff$ 同陪集 | $S(\mathbf{w}) = S(\mathbf{e})$，与发送码字无关；与陪集一一对应 |
+| 伴随式译码流程 | 算 $S(\mathbf{w}) = \mathbf{w}\mathbf{H}^T \to$ 查 SDA 得 $\mathbf{u} \to$ 输出 $\hat{\mathbf{v}} = \mathbf{w} - \mathbf{u}$ | 查表空间由 $q^n$ 压缩至 $q^{n-k}$ |
+| 快速构造 SDA | 所有重量 $\le \lfloor (d-1)/2 \rfloor$ 的错误图样伴随式互异，必为唯一陪集首 | 余下伴随式按重量递增依次补齐最轻向量 |

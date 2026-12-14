@@ -6,538 +6,390 @@ lastUpdated: 2026-11-06T17:23:31+08:00
 
 ## 章节目录
 
-- [6-1 补零延长与子码 Lengthening and Subcodes](#_6-1-补零延长与子码-lengthening-and-subcodes)
-  - [6-1-1 补零延长 Lengthening by Zero Coordinates](#_6-1-1-补零延长-lengthening-by-zero-coordinates)
-  - [6-1-2 子码 Subcodes](#_6-1-2-子码-subcodes)
-- [6-2 删余与缩短 Puncturing and Shortening](#_6-2-删余与缩短-puncturing-and-shortening)
-  - [6-2-1 删余与维数保持 Puncturing and Dimension Preservation](#_6-2-1-删余与维数保持-puncturing-and-dimension-preservation)
-  - [6-2-2 缩短与零坐标约束 Shortening and Zero-Coordinate Constraints](#_6-2-2-缩短与零坐标约束-shortening-and-zero-coordinate-constraints)
-  - [6-2-3 操作后的参数 Parameters after Coordinate Operations](#_6-2-3-操作后的参数-parameters-after-coordinate-operations)
-- [6-3 扩展码 Extended Codes](#_6-3-扩展码-extended-codes)
-  - [6-3-1 总体校验扩展 Overall-Parity Extension](#_6-3-1-总体校验扩展-overall-parity-extension)
-  - [6-3-2 二元扩展码 Binary Extended Codes](#_6-3-2-二元扩展码-binary-extended-codes)
-- [6-4 直和构造 Direct-Sum Construction](#_6-4-直和构造-direct-sum-construction)
-  - [6-4-1 直和定义与参数 Definition and Parameters of the Direct Sum](#_6-4-1-直和定义与参数-definition-and-parameters-of-the-direct-sum)
-  - [6-4-2 分块生成矩阵 Block Generator Matrix](#_6-4-2-分块生成矩阵-block-generator-matrix)
-- [6-5 Plotkin 构造 Plotkin Construction](#_6-5-plotkin-构造-plotkin-construction)
-  - [6-5-1 构造与生成矩阵 Construction and Generator Matrix](#_6-5-1-构造与生成矩阵-construction-and-generator-matrix)
-  - [6-5-2 最小距离 Minimum Distance](#_6-5-2-最小距离-minimum-distance)
-  - [6-5-3 以重复码为分量 Repetition Code as a Component](#_6-5-3-以重复码为分量-repetition-code-as-a-component)
-- [6-6 一阶 Reed-Muller 码 First-Order Reed-Muller Codes](#_6-6-一阶-reed-muller-码-first-order-reed-muller-codes)
-  - [6-6-1 递归定义 Recursive Definition](#_6-6-1-递归定义-recursive-definition)
-  - [6-6-2 递归生成矩阵 Recursive Generator Matrices](#_6-6-2-递归生成矩阵-recursive-generator-matrices)
-  - [6-6-3 非零码字的重量分布 Weight Distribution](#_6-6-3-非零码字的重量分布-weight-distribution)
-- [6-7 Reed-Muller 码与扩展汉明码 Reed-Muller Codes and Extended Hamming Codes](#_6-7-reed-muller-码与扩展汉明码-reed-muller-codes-and-extended-hamming-codes)
-  - [6-7-1 对偶关系 Duality Relation](#_6-7-1-对偶关系-duality-relation)
-  - [6-7-2 最小距离为四 Minimum Distance Four](#_6-7-2-最小距离为四-minimum-distance-four)
-- [6-8 残余码 Residual Codes](#_6-8-残余码-residual-codes)
-  - [6-8-1 支撑集与残余码 Support and Residual Code](#_6-8-1-支撑集与残余码-support-and-residual-code)
-  - [6-8-2 残余码的维数 Dimension of the Residual Code](#_6-8-2-残余码的维数-dimension-of-the-residual-code)
-  - [6-8-3 残余码的距离下界 Lower Bound on Residual Distance](#_6-8-3-残余码的距离下界-lower-bound-on-residual-distance)
-- [6-9 Griesmer 界 Griesmer Bound](#_6-9-griesmer-界-griesmer-bound)
-  - [6-9-1 码长下界 Length Bound](#_6-9-1-码长下界-length-bound)
-  - [6-9-2 基于残余码的归纳证明 Induction through Residual Codes](#_6-9-2-基于残余码的归纳证明-induction-through-residual-codes)
+- [6-1 码的传播规则 Propagation Rules](#_6-1-码的传播规则-propagation-rules)
+  - [6-1-1 基础单码变换（定理 6.1） Elementary Transformations of a Linear Code](#_6-1-1-基础单码变换-定理-6-1-elementary-transformations-of-a-linear-code)
+  - [6-1-2 直和构造 Direct Sum Construction](#_6-1-2-直和构造-direct-sum-construction)
+  - [6-1-3 Plotkin (u, u+v) 构造与推论 Plotkin (u, u+v) Construction](#_6-1-3-plotkin-u-u-v-构造与推论-plotkin-u-u-v-construction)
+- [6-2 一阶里德–穆勒码 First-Order Reed-Muller Codes](#_6-2-一阶里德–穆勒码-first-order-reed-muller-codes)
+  - [6-2-1 递归定义与码字重量分布 Recursive Definition and Weight Structure](#_6-2-1-递归定义与码字重量分布-recursive-definition-and-weight-structure)
+  - [6-2-2 递归生成矩阵与对偶码性质 Recursive Generator Matrix and Dual Code](#_6-2-2-递归生成矩阵与对偶码性质-recursive-generator-matrix-and-dual-code)
+- [6-3 残余码与 Griesmer 界 Residual Codes and the Griesmer Bound](#_6-3-残余码与-griesmer-界-residual-codes-and-the-griesmer-bound)
+  - [6-3-1 支撑集与残余码参数引理 Support and Residual Code Lemma](#_6-3-1-支撑集与残余码参数引理-support-and-residual-code-lemma)
+  - [6-3-2 Griesmer 码长下界与归纳证明 Griesmer Bound and Inductive Proof](#_6-3-2-griesmer-码长下界与归纳证明-griesmer-bound-and-inductive-proof)
+- [6-4 补充练习：字母表嵌入 Alphabet Extension Exercise](#_6-4-补充练习-字母表嵌入-alphabet-extension-exercise)
+- [6-5 本章小结 Summary](#_6-5-本章小结-summary)
 
-## 6-1 补零延长与子码 Lengthening and Subcodes
+## 6-1 码的传播规则 Propagation Rules
 
-### 6-1-1 补零延长 Lengthening by Zero Coordinates
+### 6-1-1 基础单码变换（定理 6.1） Elementary Transformations of a Linear Code
 
-设 $C\subseteq\mathbb F_q^n$ 是一个 $[n,k,d]$ **线性码 Linear Code**。
+在实际通信与理论研究中，我们常常需要从已知的少量“种子好码”出发，系统性地派生出任意目标码长、维数或最小距离的新码——这类由旧码构造新码的通用法则称为**传播规则 Propagation Rules**。
 
-其中：
-
-- $n$：**码长 Length**；
-- $k$：**维数 Dimension**；
-- $d$：**最小距离 Minimum Distance**。
-
-:::: definition 补零延长 Lengthening by Zero Coordinates
-
-**补零延长 Lengthening by Zero Coordinates** 在每个**码字 Codeword** 后添加 $r$ 个零坐标：
+:::: definition 定理 6.1（单码六项基础传播规则） Six Basic Propagation Rules
+设 $\mathbb{F}_q$ 上存在一个 $[n, k, d]$-线性码 $C$，则必然存在如下 $\mathbb{F}_q$ 上的线性码：
+1. **加长 Lengthening**：对任意 $r \ge 1$，存在 $[n + r,\; k,\; d]$-线性码（在每个码字末尾补 $r$ 个 $0$）；
+2. **子码 Subcodes**：对任意 $1 \le r \le k - 1$，存在 $[n,\; k - r,\; d]$-线性码（取 $C$ 的 $k - r$ 维子空间，注意可保留一个重量为 $d$ 的码字使最小距离恰为 $d$）；
+3. **删余 Puncturing**：对任意 $1 \le r \le d - 1$，存在 $[n - r,\; k,\; d - r]$-线性码（删去某个最小重量码字支撑集中的 $r$ 个坐标）；
+4. **降距**：对任意 $1 \le r \le d - 1$，存在 $[n,\; k,\; d - r]$-线性码（先删余 $r$ 位再加长补 $r$ 个 $0$）；
+5. **缩短 Shortening**：对任意 $1 \le r \le k - 1$，存在 $[n - r,\; k - r,\; d]$-线性码（逐次固定某坐标为 $0$ 取子码并删去该零坐标；或先取维数不减的受限子码，若距离大于 $d$ 再适当降距）；
+6. **扩展 Extension**：定义扩展码
 
 $$
-C_{\mathrm{len}}
-=\left\{(\boldsymbol c,\boldsymbol0_r):\boldsymbol c\in C\right\}.
+\overline{C} \triangleq \left\{\left(c_1, \dots, c_n,\; -\sum_{i=1}^{n} c_i\right) : (c_1, \dots, c_n) \in C\right\},
 $$
 
+则 $\overline{C}$ 是 $[n + 1,\; k,\; d']$-线性码，其中 $d' \in \{d, d + 1\}$；且当 $q = 2$ 且 $d$ 为奇数时，必有 $d' = d + 1$。
 ::::
-
-该映射保持码字数和**汉明重量 Hamming Weight**，因此新码的参数精确为 $[n+r,k,d]$，对应**生成矩阵 Generator Matrix** 为 $[G\;0]$。
-
----
-
-### 6-1-2 子码 Subcodes
-
-:::: definition 子码 Subcode
-
-取 $C$ 的一个 $k-r$ 维子空间，即得**子码 Subcode** $D$，满足
-
-$$
-D\subseteq C,
-\qquad \dim D=k-r.
-$$
-
-::::
-
-子码的最小距离满足 $d(D)\geq d(C)$。当 $k-r\geq1$ 时，先选取一个重量为 $d$ 的码字，再将其扩充为 $k-r$ 维子空间的基，即可构造最小距离恰为 $d$ 的子码。
-
-例如，二元 $[7,4,3]$ 码可补零延长为任意 $[n,4,3]$ 码，$n\geq7$。若在原码中选取包含一个重量 $3$ 码字的子空间，则可得到 $[7,k',3]$ 码，$1\leq k'\leq4$。
-
-## 6-2 删余与缩短 Puncturing and Shortening
-
-### 6-2-1 删余与维数保持 Puncturing and Dimension Preservation
-
-:::: definition 删余 Puncturing
-
-**删余 Puncturing** 删除所有码字的一组固定坐标，以剩余坐标构成新码。
-
-::::
-
-若删除 $r$ 个坐标，且 $r<d$，则任何非零码字都不会被删成零向量，所以投影仍为单射，码的维数保持为 $k$。
-
-删余码满足
-
-$$
-C_{\mathrm{pun}}:[n-r,k,d'],
-\qquad d'\geq d-r.
-$$
-
-如果所删的 $r$ 个位置全部取自某个最小重量码字的非零位置，该码字的重量恰好降至 $d-r$，此时等号成立。对任意选定的删余位置，只能预先保证上述下界。
-
----
-
-### 6-2-2 缩短与零坐标约束 Shortening and Zero-Coordinate Constraints
-
-:::: definition 缩短 Shortening
-
-**缩短 Shortening** 先选出在指定位置为零的码字，再删除这些位置，以剩余坐标构成新码。
-
-::::
-
-设所选 $r$ 个位置对应生成矩阵中的 $r$ 个线性无关列，则置零约束的秩为 $r$，所得缩短码满足
-
-$$
-C_{\mathrm{sho}}:[n-r,k-r,d''],
-\qquad d''\geq d.
-$$
-
-被删位置本身均为零，删除它们不改变所选码字的重量。删余是对全部码字直接投影，缩短则先施加零坐标约束再删除，因此两者的维数变化不同。
-
----
-
-### 6-2-3 操作后的参数 Parameters after Coordinate Operations
-
-| 操作 | 新码长 | 新维数 | 距离保证 |
-| --- | --- | --- | --- |
-| 补 $r$ 个零坐标 | $n+r$ | $k$ | $d$ |
-| 取 $k-r$ 维子码 | $n$ | $k-r$ | 至少 $d$ |
-| 删去 $r<d$ 个坐标 | $n-r$ | $k$ | 至少 $d-r$ |
-| 在 $r$ 个独立坐标缩短 | $n-r$ | $k-r$ | 至少 $d$ |
 
 > [!NOTE]
-> 参数记号中的距离有时仅表示设计下界（最小距离至少为 $d$ 的码自然也满足至少为 $d-t$）。若要使实际最小距离恰好为 $d-t$，可从某个最小重量码字的非零位置中删去 $t<d$ 个坐标，再补回 $t$ 个零坐标。
+> 除 (6) 扩展构造在二元奇距离情形下能真正提升最小距离外，(1)–(5) 所生成的新码在参数效率上通常弱于原码，工程上较少直接用来构造新码，但在**理论存在性证明与参数表推演**中不可或缺（Remark 6.2）。合并 (1)、(2)、(4) 立得**推论 6.3**：若存在 $[n, k, d]$-线性码，则对任意 $r \ge 0$、$0 \le s \le k - 1$、$0 \le t \le d - 1$，必然存在 $[n + r,\; k - s,\; d - t]$-线性码。
 
-## 6-3 扩展码 Extended Codes
-
-### 6-3-1 总体校验扩展 Overall-Parity Extension
-
-:::: definition 扩展码 Extended Code
-
-**扩展码 Extended Code** 添加一个总体校验符号，使新码字的全部坐标之和为零：
-
-$$
-\overline C
-=\left\{
-\left(c_1,\ldots,c_n,-\sum_{i=1}^n c_i\right):
-\boldsymbol c\in C
-\right\}.
-$$
-
-::::
-
-扩展映射可逆地保留原有的 $n$ 个坐标，因此维数仍为 $k$。每个非零码字的重量保持不变或增加 $1$，故
-
-$$
-\overline C:[n+1,k,\overline d],
-\qquad d\leq\overline d\leq d+1.
-$$
+例如，已知二元 $[7, 4, 3]$ 汉明码存在，由推论 6.3 立即推出：对任意 $n \ge 7$ 存在二元 $[n, 4, 3]$-线性码，对任意 $1 \le k \le 4$ 存在二元 $[7, k, 3]$-线性码（Example 6.4）。
 
 ---
 
-### 6-3-2 二元扩展码 Binary Extended Codes
+### 6-1-2 直和构造 Direct Sum Construction
 
-在二元域中，新增符号就是原码字的**重量奇偶性 Weight Parity**。扩展后的码字均为偶重量，所以
+将两个线性码直接首尾拼接，可以得到长度和维数同步相加的新线性码。
 
-$$
-\overline d=
-\begin{cases}
-d+1,&d\text{ 为奇数},\\
-d,&d\text{ 为偶数}.
-\end{cases}
-$$
-
-> [!NOTE]
-> 二元**汉明码 Hamming Code** $[7,4,3]$ 经总体校验扩展后得到 $[8,4,4]$ 码。用于纠错时可保证纠正一个错误；只作检错时能检测至多三个错误。
-
-## 6-4 直和构造 Direct-Sum Construction
-
-### 6-4-1 直和定义与参数 Definition and Parameters of the Direct Sum
-
-:::: definition 直和 Direct Sum
-
-设 $C_1$、$C_2$ 分别为 $[n_1,k_1,d_1]$ 和 $[n_2,k_2,d_2]$ 码。**直和 Direct Sum** 定义为
-
-$$
-C_1\oplus C_2
-=\left\{(\boldsymbol c_1,\boldsymbol c_2):
-\boldsymbol c_1\in C_1,\ \boldsymbol c_2\in C_2\right\}.
-$$
-
-::::
-
-两段可独立选择，故维数相加；非零码字至少有一段非零，而另一段可以取零。因此
-
-$$
-C_1\oplus C_2:
-[n_1+n_2,k_1+k_2,\min\{d_1,d_2\}].
-$$
-
----
-
-### 6-4-2 分块生成矩阵 Block Generator Matrix
-
-直和的生成矩阵可取为
-
-$$
-G_{\oplus}=\begin{bmatrix}
-G_1&0\\
-0&G_2
-\end{bmatrix}.
-$$
-
-:::: stem L6-E1
-
-取
-
-$$
-C_1=\{000,110,101,011\},
-\qquad
-C_2=\{0000,1111\}.
-$$
-
-求直和码 $C_1\oplus C_2$ 的全部码字及参数。
-
-::::
-
-:::: solution
-
-$C_1$ 为 $[3,2,2]$ 码，$C_2$ 为 $[4,1,4]$ **重复码 Repetition Code**，因此直和为 $[7,3,2]$ 码。其八个码字为
-
-$$
-\begin{aligned}
-C_1\oplus C_2=\{&0000000,1100000,1010000,0110000,\\
-&0001111,1101111,1011111,0111111\}.
-\end{aligned}
-$$
-
-码字 $1100000$ 的重量为 $2$，达到直和距离的下界。两段相互独立、无耦合约束，故整体最小距离由距离较小的分量码决定。
-
-::::
-
-## 6-5 Plotkin 构造 Plotkin Construction
-
-### 6-5-1 构造与生成矩阵 Construction and Generator Matrix
-
-:::: definition Plotkin 构造 Plotkin Construction
-
-设两个分量码长度均为 $n$，参数分别为 $[n,k_1,d_1]$ 和 $[n,k_2,d_2]$。**Plotkin 构造 Plotkin Construction**，也称 $(\boldsymbol u,\boldsymbol u+\boldsymbol v)$ 构造，定义为
-
-$$
-C=\left\{(\boldsymbol u,\boldsymbol u+\boldsymbol v):
-\boldsymbol u\in C_1,\ \boldsymbol v\in C_2\right\}.
-$$
-
-::::
-
-由第一段恢复 $\boldsymbol u$，再由两段之差恢复 $\boldsymbol v$，所以映射为单射。生成矩阵及维数为
-
-$$
-G=\begin{bmatrix}
-G_1&G_1\\
-0&G_2
-\end{bmatrix},
-\qquad \dim C=k_1+k_2.
-$$
-
----
-
-### 6-5-2 最小距离 Minimum Distance
-
-若 $\boldsymbol v=0$ 且 $\boldsymbol u\neq0$，码字重量为 $2\operatorname{wt}(\boldsymbol u)\geq2d_1$。若 $\boldsymbol v\neq0$，则由汉明重量的三角不等式有
-
-$$
-\operatorname{wt}(\boldsymbol u)
-+\operatorname{wt}(\boldsymbol u+\boldsymbol v)
-\geq\operatorname{wt}(\boldsymbol v)
-\geq d_2.
-$$
-
-分别取 $\boldsymbol v=\boldsymbol0$ 且 $\boldsymbol u$ 为 $C_1$ 的最小重量码字，以及取 $\boldsymbol u=\boldsymbol0$ 且 $\boldsymbol v$ 为 $C_2$ 的最小重量码字，即可分别取到 $2d_1$ 与 $d_2$。因此
-
-$$
-C:[2n,k_1+k_2,\min\{2d_1,d_2\}].
-$$
-
-取 $C_1=\{000,110,101,011\}$、$C_2=\{000,111\}$，得到二元 $[6,3,3]$ 码。其码字为
-
-$$
-\begin{aligned}
-C=\{&000000,110110,101101,011011,\\
-&000111,110001,101010,011100\}.
-\end{aligned}
-$$
-
-![alt text](<Lecture 6.attachments/plotkin-codewords.png>)
-
----
-
-### 6-5-3 以重复码为分量 Repetition Code as a Component
-
-若二元 $C_2$ 取为 $\{\boldsymbol0,\boldsymbol1\}$，则对任意 $[n,k,d]$ 码 $A$，构造可写成
-
-$$
-C=\{(\boldsymbol c,\boldsymbol c):\boldsymbol c\in A\}
-\cup
-\{(\boldsymbol c,\boldsymbol1+\boldsymbol c):\boldsymbol c\in A\},
-$$
-
-参数为 $[2n,k+1,\min\{2d,n\}]$。其中 $\boldsymbol1$ 表示全 $1$ 向量，第二类码字的两段互补，总重量恒为 $n$。
-
-## 6-6 一阶 Reed-Muller 码 First-Order Reed-Muller Codes
-
-### 6-6-1 递归定义 Recursive Definition
-
-:::: definition 一阶里德–穆勒码 First-Order Reed-Muller Code
-
-**一阶里德–穆勒码 First-Order Reed-Muller Code** 记为 $R(1,m)$。它从 $R(1,1)=\mathbb F_2^2$ 出发，递归定义为
-
-$$
-\begin{aligned}
-R(1,m+1)=
-&\{(\boldsymbol u,\boldsymbol u):\boldsymbol u\in R(1,m)\}\\
-&\cup\{(\boldsymbol u,\boldsymbol u+\boldsymbol1):
-\boldsymbol u\in R(1,m)\}.
-\end{aligned}
-$$
-
-::::
-
-每次递归把长度加倍、维数增加 $1$。由上一节的距离公式和初值 $[2,2,1]$，得到
-
-$$
-R(1,m):[2^m,m+1,2^{m-1}],
-\qquad m\geq1.
-$$
-
-例如，
-
-$$
-R(1,2)=\{0000,0101,1010,1111,0011,0110,1001,1100\},
-$$
-
-是一个 $[4,3,2]$ 码。其生成矩阵可取
-
-$$
-G_2=\begin{bmatrix}
-1&1&1&1\\
-0&1&0&1\\
-0&0&1&1
-\end{bmatrix}.
-$$
-
----
-
-### 6-6-2 递归生成矩阵 Recursive Generator Matrices
-
-若 $G_m$ 生成 $R(1,m)$，则
-
-$$
-G_{m+1}=\begin{bmatrix}
-G_m&G_m\\
-\boldsymbol0&\boldsymbol1
-\end{bmatrix},
-\qquad
-G_1=\begin{bmatrix}1&1\\0&1\end{bmatrix}.
-$$
-
-由此得到 $R(1,3)$ 的 $4\times8$ 生成矩阵，码的参数为 $[8,4,4]$。矩阵由全 $1$ 行和三组周期不同的 $0/1$ 行组成。
-
-![alt text](<Lecture 6.attachments/reed-muller-generator.png>)
-
----
-
-### 6-6-3 非零码字的重量分布 Weight Distribution
-
-在 $R(1,m)$ 的全部 $2^{m+1}$ 个码字中，除全零和全 $1$ 码字外，其余 $2^{m+1}-2$ 个码字的重量均为 $2^{m-1}$。由 $R(1,m)$ 递推至 $R(1,m+1)$ 时：对非平凡码字 $\boldsymbol u$，$(\boldsymbol u,\boldsymbol u)$ 的重量加倍为 $2^m$；对任意 $\boldsymbol u\in R(1,m)$，$(\boldsymbol u,\boldsymbol u+\boldsymbol1)$ 的两段互补，重量恒为 $2^m$（全零与全 $1$ 码字由 $(\boldsymbol0,\boldsymbol0)$ 和 $(\boldsymbol1,\boldsymbol1)$ 生成）。
-
-当 $m=3$ 时，全部 $16$ 个码字中重量为 $0$、$4$、$8$ 的码字分别有 $1$、$14$、$1$ 个，由此直接得到 $d=4$，与递归距离公式一致。
-
-## 6-7 Reed-Muller 码与扩展汉明码 Reed-Muller Codes and Extended Hamming Codes
-
-### 6-7-1 对偶关系 Duality Relation
-
-将 $G_m$ 的第一行取为全 $1$ 行，其余 $m$ 行的各列恰好枚举 $\mathbb F_2^m$ 的全部向量。因而它的列可以写为
-
-$$
-\begin{bmatrix}1\\\boldsymbol a\end{bmatrix},
-\qquad \boldsymbol a\in\mathbb F_2^m.
-$$
-
-把该矩阵视为**校验矩阵 Parity-Check Matrix**，其核就是**对偶码 Dual Code** $R(1,m)^\perp$。第一行约束码字具有偶重量，其余行给出汉明码的校验方程，零向量列对应新增的总体校验位置。
-
-因此，对 $m\geq2$，$R(1,m)^\perp$ 与**扩展二元汉明码 Extended Binary Hamming Code** 等价，参数为
-
-$$
-[2^m,\;2^m-m-1,\;4].
-$$
-
----
-
-### 6-7-2 最小距离为四 Minimum Distance Four
-
-任意两列互不相同，任意三列之和的第一项为 $1$，所以不存在三列以内的相关关系。选取线性无关的 $\boldsymbol a,\boldsymbol b\in\mathbb F_2^m$，由 $0,\boldsymbol a,\boldsymbol b,\boldsymbol a+\boldsymbol b$ 标记的四列之和为零，故距离恰为 $4$。
-
-## 6-8 残余码 Residual Codes
-
-### 6-8-1 支撑集与残余码 Support and Residual Code
-
-:::: definition 支撑集 Support
-
-向量 $\boldsymbol c$ 的**支撑集 Support** 为
-
-$$
-\operatorname{Supp}(\boldsymbol c)
-=\{i:c_i\neq0\},
-\qquad
-\lvert\operatorname{Supp}(\boldsymbol c)\rvert
-=\operatorname{wt}(\boldsymbol c).
-$$
-
-::::
-
-:::: definition 残余码 Residual Code
-
-相对于 $\boldsymbol c\in C$ 的**残余码 Residual Code** $\operatorname{Res}(C,\boldsymbol c)$，由 $C$ 删去 $\operatorname{Supp}(\boldsymbol c)$ 上全部坐标得到。若 $\operatorname{wt}(\boldsymbol c)=w$，残余码长度为 $n-w$。
-
-::::
-
----
-
-### 6-8-2 残余码的维数 Dimension of the Residual Code
-
-设 $C$ 为 $[n,k,d]$ 线性码，$k\geq2$，且 $\boldsymbol c\in C$ 的重量为 $d$。则
-
-$$
-\operatorname{Res}(C,\boldsymbol c)
-:[n-d,k-1,d'],
-\qquad
-d'\geq\left\lceil\frac dq\right\rceil.
-$$
-
-记删余映射为 $\pi$，其核由支撑集完全包含在 $\operatorname{Supp}(\boldsymbol c)$ 内的码字组成。若核中存在 $\boldsymbol u\notin\operatorname{span}\{\boldsymbol c\}$，可在 $\operatorname{Supp}(\boldsymbol c)$ 中选定一个 $\boldsymbol u$ 的非零坐标，并取标量 $\lambda$ 消去该坐标，使 $\boldsymbol u-\lambda\boldsymbol c$ 仍非零且重量至多为 $d-1$，与最小距离 $d$ 矛盾。
-
-因此 $\ker\pi=\operatorname{span}\{\boldsymbol c\}$，由**秩与零度定理 Rank-Nullity Theorem**，残余码的维数为 $k-1$。
-
----
-
-### 6-8-3 残余码的距离下界 Lower Bound on Residual Distance
-
-取任意非零残余码字 $\pi(\boldsymbol u)$，设其重量为 $w$。对全部 $\alpha\in\mathbb F_q$，向量 $\boldsymbol u+\alpha\boldsymbol c$ 都非零，且在支撑集外各有 $w$ 个非零坐标。
-
-对每个 $i\in\operatorname{Supp}(\boldsymbol c)$，因 $c_i\ne0$，当 $\alpha$ 遍历 $\mathbb F_q$ 时，$u_i+\alpha c_i$ 恰取零一次、非零 $q-1$ 次。因此
-
-$$
-\sum_{\alpha\in\mathbb F_q}
-\operatorname{wt}(\boldsymbol u+\alpha\boldsymbol c)
-=qw+(q-1)d.
-$$
-
-另一方面，每个被求和的码字重量至少为 $d$，所以
-
-$$
-qd\leq qw+(q-1)d,
-\qquad
-w\geq\frac dq,
-\qquad
-d'\geq\left\lceil\frac dq\right\rceil.
-$$
-
-## 6-9 Griesmer 界 Griesmer Bound
-
-### 6-9-1 码长下界 Length Bound
-
-**Griesmer 界 Griesmer Bound** 给出 $q$ 元线性码的码长下界。若 $C$ 的参数为 $[n,k,d]$，$k\geq1$，则
+:::: definition 定理 6.4（直和构造） Direct Sum Construction
+设 $C_1, C_2$ 分别是 $\mathbb{F}_q$ 上的 $[n_1, k_1, d_1]$-码与 $[n_2, k_2, d_2]$-线性码。定义它们的**直和 Direct Sum** 为
 
 $$
 \boxed{
-n\geq\sum_{i=0}^{k-1}
-\left\lceil\frac{d}{q^i}\right\rceil
-}.
+C_1 \oplus C_2 \triangleq \left\{(\mathbf{c}_1, \mathbf{c}_2) : \mathbf{c}_1 \in C_1,\; \mathbf{c}_2 \in C_2\right\}.
+}
 $$
 
----
+则 $C_1 \oplus C_2$ 是 $\mathbb{F}_q$ 上的 **$[n_1 + n_2,\; k_1 + k_2,\; \min\{d_1, d_2\}]$-线性码**。
+::::
 
-### 6-9-2 基于残余码的归纳证明 Induction through Residual Codes
-
-当 $k=1$ 时，结论为 $n\geq d$。当 $k\geq2$ 时，对重量为 $d$ 的码字取残余码。
-
-其中：
-
-- $n'=n-d$：残余码的码长；
-- $k'=k-1$：残余码的维数；
-- $d'\geq\lceil d/q\rceil$：残余码的最小距离下界。
-
-对残余码应用归纳假设，有
+**生成矩阵与参数验证**：若 $\mathbf{G}_1, \mathbf{G}_2$ 分别是 $C_1, C_2$ 的生成矩阵，则 $C_1 \oplus C_2$ 的生成矩阵为分块对角矩阵（注意两个零块尺寸不同，分别为 $k_1 \times n_2$ 与 $k_2 \times n_1$）：
 
 $$
-\begin{aligned}
-n-d
-&\geq\sum_{i=0}^{k-2}
-\left\lceil\frac{d'}{q^i}\right\rceil\\
-&\geq\sum_{i=0}^{k-2}
-\left\lceil\frac{\lceil d/q\rceil}{q^i}\right\rceil
-=\sum_{i=1}^{k-1}
-\left\lceil\frac{d}{q^i}\right\rceil.
-\end{aligned}
+\mathbf{G}_{C_1 \oplus C_2} =
+\begin{bmatrix}
+\mathbf{G}_1 & \mathbf{O} \\
+\mathbf{O} & \mathbf{G}_2
+\end{bmatrix}.
 $$
 
-最后一步使用正整数 $a,b$ 下的恒等式 $\lceil\lceil x/a\rceil/b\rceil=\lceil x/(ab)\rceil$。两端加 $d$ 即得 Griesmer 界；由于证明依赖子空间和残余码维数，该界仅适用于线性码。
+其行线性无关故维数为 $k_1 + k_2$；对任意非零码字 $(\mathbf{c}_1, \mathbf{c}_2)$，重量为 $\mathrm{wt}(\mathbf{c}_1) + \mathrm{wt}(\mathbf{c}_2)$，当其中一个分量为零、另一分量取最小重量码字时达到最小重量 $\min\{d_1, d_2\}$。
 
-> [!NOTE]
-> 以下为补充算例，检验汉明码与 Reed-Muller 码是否达到 Griesmer 界。
-
-:::: stem L6-E2
-
-对维数为 $4$ 的二元线性码，分别求最小距离为 $3$ 和 $4$ 时 Griesmer 界给出的最短码长，并判断是否有已知码达到相应界。
-
+:::: stem L6-E1
+已知二元 $[3, 2, 2]$-线性码 $C_1 = \{000, 110, 101, 011\}$ 与二元 $[4, 1, 4]$-线性码 $C_2 = \{0000, 1111\}$，写出直和码 $C_1 \oplus C_2$ 的全部码字及参数。
 ::::
 
 :::: solution
-
-若二元码具有维数 $k=4$、最小距离 $d=3$，则
-
-$$
-n\geq3+\left\lceil\frac32\right\rceil
-+\left\lceil\frac34\right\rceil
-+\left\lceil\frac38\right\rceil
-=3+2+1+1=7.
-$$
-
-$[7,4,3]$ 汉明码达到该界。若保持 $k=4$ 并要求 $d=4$，则
+将 $C_1$ 的 $4$ 个码字与 $C_2$ 的 $2$ 个码字两两拼接，得到 $4 \times 2 = 8$ 个码字：
 
 $$
-n\geq4+2+1+1=8,
+\begin{aligned}
+C_1 \oplus C_2 = \{&0000000,\; 1100000,\; 1010000,\; 0110000, \\
+&0001111,\; 1101111,\; 1011111,\; 0111111\}.
+\end{aligned}
 $$
 
-故二元线性 $[7,4,4]$ 码不存在，而 $R(1,3)$ 码（参数 $[8,4,4]$）达到该最短码长。注意这一不存在性结论仅针对线性码，未排除非线性码。
-
+其参数为 $[3 + 4,\; 2 + 1,\; \min\{2, 4\}] = [7, 3, 2]$。
 ::::
+
+---
+
+### 6-1-3 Plotkin (u, u+v) 构造与推论 Plotkin (u, u+v) Construction
+
+直和构造的不足在于最小距离受限于两个分量码中较小者（$\min\{d_1, d_2\}$）。若将两个**等长**线性码 $C_1, C_2$ 以“前段置 $\mathbf{u}$、后段置 $\mathbf{u} + \mathbf{v}$”的方式耦合，则可在码长翻倍的同时将 $C_1$ 的最小距离扩大为原来的两倍。
+
+:::: definition 定理 6.7（Plotkin $(\mathbf{u}, \mathbf{u}+\mathbf{v})$ 构造） Plotkin (u, u+v) Construction
+设 $C_1, C_2$ 分别是 $\mathbb{F}_q$ 上**相同码长**的 $[n, k_1, d_1]$-码与 $[n, k_2, d_2]$-线性码。定义
+
+$$
+\boxed{
+C \triangleq \left\{(\mathbf{u},\; \mathbf{u} + \mathbf{v}) : \mathbf{u} \in C_1,\; \mathbf{v} \in C_2\right\}.
+}
+$$
+
+则 $C$ 是 $\mathbb{F}_q$ 上的 **$[2n,\; k_1 + k_2,\; \min\{2d_1, d_2\}]$-线性码**。其生成矩阵由 $\mathbf{G}_1, \mathbf{G}_2$ 给出：
+
+$$
+\mathbf{G} =
+\begin{bmatrix}
+\mathbf{G}_1 & \mathbf{G}_1 \\
+\mathbf{O} & \mathbf{G}_2
+\end{bmatrix}.
+$$
+::::
+
+**参数证明**：
+- **线性性与维数**：映射 $(\mathbf{u}, \mathbf{v}) \mapsto (\mathbf{u}, \mathbf{u} + \mathbf{v})$ 显然是线性单射（若 $\mathbf{u} = \mathbf{0}$ 且 $\mathbf{u} + \mathbf{v} = \mathbf{0}$，必有 $\mathbf{u} = \mathbf{v} = \mathbf{0}$），故 $\dim(C) = k_1 + k_2$；
+- **最小距离**：任取非零码字 $(\mathbf{u}, \mathbf{u} + \mathbf{v}) \in C$，分两种情形讨论：
+  1. 若 $\mathbf{v} = \mathbf{0}$，则必有 $\mathbf{u} \neq \mathbf{0}$，此时 $\mathrm{wt}(\mathbf{u}, \mathbf{u}) = 2\,\mathrm{wt}(\mathbf{u}) \ge 2d_1$（且当 $\mathrm{wt}(\mathbf{u}) = d_1$ 时取等号）；
+  2. 若 $\mathbf{v} \neq \mathbf{0}$，由重量三角不等式 $\mathrm{wt}(\mathbf{u}) + \mathrm{wt}(\mathbf{u} + \mathbf{v}) \ge \mathrm{wt}((\mathbf{u} + \mathbf{v}) - \mathbf{u}) = \mathrm{wt}(\mathbf{v}) \ge d_2$（且当 $\mathbf{u} = \mathbf{0},\; \mathrm{wt}(\mathbf{v}) = d_2$ 时取等号）。
+
+综合两种情形，必有 $d(C) = \min\{2d_1, d_2\}$。
+
+:::: stem L6-E2
+取二元 $[3, 2, 2]$-线性码 $C_1 = \{000, 110, 101, 011\}$ 与二元 $[3, 1, 3]$-重复码 $C_2 = \{000, 111\}$，用 $(\mathbf{u}, \mathbf{u} + \mathbf{v})$ 构造写出新码 $C$ 的全部码字与参数。
+::::
+
+:::: solution
+当 $\mathbf{v} = 000$ 时得 $(\mathbf{u}, \mathbf{u})$；当 $\mathbf{v} = 111$ 时得 $(\mathbf{u}, \mathbf{u} + 111)$，列出全部 $4 \times 2 = 8$ 个码字：
+
+| $\mathbf{u} \in C_1$ | $\mathbf{v} = 000 \implies (\mathbf{u}, \mathbf{u})$ | $\mathbf{v} = 111 \implies (\mathbf{u}, \mathbf{u} + 111)$ |
+| :---: | :---: | :---: |
+| $000$ | $000000$ | $000111$ |
+| $110$ | $110110$ | $110001$ |
+| $101$ | $101101$ | $101010$ |
+| $011$ | $011011$ | $011100$ |
+
+新码 $C$ 的参数为 $[2 \times 3,\; 2 + 1,\; \min\{2\times 2, 3\}] = [6, 3, 3]$，具备单错纠正能力。
+::::
+
+将上述例题中取 $C_2 = \{\mathbf{0}, \mathbf{1}\}$（长度为 $n$ 的二元 $[n, 1, n]$-重复码）的构造推广到任意二元 $[n, k, d]$-线性码 $A$，即得**推论 6.10**（该递推步用于构造一阶里德–穆勒码）：
+
+$$
+\boxed{
+C = \{(\mathbf{c}, \mathbf{c}) : \mathbf{c} \in A\} \cup \{(\mathbf{c}, \mathbf{1} + \mathbf{c}) : \mathbf{c} \in A\}
+\quad\text{是二元 } [2n,\; k + 1,\; \min\{n, 2d\}]\text{-线性码}.
+}
+$$
+
+例如，取 $A = \mathbb{F}_2^2 = \{00, 01, 10, 11\}$（参数 $[2, 2, 1]$），由推论 6.10 立得二元 $[4, 3, 2]$-线性码：
+
+$$
+C = \{0000,\; 0101,\; 1010,\; 1111,\; 0011,\; 0110,\; 1001,\; 1100\}.
+$$
+
+## 6-2 一阶里德–穆勒码 First-Order Reed-Muller Codes
+
+### 6-2-1 递归定义与码字重量分布 Recursive Definition and Weight Structure
+
+**里德–穆勒码 Reed-Muller Codes** 是历史上最早投入深空工程应用的经典码族之一——1972 年 NASA 的**水手 9 号（Mariner 9）**火星探测器正是采用一阶里德–穆勒码（$R(1, 5)$，$[32, 6, 16]$，可纠 $7$ 位错误）将高清晰度火星黑白照片可靠传回地球。借助推论 6.10，一阶二元 Reed-Muller 码可以极其简洁地递归定义：
+
+:::: definition 一阶二元 Reed-Muller 码 R(1, m)
+对所有正整数 $m \ge 1$，**一阶二元 Reed-Muller 码** $R(1, m)$ 递归定义如下：
+1. **初始基**：$R(1, 1) = \mathbb{F}_2^2 = \{00, 01, 10, 11\}$；
+2. **递推关系**：对 $m \ge 1$，
+
+$$
+\boxed{
+R(1, m + 1) \triangleq \{(\mathbf{u}, \mathbf{u}) : \mathbf{u} \in R(1, m)\} \cup \{(\mathbf{u}, \mathbf{u} + \mathbf{1}) : \mathbf{u} \in R(1, m)\}.
+}
+$$
+::::
+
+:::: definition 命题 6.14（R(1, m) 的参数与等重性质） Parameters and Weights of R(1, m)
+对任意 $m \ge 1$，$R(1, m)$ 是二元 **$[2^m,\; m + 1,\; 2^{m - 1}]$-线性码**，并且**除全零码字 $\mathbf{0}$ 和全一码字 $\mathbf{1}$ 外，其余全部 $2^{m + 1} - 2$ 个码字的汉明重量均严格等于 $2^{m - 1}$**。
+::::
+
+**数学归纳法证明**：
+- **基础步（$m = 1$）**：$R(1, 1) = \{00, 01, 10, 11\}$，参数为 $[2^1, 2, 2^0] = [2, 2, 1]$，除 $00, 11$ 外仅有 $01, 10$，重量均为 $1 = 2^0$，成立；
+- **归纳步**：假设对 $m$ 成立（$R(1, m)$ 参数 $[2^m, m + 1, 2^{m - 1}]$，除 $\mathbf{0}, \mathbf{1}$ 外码字重量均为 $2^{m - 1}$）。应用推论 6.10，立即知 $R(1, m + 1)$ 的码长为 $2 \cdot 2^m = 2^{m + 1}$，维数为 $(m + 1) + 1 = m + 2$，最小距离为 $\min\{2^m, 2 \cdot 2^{m - 1}\} = 2^m$。再逐一核验 $R(1, m + 1)$ 中码字的重量：
+  - 若取 $(\mathbf{u}, \mathbf{u})$：当 $\mathbf{u} = \mathbf{0}$ 得 $\mathbf{0}$，当 $\mathbf{u} = \mathbf{1}$ 得 $\mathbf{1}$；当 $\mathrm{wt}(\mathbf{u}) = 2^{m - 1}$ 时，重量为 $2 \cdot 2^{m - 1} = 2^m$；
+  - 若取 $(\mathbf{u}, \mathbf{u} + \mathbf{1})$：当 $\mathbf{u} = \mathbf{0}$ 得 $(\mathbf{0}, \mathbf{1})$（重 $2^m$），当 $\mathbf{u} = \mathbf{1}$ 得 $(\mathbf{1}, \mathbf{0})$（重 $2^m$）；当 $\mathrm{wt}(\mathbf{u}) = 2^{m - 1}$ 时，$\mathrm{wt}(\mathbf{u} + \mathbf{1}) = 2^m - 2^{m - 1} = 2^{m - 1}$，总重量为 $2^{m - 1} + 2^{m - 1} = 2^m$。
+
+故结论对 $m + 1$ 亦成立。
+
+---
+
+### 6-2-2 递归生成矩阵与对偶码性质 Recursive Generator Matrix and Dual Code
+
+对应递推定义，一阶 Reed-Muller 码的生成矩阵同样具有优美的分块递推公式（**命题 6.15**）：
+1. $R(1, 1)$ 的生成矩阵取为
+
+$$
+\mathbf{G}_1 =
+\begin{bmatrix}
+1 & 1 \\
+0 & 1
+\end{bmatrix};
+$$
+
+2. 若 $\mathbf{G}_m$ 是 $R(1, m)$ 的生成矩阵，则 $R(1, m + 1)$ 的生成矩阵为
+
+$$
+\boxed{
+\mathbf{G}_{m + 1} =
+\begin{bmatrix}
+\mathbf{G}_m & \mathbf{G}_m \\
+\mathbf{0} & \mathbf{1}
+\end{bmatrix}
+=
+\begin{bmatrix}
+\mathbf{G}_m & \mathbf{G}_m \\
+0 \cdots 0 & 1 \cdots 1
+\end{bmatrix}.
+}
+$$
+
+例如，由 $\mathbf{G}_1$ 逐级递推即得 $R(1, 2)$（$[4, 3, 2]$）与 $R(1, 3)$（$[8, 4, 4]$）的生成矩阵（Example 6.13 & 6.16）：
+
+$$
+\mathbf{G}_2 =
+\begin{bmatrix}
+1 & 1 & 1 & 1 \\
+0 & 1 & 0 & 1 \\
+0 & 0 & 1 & 1
+\end{bmatrix},
+\qquad
+\mathbf{G}_3 =
+\begin{bmatrix}
+1 & 1 & 1 & 1 & 1 & 1 & 1 & 1 \\
+0 & 1 & 0 & 1 & 0 & 1 & 0 & 1 \\
+0 & 0 & 1 & 1 & 0 & 0 & 1 & 1 \\
+0 & 0 & 0 & 0 & 1 & 1 & 1 & 1
+\end{bmatrix}.
+$$
+
+观察 $\mathbf{G}_m$ 的列结构可见：第 $1$ 行全为 `1`，而下方 $m$ 行从左至右的 $2^m$ 列恰好按顺序列出了 $\mathbb{F}_2^m$ 中的**全部 $2^m$ 个向量**（$0\dots0$ 至 $1\dots1$）。这直接建立了 $R(1, m)$ 与汉明码之间的对偶关系：
+
+:::: definition 定理 6.17（R(1, m) 与扩展汉明码的对偶性） Duality with Extended Hamming Codes
+对任意 $m \ge 2$，一阶二元 Reed-Muller 码的对偶码 $R(1, m)^\perp$ 等价于**扩展二元汉明码 $\overline{\mathrm{Ham}(m, 2)}$**（参数 $[2^m,\; 2^m - m - 1,\; 4]$）。
+::::
+
+**证明思路**：$R(1, m)$ 的生成矩阵 $\mathbf{G}_m$ 正是对偶码 $R(1, m)^\perp$ 的校验矩阵 $\mathbf{H}$。在 $\mathbf{G}_m$ 中：
+- 去掉第 $1$ 列 $(1, 0, \dots, 0)^T$ 与第 $1$ 行全一行后，剩下的 $m \times (2^m - 1)$ 子矩阵包含 $\mathbb{F}_2^m$ 的全部非零列，正是 $\mathrm{Ham}(m, 2)$ 的校验矩阵；
+- 加上第 $1$ 行全一行与第 $1$ 列 $(1, 0, \dots, 0)^T$，等价于在每个 $\mathrm{Ham}(m, 2)$ 码字中添入整体偶校验位（使所有码字满足 $\sum c_i = 0$），即得扩展汉明码 $\overline{\mathrm{Ham}(m, 2)}$。
+
+## 6-3 残余码与 Griesmer 界 Residual Codes and the Griesmer Bound
+
+### 6-3-1 支撑集与残余码参数引理 Support and Residual Code Lemma
+
+除 Singleton 界与汉明界外，针对**线性码**还有一条更紧的码长下界——**Griesmer 界（格里斯默界）**。其证明通过删去某个最小重量码字的全部非零坐标来构造**剩余码（残余码）Residual Code**，再对维数施以归纳。
+
+:::: definition 支撑集与剩余码（残余码） Support and Residual Code
+1. 向量 $\mathbf{c} = (c_1, \dots, c_n) \in \mathbb{F}_q^n$ 的**支撑集（支集）Support** 定义为其所有非零坐标位置的下标集合：
+
+$$
+\mathrm{Supp}(\mathbf{c}) \triangleq \{i \in \{1, \dots, n\} : c_i \neq 0\}, \qquad \lvert \mathrm{Supp}(\mathbf{c}) \rvert = \mathrm{wt}(\mathbf{c}).
+$$
+
+2. 设 $C$ 是 $\mathbb{F}_q$ 上的线性码，$\mathbf{c} \in C$ 是重量为 $w$ 的码字。将 $C$ 中每个码字在 $\mathrm{Supp}(\mathbf{c})$ 内的全部 $w$ 个坐标统一删余，所得长度为 $n - w$ 的线性码称为 $C$ 关于 $\mathbf{c}$ 的**剩余码（残余码）Residual Code**，记作 **$\mathrm{Res}(C, \mathbf{c})$**。
+::::
+
+:::: definition 引理 6.19（残余码参数引理） Parameters of the Residual Code
+设 $C$ 是 $\mathbb{F}_q$ 上的 $[n, k, d]$-线性码（$k \ge 2$），$\mathbf{c} \in C$ 是一个重量恰为 $d$ 的最小重量码字。则残余码 $\mathrm{Res}(C, \mathbf{c})$ 是一个 **$[n - d,\; k - 1,\; d']$-线性码**，且其最小距离满足下界
+
+$$
+\boxed{
+d' \ge \left\lceil \frac{d}{q} \right\rceil.
+}
+$$
+::::
+
+**证明**（包含维数与最小距离两步）：
+记删余映射（线性投影）为 $\pi : C \to \mathrm{Res}(C, \mathbf{c})$，删除 $\mathrm{Supp}(\mathbf{c})$ 上的全部 $d$ 个坐标。
+
+1. **证明 $\dim(\mathrm{Res}(C, \mathbf{c})) = k - 1$**：
+   显然 $\mathbf{c} \in \ker \pi$，故 $\mathrm{span}\{\mathbf{c}\} \subseteq \ker \pi$。若存在 $\mathbf{u} \in \ker \pi$ 但 $\mathbf{u} \notin \mathrm{span}\{\mathbf{c}\}$，则 $\mathbf{u}$ 的全部非零坐标都落在 $\mathrm{Supp}(\mathbf{c})$ 内（$\mathrm{Supp}(\mathbf{u}) \subseteq \mathrm{Supp}(\mathbf{c})$）。任取一个 $i_0 \in \mathrm{Supp}(\mathbf{u})$，因 $c_{i_0} \neq 0$，可取标量 $\lambda = u_{i_0} c_{i_0}^{-1} \in \mathbb{F}_q$，构造码字 $\mathbf{u} - \lambda \mathbf{c} \in C$：
+   - 因 $\mathbf{u} \notin \mathrm{span}\{\mathbf{c}\}$，有 $\mathbf{u} - \lambda \mathbf{c} \neq \mathbf{0}$；
+   - 其非零坐标必在 $\mathrm{Supp}(\mathbf{c}) \setminus \{i_0\}$ 中，故 $0 < \mathrm{wt}(\mathbf{u} - \lambda \mathbf{c}) \le d - 1 < d$，与 $d(C) = d$ 矛盾。
+
+   因此 $\ker \pi = \mathrm{span}\{\mathbf{c}\}$（维数为 $1$），由线性映射的**秩–零度定理**得 $\dim(\mathrm{Res}(C, \mathbf{c})) = k - 1$。
+
+2. **证明 $d' \ge \lceil d / q \rceil$**：
+   任取残余码中的非零码字 $\pi(\mathbf{u}) \neq \mathbf{0}$（其中 $\mathbf{u} \in C \setminus \mathrm{span}\{\mathbf{c}\}$），记 $w = \mathrm{wt}(\pi(\mathbf{u}))$（即 $\mathbf{u}$ 在 $\mathrm{Supp}(\mathbf{c})$ **外部**的非零坐标数）。考察全部 $q$ 个非零码字 $\{\mathbf{u} + \alpha\mathbf{c} : \alpha \in \mathbb{F}_q\}$ 的重量总和：
+   - **在 $\mathrm{Supp}(\mathbf{c})$ 外部**：由于 $\mathbf{c}$ 在这些坐标上全为 $0$，每个 $\mathbf{u} + \alpha\mathbf{c}$ 在外部恰有 $w$ 个非零坐标，对全部 $q$ 个 $\alpha$ 累计贡献 **$qw$**；
+   - **在 $\mathrm{Supp}(\mathbf{c})$ 内部**：对每个 $i \in \mathrm{Supp}(\mathbf{c})$，因 $c_i \neq 0$，当 $\alpha$ 遍历 $\mathbb{F}_q$ 的全部 $q$ 个元素时，$u_i + \alpha c_i$ 恰好遍历 $\mathbb{F}_q$ 一次，即**恰有 $1$ 次为 $0$，恰有 $q - 1$ 次非零**。对全部 $d$ 个坐标累加，内部累计贡献 **$(q - 1)d$**。
+
+   另一方面，因为 $\mathbf{u} \notin \mathrm{span}\{\mathbf{c}\}$，每一个 $\mathbf{u} + \alpha\mathbf{c}$ 都是 $C$ 中的非零码字，其重量至少为 $d$，于是
+
+$$
+qd \le \sum_{\alpha \in \mathbb{F}_q} \mathrm{wt}(\mathbf{u} + \alpha\mathbf{c}) = qw + (q - 1)d
+\implies qw \ge d \implies w \ge \frac{d}{q}.
+$$
+
+因重量 $w$ 为整数，必有 $w \ge \lceil d / q \rceil$，从而 $d' \ge \lceil d / q \rceil$。
+
+---
+
+### 6-3-2 Griesmer 码长下界与归纳证明 Griesmer Bound and Inductive Proof
+
+反复对最小重量码字取残余码，直到维数降为 $1$，即可推出线性码的 **Griesmer 界**。
+
+:::: definition 定理 6.20（Griesmer 界） Griesmer Bound
+设 $C$ 是 $\mathbb{F}_q$ 上参数为 $[n, k, d]$ 的**线性码**（$k \ge 1$），则码长 $n$ 必满足下界
+
+$$
+\boxed{
+n \ge \sum_{i=0}^{k - 1} \left\lceil \frac{d}{q^i} \right\rceil
+= d + \left\lceil \frac{d}{q} \right\rceil + \left\lceil \frac{d}{q^2} \right\rceil + \cdots + \left\lceil \frac{d}{q^{k - 1}} \right\rceil.
+}
+$$
+::::
+
+**数学归纳法证明（对维数 $k$ 归纳）**：
+- **基础步（$k = 1$）**：非零码字重量为 $d$，码长显然满足 $n \ge d = \sum_{i=0}^0 \lceil d/q^i \rceil$；
+- **归纳步**：假设对维数 $k - 1$ 成立。给定 $[n, k, d]$-线性码 $C$（$k \ge 2$），取一重量为 $d$ 的码字 $\mathbf{c} \in C$ 并作残余码 $\mathrm{Res}(C, \mathbf{c})$。由引理 6.19，它是 $[n - d, k - 1, d']$-线性码且 $d' \ge \lceil d/q \rceil$。对残余码应用归纳假设：
+
+$$
+n - d \ge \sum_{i=0}^{k - 2} \left\lceil \frac{d'}{q^i} \right\rceil
+\ge \sum_{i=0}^{k - 2} \left\lceil \frac{\lceil d/q \rceil}{q^i} \right\rceil
+= \sum_{i=0}^{k - 2} \left\lceil \frac{d}{q^{i + 1}} \right\rceil
+= \sum_{j=1}^{k - 1} \left\lceil \frac{d}{q^j} \right\rceil,
+$$
+
+其中倒数第二步利用了向上取整恒等式 $\lceil \lceil x / a \rceil / b \rceil = \lceil x / (ab) \rceil$（$a, b \in \mathbb{Z}_{>0}$）。两边同加 $d$ 即得 $n \ge \sum_{i=0}^{k - 1} \lceil d / q^i \rceil$。
+
+:::: tip
+Griesmer 界的证明依赖于线性子空间与剩余码（残余码）结构，因此**仅适用于线性码**（对一般非线性码不一定成立）。此外，对所有 $i \ge 1$ 均有 $\lceil d / q^i \rceil \ge 1$，故 $n \ge d + (k - 1)$，可见 **Griesmer 界不弱于线性 Singleton 界**。
+::::
+
+:::: stem L6-E3
+对维数 $k = 4$ 的二元线性码，分别利用 Griesmer 界求最小距离 $d = 3$ 与 $d = 4$ 时的最短可能码长 $n$，并判断是否存在已知线性码达到该界。
+::::
+
+:::: solution
+1. 当 $q = 2,\; k = 4,\; d = 3$ 时，代入 Griesmer 界：
+
+$$
+n \ge 3 + \left\lceil \frac{3}{2} \right\rceil + \left\lceil \frac{3}{4} \right\rceil + \left\lceil \frac{3}{8} \right\rceil = 3 + 2 + 1 + 1 = 7.
+$$
+
+二元 $[7, 4, 3]$ 汉明码 $\mathrm{Ham}(3, 2)$ 恰好达到下界 $n = 7$（Griesmer 最优）。
+
+2. 当 $q = 2,\; k = 4,\; d = 4$ 时，代入 Griesmer 界：
+
+$$
+n \ge 4 + \left\lceil \frac{4}{2} \right\rceil + \left\lceil \frac{4}{4} \right\rceil + \left\lceil \frac{4}{8} \right\rceil = 4 + 2 + 1 + 1 = 8.
+$$
+
+由此立即证明**二元线性 $[7, 4, 4]$-码不存在**；而一阶 Reed-Muller 码 $R(1, 3)$（参数 $[8, 4, 4]$，等价于扩展汉明码 $\overline{\mathrm{Ham}(3, 2)}$）恰好达到最短码长 $n = 8$。
+::::
+
+## 6-4 补充练习：字母表嵌入 Alphabet Extension Exercise
+
+:::: stem L6-E4
+（**字母表扩充 Alphabet Extension**，课件第 36 页练习）设整数 $s \ge r > 1$。将大小为 $r$ 的字母表 $A$ 嵌入大小为 $s$ 的更大字母表 $B$ 中（即存在单射 $A \hookrightarrow B$）。对 $A$ 上的任意 $(n, M, d)$-分组码 $C$，考虑嵌入链
+
+$$
+C \hookrightarrow A^n \hookrightarrow B^n.
+$$
+
+此时 $C$ 可视作 $B^n$ 的子集，从而成为 $B$ 上的一个 $s$ 元码。证明：视作 $B$ 上的码时，$C$ 的码参数仍保持为 $(n, M, d)$。
+::::
+
+:::: solution
+记字母表嵌入单射为 $\iota : A \hookrightarrow B$，由此诱导的逐坐标映射 $\iota^n : A^n \hookrightarrow B^n$ 定义为 $\iota^n(u_1, \dots, u_n) = (\iota(u_1), \dots, \iota(u_n))$。逐项核验三个码参数：
+1. **码长 $n$**：每个码字 $\iota^n(\mathbf{u}) \in B^n$ 仍是由 $n$ 个符号组成的元组，码长不变，仍为 $n$；
+2. **码的大小 $M$**：因为 $\iota$ 是单射，诱导映射 $\iota^n$ 亦为单射（不同 $n$ 元组映射后必不同），因此嵌入后的码集 $\iota^n(C)$ 与原码 $C$ 等势，大小仍为 $\lvert \iota^n(C) \rvert = \lvert C \rvert = M$；
+3. **最小距离 $d$**：对任意两个码字 $\mathbf{u}, \mathbf{v} \in C$ 和任意坐标 $1 \le i \le n$，因 $\iota$ 是单射，恒有
+
+$$
+u_i \neq v_i \iff \iota(u_i) \neq \iota(v_i).
+$$
+
+故任意一对码字在嵌入前后的汉明距离完全相等：$d_{B^n}(\iota^n(\mathbf{u}), \iota^n(\mathbf{v})) = d_{A^n}(\mathbf{u}, \mathbf{v})$。对所有不同码字对取最小值，得最小距离仍为 $d$。
+
+综上，$C$ 视作字母表 $B$ 上的码时，参数严格保持为 $(n, M, d)$（不过其 $s$ 元码率 $R_B(C) = (\log_s M)/n$ 会因对数底增大而下降，从而体现出 $A_s(n, d) \ge A_r(n, d)$）。
+::::
+
+## 6-5 本章小结 Summary
+
+| 内容 | 公式 / 结论 | 备注 |
+| --- | --- | --- |
+| 基础单码传播规则 | 由 $[n, k, d]$ 可得 $[n+r, k-s, d-t]$、缩短 $[n-r, k-r, d]$、删余 $[n-r, k, d-r]$ | 扩展码 $\overline{C}$ 在 $q=2$ 奇 $d$ 时将距离提升至 $d+1$ |
+| 直和构造 $C_1 \oplus C_2$ | $[n_1 + n_2,\; k_1 + k_2,\; \min\{d_1, d_2\}]$，$\mathbf{G} = \mathrm{diag}(\mathbf{G}_1, \mathbf{G}_2)$ | 码长与维数相加，距离取两者较小值 |
+| Plotkin $(\mathbf{u}, \mathbf{u}+\mathbf{v})$ 构造 | $[2n,\; k_1 + k_2,\; \min\{2d_1, d_2\}]$，$\mathbf{G} = \begin{bmatrix}\mathbf{G}_1 & \mathbf{G}_1 \\ \mathbf{O} & \mathbf{G}_2\end{bmatrix}$ | 推论 6.10：二元 $[n,k,d] \to [2n, k+1, \min\{n, 2d\}]$ |
+| 一阶 Reed-Muller 码 $R(1, m)$ | 参数 $[2^m,\; m + 1,\; 2^{m - 1}]$；$\mathbf{G}_{m+1} = \begin{bmatrix}\mathbf{G}_m & \mathbf{G}_m \\ \mathbf{0} & \mathbf{1}\end{bmatrix}$ | 除 $\mathbf{0}, \mathbf{1}$ 外全等重 $2^{m-1}$；$R(1, m)^\perp \simeq \overline{\mathrm{Ham}(m, 2)}$ |
+| 残余码引理 | 删去最小重码字 $\mathbf{c}$ 的 $\mathrm{Supp}(\mathbf{c})$，得 $[n - d, k - 1, d']$ 且 $d' \ge \lceil d/q \rceil$ | 维数由秩–零度定理证，距离由对 $\alpha \in \mathbb{F}_q$ 平均重量证 |
+| Griesmer 界 | 线性 $[n, k, d]$-码必满足 $n \ge \sum_{i=0}^{k-1} \lceil d / q^i \rceil$ | 仅适用于线性码，严格强于 Singleton 界；$\mathrm{Ham}(r,2)$ 与 $R(1,m)$ 达界 |

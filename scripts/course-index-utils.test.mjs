@@ -209,3 +209,58 @@ test('uses a note LyricCover image before a configured CourseIndex cover', (t) =
     'Y3S2/CCD/Part 4/Lecture 18.attachments/lyric cover.jpg',
   ])
 })
+
+test('skips collecting covers when CourseIndex enables hide-cover', (t) => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'course-index-hide-cover-'))
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }))
+
+  const docsRoot = path.join(root, 'docs')
+  const readmePath = path.join(docsRoot, 'Y4S1/CC/CC-README.md')
+  const notePath = path.join(docsRoot, 'Y4S1/CC/Lecture 1.md')
+
+  fs.mkdirSync(path.dirname(readmePath), { recursive: true })
+  fs.mkdirSync(path.join(docsRoot, 'Y4S1/CC/Lecture 1.attachments'), { recursive: true })
+  fs.writeFileSync(
+    path.join(docsRoot, 'Y4S1/CC/Lecture 1.attachments/chain.png'),
+    'image',
+  )
+
+  fs.writeFileSync(
+    readmePath,
+    `<CourseIndex
+  course="CC"
+  basePath="Y4S1/CC"
+  hide-cover
+  :groups="[
+    {
+      title: '基础概念',
+      items: [
+        {
+          code: 'Lecture 01',
+          title: '编码理论导论',
+          link: 'Lecture 1.md'
+        }
+      ]
+    }
+  ]"
+/>
+`,
+  )
+
+  fs.writeFileSync(
+    notePath,
+    `# 1 Introduction
+
+![alt text](<Lecture 1.attachments/chain.png>)
+`,
+  )
+
+  const result = collectCourseCovers({
+    docsRoot,
+    readmePath,
+    markdown: fs.readFileSync(readmePath, 'utf8'),
+  })
+
+  assert.deepEqual(result.fallbackCovers, {})
+  assert.deepEqual(result.coverDocsPaths, [])
+})

@@ -27,9 +27,11 @@ const props = withDefaults(defineProps<{
   course?: string
   basePath?: string
   groups: CourseIndexGroup[]
+  hideCover?: boolean
 }>(), {
   course: 'Course',
   basePath: '',
+  hideCover: false,
 })
 
 const courseThumbnailUrls = import.meta.glob('../../../Y*/**/*.thumb.webp', {
@@ -148,7 +150,9 @@ const resolvedGroups = computed(() =>
 
       return {
         ...item,
-        coverUrl: resolveFallbackCover(notePath) || resolveCover(item.cover, notePath),
+        coverUrl: props.hideCover
+          ? ''
+          : (resolveFallbackCover(notePath) || resolveCover(item.cover, notePath)),
         notePath,
         previewText: coursePreviewByPath[notePath] ?? '',
       }
@@ -159,7 +163,11 @@ const resolvedGroups = computed(() =>
 </script>
 
 <template>
-  <section class="course-index" :aria-label="`${props.course} 课程目录`">
+  <section
+    class="course-index"
+    :class="{ 'is-coverless': props.hideCover }"
+    :aria-label="`${props.course} 课程目录`"
+  >
     <section
       v-for="group in resolvedGroups"
       :key="group.title"
@@ -180,7 +188,11 @@ const resolvedGroups = computed(() =>
           class="course-index-card"
           :href="resolveLink(item.link)"
         >
-          <span class="course-index-cover" :class="{ 'is-fallback': !item.coverUrl }">
+          <span
+            v-if="!props.hideCover"
+            class="course-index-cover"
+            :class="{ 'is-fallback': !item.coverUrl }"
+          >
             <img
               v-if="item.coverUrl"
               :src="item.coverUrl"
@@ -202,7 +214,7 @@ const resolvedGroups = computed(() =>
 
           <span class="course-index-card-body">
             <img
-              v-if="item.coverUrl"
+              v-if="!props.hideCover && item.coverUrl"
               class="course-index-card-body-bg"
               data-glass-skip=""
               :src="item.coverUrl"
@@ -376,6 +388,22 @@ const resolvedGroups = computed(() =>
 .course-index-card:focus-visible {
   outline: 2px solid var(--vp-c-brand-1);
   outline-offset: 3px;
+}
+
+.course-index.is-coverless .course-index-card {
+  grid-template-rows: 1fr;
+  min-height: 112px;
+}
+
+.course-index.is-coverless .course-index-card-body {
+  align-content: start;
+  gap: 6px;
+  border-radius: var(--course-index-radius);
+  padding: 15px 16px 16px;
+}
+
+.course-index.is-coverless .course-index-card-body::after {
+  display: none;
 }
 
 .course-index-cover {
@@ -638,6 +666,17 @@ const resolvedGroups = computed(() =>
     grid-template-rows: minmax(84px, auto);
     min-height: 84px;
     overflow: hidden;
+  }
+
+  .course-index.is-coverless .course-index-card {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto;
+    min-height: 76px;
+  }
+
+  .course-index.is-coverless .course-index-card-body {
+    border-radius: var(--course-index-radius);
+    padding: 12px 14px;
   }
 
   .course-index-cover {

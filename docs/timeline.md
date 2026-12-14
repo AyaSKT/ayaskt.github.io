@@ -53,6 +53,15 @@ timeline:
       imagePosition: center
       accent: amber
 
+    - key: 'CC::2026.11'
+      course: '纠错编码 CC'
+      title: 'Lecture 1 - 6'
+      description: ''
+      cover: ''
+      imageAlt: ''
+      imagePosition: center
+      accent: cyan
+
     - key: 'IT::2026.07'
       course: '信息论基础 IT'
       title: 'Lecture 2 - 11'

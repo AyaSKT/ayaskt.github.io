@@ -29,6 +29,7 @@ pageClass: course-index-page
 <CourseIndex
   course="CC"
   basePath="Y4S1/CC"
+  hide-cover
   :groups="[
     {
       title: '基础概念',
@@ -103,3 +104,8 @@ pageClass: course-index-page
 />
 
 **本笔记基于 2026 年秋季纠错编码（Correction Code）课程的 Coding Theory 系列课件整理。**
+
+> [!CAUTION]
+> 本笔记基于课程文件整理完成，可能存在知识错误、表述不完整或版本差异。
+>
+> 如发现错误或有改进建议，欢迎通过评论区或仓库 Issue 反馈。

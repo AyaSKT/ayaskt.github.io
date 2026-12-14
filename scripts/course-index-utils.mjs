@@ -183,7 +183,22 @@ export function resolveFirstLyricCoverImage(docsRoot, notePath) {
   return resolveNoteImagePath(notePath, firstImage)
 }
 
+export function hasHideCoverProp(markdown) {
+  const tagMatch = markdown.match(/<CourseIndex\b[\s\S]*?(?=:groups=|\/?>)/)
+  if (!tagMatch) return false
+  const head = tagMatch[0]
+  if (/(?:^|\s):?hide-?[Cc]over\s*=\s*["']\s*false\s*["']/.test(head)) return false
+  return /(?:^|\s):?hide-?[Cc]over(?=\s|$|=|\/?>)/.test(head)
+}
+
 export function collectCourseCovers({ docsRoot, readmePath, markdown }) {
+  if (hasHideCoverProp(markdown)) {
+    return {
+      coverDocsPaths: [],
+      fallbackCovers: {},
+    }
+  }
+
   const basePath = resolveCourseIndexBasePath(markdown, docsRoot, readmePath)
   const coverDocsPaths = []
   const fallbackCovers = {}

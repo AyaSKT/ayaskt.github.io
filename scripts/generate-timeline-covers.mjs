@@ -32,7 +32,7 @@ const alphaStart = 0.58
 const blurRadius = 7
 const earliestTimestamp = Date.parse('2026-01-01T00:00:00+08:00')
 const excludedSegments = new Set(['MS'])
-const noVisualCourses = new Set(['AIML', 'CAD', 'CPS_N', 'EP'])
+const noVisualCourses = new Set(['AIML', 'CAD', 'CC', 'CPS_N', 'EP'])
 const timestampOverrides = new Map([
   ['Y3S2/EMFT/EMFT Chapter 2.md', Date.parse('2026-03-31T12:00:00+08:00')],
 ])
