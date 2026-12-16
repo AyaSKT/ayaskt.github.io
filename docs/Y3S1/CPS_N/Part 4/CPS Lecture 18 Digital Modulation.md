@@ -23,7 +23,7 @@ author: Ayaskt
   - [18-3-5 二进制相移键控 BPSK](#18-3-5-二进制相移键控-bpsk)
 - [18-4 QPSK 与 Gray 编码 QPSK and Gray Coding](#18-4-qpsk-与-gray-编码-qpsk-and-gray-coding)
   - [18-4-1 QPSK 信号 QPSK Signal](#18-4-1-qpsk-信号-qpsk-signal)
-  - [18-4-2 I/Q 分解 In-phase and Quadrature Decomposition](#18-4-2-iq-分解-in-phase-and-quadrature-decomposition)
+  - [18-4-2 I/Q 分解 In-phase and Quadrature Decomposition](#18-4-2-i-q-分解-in-phase-and-quadrature-decomposition)
   - [18-4-3 Gray 映射 Gray Mapping](#18-4-3-gray-映射-gray-mapping)
 - [18-5 M 进制数字调制 M-ary Digital Modulation](#18-5-m-进制数字调制-m-ary-digital-modulation)
   - [18-5-1 M 进制基本关系 M-ary Relations](#18-5-1-m-进制基本关系-m-ary-relations)

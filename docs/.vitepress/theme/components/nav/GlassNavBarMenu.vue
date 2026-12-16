@@ -4,7 +4,6 @@ import { useData, useRoute, useRouter } from 'vitepress'
 import VPMenu from 'vitepress/dist/client/theme-default/components/VPMenu.vue'
 import { computed, onMounted, ref } from 'vue'
 import ReactIsland from '../ReactIsland.vue'
-import { mountNavGlassBackdrop } from './nav-glass-backdrop'
 import { isSecondaryNav, resolveNavItems } from './nav-items'
 
 const { theme, site } = useData()
@@ -22,7 +21,6 @@ const menu = ref<HTMLElement | null>(null)
 onMounted(() => {
   // The fixed header sits in front of the page sampled by the glass.
   menu.value?.closest('.VPNavBar')?.setAttribute('data-glass-skip', '')
-  mountNavGlassBackdrop(menu.value?.closest('.VPNav'))
 })
 </script>
 

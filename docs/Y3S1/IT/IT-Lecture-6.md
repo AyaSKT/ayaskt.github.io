@@ -25,7 +25,7 @@
   - [6-1-2 信源编码与无失真要求 Source Coding and Lossless Requirement](#6-1-2-信源编码与无失真要求-source-coding-and-lossless-requirement)
   - [6-1-3 唯一可译码 Unique Decodability](#6-1-3-唯一可译码-unique-decodability)
 - [6-2 定长信源编码 Fixed-Length Source Coding](#6-2-定长信源编码-fixed-length-source-coding)
-  - [6-2-1 消息、码元与信息率 Message, Code Element and Rate](#6-2-1-消息码元与信息率-message-code-element-and-rate)
+  - [6-2-1 消息、码元与信息率 Message, Code Element and Rate](#6-2-1-消息、码元与信息率-message-code-element-and-rate)
   - [6-2-2 定长编码定理 Fixed-Length Coding Theorem](#6-2-2-定长编码定理-fixed-length-coding-theorem)
 - [6-3 变长码与前缀码 Variable-Length and Prefix Codes](#6-3-变长码与前缀码-variable-length-and-prefix-codes)
   - [6-3-1 变长编码定理 Variable-Length Coding Theorem](#6-3-1-变长编码定理-variable-length-coding-theorem)

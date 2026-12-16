@@ -58,7 +58,7 @@
     }
 }
 
-/* Navbar shadow band: top-level selectors for Chromium consistency. */
+/* Navbar progressive blur band: top-level selectors for Chromium consistency. */
 .VPNavBar:not(.screen-open) {
     position: relative;
     overflow: visible;
@@ -70,7 +70,7 @@
     box-shadow: none !important;
 }
 
-/* Overlapping masks reduce the blur radius towards the bottom of the shadow band. */
+/* Overlapping masks reduce the blur radius towards the bottom of the blur band. */
 .VPNavBar:not(.screen-open)::before,
 .VPNavBar:not(.screen-open)::after,
 .VPNavBar:not(.screen-open) .wrapper::before {
@@ -90,7 +90,6 @@
 .VPNavBar:not(.screen-open)::before {
     --aya-nav-blur-layer: blur(4px);
     --aya-nav-blur-mask: linear-gradient(#000 60%, transparent);
-    background: var(--aya-nav-shadow-band-bg);
 }
 
 .VPNavBar:not(.screen-open)::after {
@@ -103,24 +102,19 @@
     --aya-nav-blur-mask: linear-gradient(#000 15%, transparent 72%);
 }
 
-/* Tint-only proxy band for the nav glass snapshot (see components/nav/nav-glass-backdrop.ts).
-   The blur itself is handled on the GPU by GlassLayer's `blur` prop so we avoid 6 invisible
-   `backdrop-filter` GPU layers and 2D CPU blur passes on every scroll frame. */
-.aya-nav-glass-backdrop {
-    position: absolute;
-    inset: 0 0 auto;
-    height: var(--aya-nav-shadow-band-height);
-    background: var(--aya-nav-shadow-band-bg);
-    backdrop-filter: none;
-    -webkit-backdrop-filter: none;
-    mask-image: linear-gradient(transparent, transparent);
-    -webkit-mask-image: linear-gradient(transparent, transparent);
-    pointer-events: none;
+/* The fallback toolbar shares a single blur pass across all controls. */
+:root[data-glass-renderer="css"] .VPNavBar:not(.screen-open)::before {
+    --aya-nav-blur-layer: var(--aya-frosted-blur-md);
 }
 
-.VPNav:has(.VPNavBar.screen-open) > .aya-nav-glass-backdrop,
-html.reading-mode-active .aya-nav-glass-backdrop {
-    display: none;
+:root[data-glass-renderer="css"] .VPNavBar:not(.screen-open)::after,
+:root[data-glass-renderer="css"] .VPNavBar:not(.screen-open) .wrapper::before {
+    content: none;
+}
+
+:root[data-glass-renderer="css"] .VPNavBar:not(.screen-open) .aya-glass-clear {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
 }
 
 html.reading-mode-active .VPNavBar:not(.screen-open)::before,
@@ -134,10 +128,6 @@ html.reading-mode-active .VPNavBar:not(.screen-open) .wrapper::before {
     .VPNavBar:not(.screen-open)::after,
     .VPNavBar:not(.screen-open) .wrapper::before {
         content: none;
-    }
-
-    .aya-nav-glass-backdrop {
-        display: none;
     }
 }
 

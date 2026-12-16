@@ -75,13 +75,6 @@
   --aya-search-mark-text: #1d4258;
 
   --aya-nav-shadow-band-height: calc(var(--vp-nav-height, 64px) + 24px);
-  --aya-nav-shadow-band-bg: linear-gradient(
-    to bottom,
-    rgb(74 83 96 / 14%) 0%,
-    rgb(74 83 96 / 9%) 38%,
-    rgb(74 83 96 / 4%) 68%,
-    rgb(74 83 96 / 0%) 100%
-  );
 }
 
 @media (max-width: 767px) {
@@ -150,12 +143,4 @@
   --aya-search-text-soft: rgb(220 230 242 / 72%);
   --aya-search-mark-bg: rgb(var(--aya-c-ui-accent-rgb) / 54%);
   --aya-search-mark-text: #eef8ff;
-
-  --aya-nav-shadow-band-bg: linear-gradient(
-    to bottom,
-    rgb(152 160 172 / 12%) 0%,
-    rgb(152 160 172 / 7%) 38%,
-    rgb(152 160 172 / 3%) 68%,
-    rgb(152 160 172 / 0%) 100%
-  );
 }

@@ -27,7 +27,7 @@ lastUpdated: 2026-06-16T00:03:58+08:00
   - [11-5-1 频域抽取 Frequency Decimation](#11-5-1-频域抽取-frequency-decimation)
   - [11-5-2 DIT 与 DIF 对比 DIT and DIF Comparison](#11-5-2-dit-与-dif-对比-dit-and-dif-comparison)
 - [11-6 用 FFT 计算 IDFT IDFT Using FFT](#11-6-用-fft-计算-idft-idft-using-fft)
-- [11-7 MATLAB 中的 DFT/IDFT MATLAB DFT and IDFT](#11-7-matlab-中的-dftidft-matlab-dft-and-idft)
+- [11-7 MATLAB 中的 DFT/IDFT MATLAB DFT and IDFT](#11-7-matlab-中的-dft-idft-matlab-dft-and-idft)
   - [11-7-1 直接矩阵计算 Matrix Computation](#11-7-1-直接矩阵计算-matrix-computation)
   - [11-7-2 fft 与 ifft 函数 fft and ifft](#11-7-2-fft-与-ifft-函数-fft-and-ifft)
 - [11-8 位反转地址 Bit-Reversed Addressing](#11-8-位反转地址-bit-reversed-addressing)

@@ -22,7 +22,7 @@
 
 - [章节目录](#章节目录)
 - [9-1 误差控制系统 Error Control Systems](#9-1-误差控制系统-error-control-systems)
-  - [9-1-1 ARQ、FEC 与 HEC](#9-1-1-arqfec-与-hec)
+  - [9-1-1 ARQ、FEC 与 HEC](#9-1-1-arq、fec-与-hec)
   - [9-1-2 随机错误与突发错误 Random and Burst Errors](#9-1-2-随机错误与突发错误-random-and-burst-errors)
   - [9-1-3 最小错误概率译码 Minimum Error Probability Decoding](#9-1-3-最小错误概率译码-minimum-error-probability-decoding)
 - [9-2 信道编码定理 Channel Coding Theorem](#9-2-信道编码定理-channel-coding-theorem)

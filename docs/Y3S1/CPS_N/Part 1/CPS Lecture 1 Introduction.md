@@ -25,7 +25,7 @@ author: Ayaskt
   - [1-5-1 模拟信号与数字信号 Analog and Digital Signals](#1-5-1-模拟信号与数字信号-analog-and-digital-signals)
   - [1-5-2 模拟通信链路 Analog Communication Chain](#1-5-2-模拟通信链路-analog-communication-chain)
   - [1-5-3 数字通信链路 Digital Communication Chain](#1-5-3-数字通信链路-digital-communication-chain)
-- [1-6 基带、载波与调制 Baseband, Carrier and Modulation](#1-6-基带载波与调制-baseband-carrier-and-modulation)
+- [1-6 基带、载波与调制 Baseband, Carrier and Modulation](#1-6-基带、载波与调制-baseband-carrier-and-modulation)
   - [1-6-1 基带信号 Baseband Signal](#1-6-1-基带信号-baseband-signal)
   - [1-6-2 基带传输的限制 Baseband Transmission Limitations](#1-6-2-基带传输的限制-baseband-transmission-limitations)
   - [1-6-3 调制信号 Modulated Signal](#1-6-3-调制信号-modulated-signal)

@@ -25,10 +25,10 @@ lastUpdated: 2026-06-16T15:16:25+08:00
   - [7-2-1 田口参数设计步骤 Taguchi Parameter Design Steps](#7-2-1-田口参数设计步骤-taguchi-parameter-design-steps)
   - [7-2-2 全因子设计 Full Factorial Design](#7-2-2-全因子设计-full-factorial-design)
   - [7-2-3 正交阵列 Orthogonal Arrays](#7-2-3-正交阵列-orthogonal-arrays)
-  - [7-2-4 正交阵列示例 L9(3^4) Orthogonal Array Example](#7-2-4-正交阵列示例-l934-orthogonal-array-example)
-  - [7-2-5 交叉阵列 Crossed Arrays — Inner \& Outer Arrays](#7-2-5-交叉阵列-crossed-arrays--inner--outer-arrays)
+  - [7-2-4 正交阵列示例 L9(3^4) Orthogonal Array Example](#7-2-4-正交阵列示例-l9-3-4-orthogonal-array-example)
+  - [7-2-5 交叉阵列 Crossed Arrays — Inner \& Outer Arrays](#7-2-5-交叉阵列-crossed-arrays-—-inner-outer-arrays)
   - [7-2-6 交叉阵列示例 Crossed Array Example](#7-2-6-交叉阵列示例-crossed-array-example)
-  - [7-2-7 总结 Summary — Robust Design Process](#7-2-7-总结-summary--robust-design-process)
+  - [7-2-7 总结 Summary — Robust Design Process](#7-2-7-总结-summary-—-robust-design-process)
 - [Block 2 例题 Examples](#block-2-例题-examples)
 
 

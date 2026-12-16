@@ -1,5 +1,5 @@
 import { drawDom } from './dom-snapshot'
-import { clamp, getGlassEngine, surfaceColorOf } from './engine'
+import { GLASS_CONTEXT_OPTIONS, clamp, getGlassEngine, surfaceColorOf } from './engine'
 
 /**
  * The lean and the ripple. `span` is the length the field is measured by, in CSS px (glimm: the
@@ -192,7 +192,7 @@ function fieldOf(): Field | null {
   if (field !== undefined) return field
   field = null
   const canvas = document.createElement('canvas')
-  const gl = canvas.getContext('webgl2', { alpha: true, premultipliedAlpha: true, antialias: false })
+  const gl = canvas.getContext('webgl2', GLASS_CONTEXT_OPTIONS)
   const picture = document.createElement('canvas')
   const ctx = picture.getContext('2d')
   if (!gl || !ctx) return null

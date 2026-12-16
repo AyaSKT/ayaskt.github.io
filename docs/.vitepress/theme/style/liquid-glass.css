@@ -33,13 +33,41 @@
   color: var(--vp-c-text-1);
 }
 
+/* Keep the standard declaration last. The Tailwind production optimizer can
+   otherwise emit only the WebKit prefix, leaving Chrome without any frost. */
 .aya-glass-clear:not([data-glass-ready]),
-.aya-glass-toasts [data-glass-toast]:not([data-glass-ready]),
-.aya-glass-menu-surface:not([data-glass-ready]) {
+.aya-glass-toasts [data-glass-toast]:not([data-glass-ready]) {
   background-color: var(--aya-clear-surface-bg);
   border-color: var(--aya-clear-surface-edge);
-  backdrop-filter: var(--aya-clear-surface-filter);
   -webkit-backdrop-filter: var(--aya-clear-surface-filter);
+  backdrop-filter: var(--aya-clear-surface-filter);
+}
+
+.aya-glass-menu-panel:not([data-glass-ready]) {
+  background-color: var(--aya-clear-surface-bg);
+  box-shadow: var(--aya-clear-surface-rim), inset 0 0 0 1px var(--aya-clear-surface-edge);
+}
+
+/* Keep a visible rim and a readable tint even if the compositor drops backdrop blur. */
+:root[data-glass-renderer="css"] {
+  --aya-clear-surface-bg: color-mix(in srgb, var(--vp-c-bg) 68%, transparent);
+}
+
+:root[data-glass-renderer="css"] :is(.aya-glass-clear, .aya-glass-toasts [data-glass-toast]) {
+  box-shadow: var(--aya-clear-surface-rim), inset 0 0 0 1px var(--aya-clear-surface-edge), var(--aya-elevation-1);
+}
+
+/* Transparent liquid glass fallback when WebGL2 is unavailable. */
+:root[data-glass-renderer="css"] .aya-glass-menu-panel:not([data-glass-ready]) {
+  background-color: color-mix(in srgb, var(--vp-c-bg) 28%, transparent);
+  -webkit-backdrop-filter: saturate(1.4) blur(10px);
+  backdrop-filter: saturate(1.4) blur(10px);
+  box-shadow: var(--aya-clear-surface-rim), inset 0 0 0 1px var(--aya-clear-surface-edge), var(--aya-elevation-3);
+}
+
+:root[data-glass-renderer="css"] .aya-glass-toasts [data-glass-toast] {
+  background-color: color-mix(in srgb, var(--vp-c-bg) 72%, transparent);
+  box-shadow: var(--aya-clear-surface-rim), var(--aya-elevation-3);
 }
 
 /* The menu positioner measures the trigger's unscaled box. */
@@ -71,14 +99,6 @@
 .aya-glass-menu-panel[data-ending-style] {
   opacity: 0;
   transition: opacity var(--dur-menu-out) var(--ease-ios-press);
-}
-
-.aya-glass-menu-surface {
-  position: absolute;
-  z-index: -1;
-  inset: 0;
-  border-radius: inherit;
-  pointer-events: none;
 }
 
 .aya-glass-menu-items {

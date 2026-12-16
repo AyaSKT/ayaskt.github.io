@@ -28,7 +28,7 @@ lastUpdated: 2026-06-12T01:40:38+08:00
   - [13-1-2 SSB 的基本想法 Basic Idea of SSB](#13-1-2-ssb-的基本想法-basic-idea-of-ssb)
 - [13-2 SSB 类型与优势 Types and Advantages](#13-2-ssb-类型与优势-types-and-advantages)
   - [13-2-1 常见边带传输方式 Sideband Transmission Types](#13-2-1-常见边带传输方式-sideband-transmission-types)
-  - [13-2-2 带宽、功率与噪声 Bandwidth Power and Noise](#13-2-2-带宽功率与噪声-bandwidth-power-and-noise)
+  - [13-2-2 带宽、功率与噪声 Bandwidth Power and Noise](#13-2-2-带宽、功率与噪声-bandwidth-power-and-noise)
 - [13-3 SSB 产生方法 SSB Generation](#13-3-ssb-产生方法-ssb-generation)
   - [13-3-1 平衡调制器 Balanced Modulator](#13-3-1-平衡调制器-balanced-modulator)
   - [13-3-2 二极管环形调制器 Diode Ring Modulator](#13-3-2-二极管环形调制器-diode-ring-modulator)

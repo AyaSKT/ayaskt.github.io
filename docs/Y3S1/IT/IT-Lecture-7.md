@@ -24,7 +24,7 @@
 - [7-1 单符号离散信道 Single-Symbol Discrete Channel](#7-1-单符号离散信道-single-symbol-discrete-channel)
   - [7-1-1 前序回顾 Previous Lectures](#7-1-1-前序回顾-previous-lectures)
   - [7-1-2 离散信道模型 Discrete Channel Model](#7-1-2-离散信道模型-discrete-channel-model)
-  - [7-1-3 先验、后验与联合概率 Prior, Posterior and Joint Probability](#7-1-3-先验后验与联合概率-prior-posterior-and-joint-probability)
+  - [7-1-3 先验、后验与联合概率 Prior, Posterior and Joint Probability](#7-1-3-先验、后验与联合概率-prior-posterior-and-joint-probability)
 - [7-2 互自信息 Mutual Self-Information](#7-2-互自信息-mutual-self-information)
   - [7-2-1 互自信息定义 Definition](#7-2-1-互自信息定义-definition)
   - [7-2-2 互自信息的物理意义 Physical Meaning](#7-2-2-互自信息的物理意义-physical-meaning)

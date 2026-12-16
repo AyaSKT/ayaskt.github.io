@@ -24,7 +24,7 @@ lastUpdated: 2026-06-12T01:40:38+08:00
 
 - [章节目录](#章节目录)
 - [2b-1 原子结构 Atomic Structure](#2b-1-原子结构-atomic-structure)
-- [2b-2 导体、绝缘体与半导体 Conductors, Insulators and Semiconductors](#2b-2-导体绝缘体与半导体-conductors-insulators-and-semiconductors)
+- [2b-2 导体、绝缘体与半导体 Conductors, Insulators and Semiconductors](#2b-2-导体、绝缘体与半导体-conductors-insulators-and-semiconductors)
 - [2b-3 本征半导体 Intrinsic Semiconductor](#2b-3-本征半导体-intrinsic-semiconductor)
 - [2b-4 掺杂半导体 Doped Semiconductor](#2b-4-掺杂半导体-doped-semiconductor)
 - [2b-5 PN 结 PN Junction](#2b-5-pn-结-pn-junction)

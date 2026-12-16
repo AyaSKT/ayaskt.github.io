@@ -42,17 +42,27 @@ import { isValidElement, useEffect, useLayoutEffect, useRef, useState, useSyncEx
 
 import { drawAround, drawDom } from './dom-snapshot'
 
-// Frame-scoped shared DOM snapshot for clear glass controls inside a skipped container (e.g. `.VPNavBar`)
-// so all nav pills in the same frame share a single `drawDom` walk instead of walking the page 5× per scroll frame.
+// Scroll-buffered shared DOM snapshot for clear glass controls inside `.VPNavBar`:
+// captures a vertical strip of the scrolling document with directional lookahead so all nav pills
+// share one `drawDom` walk and reuse it across scroll frames by shifting `drawImage` instead of
+// re-walking `document.body` on every scroll pixel.
 const SHARED_BAND_PAD = 24
 const SHARED_BAND_MAX_Y = 200
+const SHARED_BAND_SLACK_AHEAD = 480
+const SHARED_BAND_SLACK_BEHIND = 160
+const SHARED_BAND_MAX_AGE = 2500
+const EMPTY_REGION = { left: 0, top: 0, right: 0, bottom: 0 }
 type SharedBand = {
   canvas: HTMLCanvasElement
   ctx: CanvasRenderingContext2D | null
   live: boolean
-  key: string
+  envKey: string
+  at: number
   originX: number
-  originY: number
+  docTop: number
+  docBottom: number
+  captureScrollY: number
+  lastScrollY: number
   cssW: number
   cssH: number
   devW: number
@@ -61,10 +71,36 @@ type SharedBand = {
   staleListeners: Set<() => void>
 }
 let sharedBand: SharedBand | null = null
+let sharedBandObserver: MutationObserver | null = null
 const clearSharedBand = () => {
+  sharedBandObserver?.disconnect()
   if (!sharedBand) return
   sharedBand.live = false
-  sharedBand.key = ''
+  sharedBand.envKey = ''
+}
+const disposeSharedBand = () => {
+  clearSharedBand()
+  if (!sharedBand) return
+  sharedBand.staleListeners.clear()
+  sharedBand.canvas.width = sharedBand.canvas.height = 0
+  sharedBand = null
+}
+const observeSharedBand = () => {
+  if (typeof MutationObserver === 'undefined' || !document.body) return
+  if (!sharedBandObserver) {
+    sharedBandObserver = new MutationObserver((records) => {
+      if (!sharedBand?.live) return
+      for (const record of records) {
+        const node = record.target instanceof Element ? record.target : record.target.parentElement
+        if (!node || !node.closest('[data-glass-skip]')) {
+          clearSharedBand()
+          return
+        }
+      }
+    })
+  }
+  sharedBandObserver.disconnect()
+  sharedBandObserver.observe(document.body, { childList: true, subtree: true, attributes: true, characterData: true })
 }
 function paintSharedNavBand(
   pc2: CanvasRenderingContext2D,
@@ -76,20 +112,24 @@ function paintSharedNavBand(
   onStale: () => void,
 ) {
   const scale = Math.min(2, Math.max(0.5, Math.round(Math.max(scaleX, scaleY) * 4) / 4))
-  const cssW = innerWidth + SHARED_BAND_PAD * 2
-  const cssH = SHARED_BAND_MAX_Y + SHARED_BAND_PAD
-  const key = `${Math.round(scrollX)}|${Math.round(scrollY)}|${innerWidth}|${document.documentElement.className}|${scale}`
+  const isOverscroll = document.body.hasAttribute('data-aya-overscroll')
+  const envKey = `${Math.round(scrollX)}|${innerWidth}|${document.documentElement.scrollHeight}|${location.href}|${document.documentElement.className}|${scale}`
+  const now = performance.now()
   if (!sharedBand) {
     const canvas = document.createElement('canvas')
     sharedBand = {
       canvas,
       ctx: canvas.getContext('2d'),
       live: false,
-      key: '',
+      envKey: '',
+      at: 0,
       originX: -SHARED_BAND_PAD,
-      originY: -SHARED_BAND_PAD,
-      cssW,
-      cssH,
+      docTop: -SHARED_BAND_PAD,
+      docBottom: SHARED_BAND_MAX_Y,
+      captureScrollY: scrollY,
+      lastScrollY: scrollY,
+      cssW: 0,
+      cssH: 0,
       devW: 0,
       devH: 0,
       found: { pinned: [], touched: false, loose: false },
@@ -98,18 +138,43 @@ function paintSharedNavBand(
   }
   const band = sharedBand
   if (!band.ctx) return null
-  if (!band.live || band.key !== key) {
+  const covered = scrollY + region.top >= band.docTop - 0.5 && scrollY + region.bottom <= band.docBottom + 0.5
+  const hit =
+    band.live &&
+    !isOverscroll &&
+    band.envKey === envKey &&
+    now - band.at < SHARED_BAND_MAX_AGE &&
+    covered &&
+    (!band.found.loose || Math.abs(scrollY - band.captureScrollY) < 0.5)
+  const onBandStale = () => {
+    clearSharedBand()
+    for (const notify of band.staleListeners) notify()
+  }
+  if (!hit) {
+    const scrollingUp = scrollY < band.lastScrollY
+    const slackAbove = isOverscroll ? 0 : scrollingUp ? SHARED_BAND_SLACK_AHEAD : SHARED_BAND_SLACK_BEHIND
+    const slackBelow = isOverscroll ? 0 : scrollingUp ? SHARED_BAND_SLACK_BEHIND : SHARED_BAND_SLACK_AHEAD
+    const docTop = Math.max(-SHARED_BAND_PAD, Math.floor(scrollY - SHARED_BAND_PAD - slackAbove))
+    const docBottom = Math.ceil(scrollY + SHARED_BAND_MAX_Y + slackBelow)
+    const vpTop = docTop - scrollY
+    const vpBottom = docBottom - scrollY
+    const cssW = innerWidth + SHARED_BAND_PAD * 2
+    const cssH = docBottom - docTop
     const devW = Math.max(2, Math.ceil(cssW * scale))
     const devH = Math.max(2, Math.ceil(cssH * scale))
     if (band.canvas.width !== devW || band.canvas.height !== devH) {
       band.canvas.width = devW
       band.canvas.height = devH
     }
+    band.docTop = docTop
+    band.docBottom = docBottom
+    band.captureScrollY = scrollY
     band.cssW = cssW
     band.cssH = cssH
     band.devW = devW
     band.devH = devH
-    band.key = key
+    band.envKey = envKey
+    band.at = now
     band.live = true
     band.staleListeners.clear()
     band.staleListeners.add(onStale)
@@ -118,27 +183,37 @@ function paintSharedNavBand(
     band.ctx.setTransform(1, 0, 0, 1, 0, 0)
     band.ctx.clearRect(0, 0, devW, devH)
     band.ctx.setTransform(scale, 0, 0, scale, 0, 0)
-    const bandRegion = { left: -SHARED_BAND_PAD, top: -SHARED_BAND_PAD, right: innerWidth + SHARED_BAND_PAD, bottom: SHARED_BAND_MAX_Y }
+    // Paint only the scrolling document layer into the shared band; pinned (fixed/sticky) elements
+    // are collected in `found.pinned` and painted live per control so they stay viewport-locked.
     drawDom(band.ctx, document.body, {
-      origin: { left: -SHARED_BAND_PAD, top: -SHARED_BAND_PAD },
-      region: bandRegion,
-      pinnedIn: bandRegion,
+      origin: { left: -SHARED_BAND_PAD, top: vpTop },
+      region: { left: -SHARED_BAND_PAD, top: vpTop, right: innerWidth + SHARED_BAND_PAD, bottom: vpBottom },
+      pinnedIn: EMPTY_REGION,
       skip: (el) => el.hasAttribute('data-glass-skip'),
-      onStale: () => {
-        clearSharedBand()
-        for (const notify of band.staleListeners) notify()
-      },
+      onStale: onBandStale,
       found,
     })
-    queueMicrotask(clearSharedBand)
+    if (isOverscroll || found.loose) queueMicrotask(clearSharedBand)
+    else observeSharedBand()
   } else {
     band.staleListeners.add(onStale)
   }
-  pc2.drawImage(band.canvas, 0, 0, band.devW, band.devH, band.originX - lx, band.originY - ly, band.cssW, band.cssH)
-  const touched = band.found.pinned.some((el) => {
+  band.lastScrollY = scrollY
+  pc2.drawImage(band.canvas, 0, 0, band.devW, band.devH, band.originX - lx, band.docTop - scrollY - ly, band.cssW, band.cssH)
+  let touched = false
+  for (const el of band.found.pinned) {
+    if (!el.isConnected) continue
     const b = el.getBoundingClientRect()
-    return b.width > 0 && b.height > 0 && b.right > region.left && b.left < region.right && b.bottom > region.top && b.top < region.bottom
-  })
+    if (b.width > 0 && b.height > 0 && b.right > region.left && b.left < region.right && b.bottom > region.top && b.top < region.bottom) {
+      touched = true
+      drawDom(pc2, el, {
+        origin: { left: lx, top: ly },
+        region,
+        skip: (node) => node.hasAttribute('data-glass-skip'),
+        onStale: onBandStale,
+      })
+    }
+  }
   return { pinned: band.found.pinned, touched, loose: band.found.loose }
 }
 import {
@@ -655,9 +730,11 @@ export function GlassLayer({
   useEffect(() => {
     const canvas = canvasRef.current
     const host = canvas?.parentElement
-    const ctx = canvas?.getContext('2d')
-    const engine = disabled ? null : getGlassEngine()
-    if (!canvas || !host || !ctx || !engine) return
+    if (!canvas || !host || disabled) return
+    const engine = getGlassEngine()
+    if (!engine) return
+    const ctx = canvas.getContext('2d')
+    if (!ctx) return
 
     const clear = material === 'clear'
     let w = 0
@@ -1200,7 +1277,7 @@ export function GlassLayer({
                       root === document.body &&
                       !except &&
                       !live &&
-                      !!host.closest('[data-glass-skip]') &&
+                      !!host.closest('.VPNavBar[data-glass-skip]') &&
                       reach.left >= -SHARED_BAND_PAD &&
                       reach.right <= innerWidth + SHARED_BAND_PAD &&
                       reach.top >= -SHARED_BAND_PAD &&
@@ -1283,8 +1360,10 @@ export function GlassLayer({
         host.dataset.glassReady = ''
       },
       lost: () => {
-        delete host.dataset.glassReady
+        ready = false
         view.grow = 1
+        disposeSharedBand()
+        dispose()
       },
     }
 
@@ -1384,12 +1463,14 @@ export function GlassLayer({
       engine.wake()
     }
     if (clear) addEventListener('scroll', onScroll, { passive: true, capture: true })
-    engine.add(view)
-
-    return () => {
+    let disposed = false
+    const dispose = () => {
+      if (disposed) return
+      disposed = true
       engine.remove(view)
       clearTimeout(page.timer)
-      ctx.clearRect(0, 0, canvas.width, canvas.height)
+      page.canvas.width = page.canvas.height = 0
+      canvas.width = canvas.height = 0
       io.disconnect()
       ro.disconnect()
       host.removeEventListener('glass-measure', dirty)
@@ -1410,6 +1491,8 @@ export function GlassLayer({
       nodRef.current = null
       unlit()
     }
+    engine.add(view)
+    return dispose
   }, [material, backdrop, live, roomX, roomY, fixedWidth, except, trigger, disabled, swell, pull])
 
   return (

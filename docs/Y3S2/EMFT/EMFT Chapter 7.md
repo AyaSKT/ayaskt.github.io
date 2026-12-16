@@ -26,11 +26,11 @@ lastUpdated: 2026-06-02T16:06:16+08:00
 ## 章节目录
 
 - [章节目录](#章节目录)
-- [7-1 法拉第电磁感应定律 Faraday's Law of Electromagnetic Induction](#7-1-法拉第电磁感应定律-faradays-law-of-electromagnetic-induction)
+- [7-1 法拉第电磁感应定律 Faraday's Law of Electromagnetic Induction](#7-1-法拉第电磁感应定律-faraday-s-law-of-electromagnetic-induction)
   - [7-1-1 感应电动势与楞次定律](#7-1-1-感应电动势与楞次定律)
   - [7-1-2 感应电场 Induced Electric Field](#7-1-2-感应电场-induced-electric-field)
   - [7-1-3 运动电动势 Motional EMF](#7-1-3-运动电动势-motional-emf)
-- [7-2 麦克斯韦方程组 Maxwell's Equations](#7-2-麦克斯韦方程组-maxwells-equations)
+- [7-2 麦克斯韦方程组 Maxwell's Equations](#7-2-麦克斯韦方程组-maxwell-s-equations)
   - [7-2-1 位移电流 Displacement Current](#7-2-1-位移电流-displacement-current)
   - [7-2-2 麦克斯韦方程组的微分形式与积分形式](#7-2-2-麦克斯韦方程组的微分形式与积分形式)
   - [7-2-3 线性各向同性介质中的形式](#7-2-3-线性各向同性介质中的形式)

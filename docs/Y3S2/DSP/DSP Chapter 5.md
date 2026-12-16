@@ -26,7 +26,7 @@ lastUpdated: 2026-03-16T17:38:46+08:00
   - [5-3-1 从 DTFT 得到 DFT](#5-3-1-从-dtft-得到-dft)
   - [5-3-2 插值 DFT 以得到 DTFT](#5-3-2-插值-dft-以得到-dtft)
   - [5-3-3 DTFT 采样](#5-3-3-dtft-采样)
-  - [5-3-4 DTFT v.s. DFS v.s. DFT](#5-3-4-dtft-vs-dfs-vs-dft)
+  - [5-3-4 DTFT v.s. DFS v.s. DFT](#5-3-4-dtft-v-s-dfs-v-s-dft)
 - [5-4 有限序列的运算](#5-4-有限序列的运算)
   - [5-4-1 循环移位 Circular Shift](#5-4-1-循环移位-circular-shift)
   - [5-4-2 循环反转 Circular Reversal](#5-4-2-循环反转-circular-reversal)

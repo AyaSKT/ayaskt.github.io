@@ -37,7 +37,7 @@ lastUpdated: 2026-05-30T15:33:21+08:00
   - [5-3-5 旁路电容与负载效应 Bypass Capacitor and Loading](#5-3-5-旁路电容与负载效应-bypass-capacitor-and-loading)
 - [6-1 共集放大器 Common-Collector Amplifier](#6-1-共集放大器-common-collector-amplifier)
 - [6-2 共基放大器 Common-Base Amplifier](#6-2-共基放大器-common-base-amplifier)
-- [6-3 电流增益、功率增益与多级增益 Current, Power and Multistage Gain](#6-3-电流增益功率增益与多级增益-current-power-and-multistage-gain)
+- [6-3 电流增益、功率增益与多级增益 Current, Power and Multistage Gain](#6-3-电流增益、功率增益与多级增益-current-power-and-multistage-gain)
 - [6-4 例题 Exercises](#6-4-例题-exercises)
 - [Summary](#summary)
 

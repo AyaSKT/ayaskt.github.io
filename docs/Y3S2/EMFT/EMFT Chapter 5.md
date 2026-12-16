@@ -32,7 +32,7 @@ lastUpdated: 2026-05-11T10:05:08+08:00
 
 - [章节目录](#章节目录)
 - [5-1 引言 Introduction](#5-1-引言-introduction)
-- [5-2 电流密度与欧姆定律 Current Density \& Ohm's Law](#5-2-电流密度与欧姆定律-current-density--ohms-law)
+- [5-2 电流密度与欧姆定律 Current Density \& Ohm's Law](#5-2-电流密度与欧姆定律-current-density-ohm-s-law)
   - [5-2-1 电流与电流密度](#5-2-1-电流与电流密度)
   - [5-2-2 传导电流与欧姆定律](#5-2-2-传导电流与欧姆定律)
   - [5-2-3 运流电流](#5-2-3-运流电流)
@@ -40,7 +40,7 @@ lastUpdated: 2026-05-11T10:05:08+08:00
 - [5-4 连续性方程与 KCL Equation of Continuity \& KCL](#5-4-连续性方程与-kcl-equation-of-continuity--kcl)
   - [5-4-1 电荷守恒与连续性方程](#5-4-1-电荷守恒与连续性方程)
   - [5-4-2 稳恒电流场](#5-4-2-稳恒电流场)
-- [5-5 功率损耗与焦耳定律 Power Dissipation \& Joule's Law](#5-5-功率损耗与焦耳定律-power-dissipation--joules-law)
+- [5-5 功率损耗与焦耳定律 Power Dissipation \& Joule's Law](#5-5-功率损耗与焦耳定律-power-dissipation-joule-s-law)
 - [5-6 电流密度的边界条件 Boundary Conditions for Current Density](#5-6-电流密度的边界条件-boundary-conditions-for-current-density)
   - [5-6-1 基本方程](#5-6-1-基本方程)
   - [5-6-2 一般边界条件](#5-6-2-一般边界条件)

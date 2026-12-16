@@ -100,10 +100,33 @@
   background: transparent;
 }
 
+.aya-nav-dropdown-item,
+.aya-nav-social-link {
+  transition:
+    background-color 0.16s var(--ease-ios-fade),
+    color 0.16s var(--ease-ios-fade),
+    transform 0.14s var(--ease-ios-press);
+}
+
 .aya-nav-tab:is(:hover, [aria-expanded="true"]),
-.aya-nav-dropdown-item[data-highlighted],
 .aya-nav-fallback-row .aya-glass-fallback:hover {
   background-color: color-mix(in srgb, var(--vp-c-text-1) 8%, transparent);
+}
+
+.aya-nav-dropdown-item:is(:hover, [data-highlighted]),
+.aya-nav-social-link:is(:hover, [data-highlighted]) {
+  background-color: color-mix(in srgb, var(--vp-c-text-1) 11%, transparent);
+}
+
+.dark .aya-nav-dropdown-item:is(:hover, [data-highlighted]),
+.dark .aya-nav-social-link:is(:hover, [data-highlighted]) {
+  background-color: color-mix(in srgb, var(--vp-c-text-1) 14%, transparent);
+}
+
+.aya-nav-dropdown-item:active,
+.aya-nav-social-link:active {
+  background-color: color-mix(in srgb, var(--vp-c-text-1) 17%, transparent);
+  transform: scale(0.98);
 }
 
 .aya-nav-tab[data-active],
@@ -112,6 +135,27 @@
   background-color: var(--aya-nav-active-bg);
   color: var(--aya-nav-active-text);
   text-decoration: none;
+}
+
+.aya-nav-dropdown-item[data-active]:is(:hover, [data-highlighted]) {
+  background-color: color-mix(in srgb, var(--aya-c-brand-blue, var(--vp-c-brand-1)) 26%, transparent);
+}
+
+.aya-nav-dropdown-item[data-active]:active {
+  background-color: color-mix(in srgb, var(--aya-c-brand-blue, var(--vp-c-brand-1)) 32%, transparent);
+  transform: scale(0.98);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aya-nav-dropdown-item,
+  .aya-nav-social-link {
+    transition: none;
+  }
+
+  .aya-nav-dropdown-item:active,
+  .aya-nav-social-link:active {
+    transform: none;
+  }
 }
 
 .aya-nav-tab[data-active]::after {

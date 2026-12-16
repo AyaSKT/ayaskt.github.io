@@ -24,8 +24,17 @@
           <p class="aya-comments-failed-title">评论暂时无法载入</p>
           <p class="aya-comments-failed-text">可能是当前网络访问不到 giscus.app 或 GitHub。</p>
           <div class="aya-comments-failed-actions">
-            <button type="button" class="aya-comments-button is-primary" @click="retry">重试</button>
-            <a class="aya-comments-button" :href="DISCUSSIONS_URL" target="_blank" rel="noopener noreferrer">在 GitHub 上查看</a>
+            <ReactIsland
+              :loader="loadFailedActions"
+              :component-props="{ discussionsUrl: DISCUSSIONS_URL, onRetry: retry }"
+            >
+              <template #fallback>
+                <div class="aya-comments-failed-fallback">
+                  <button type="button" class="aya-glass-fallback" @click="retry">重试</button>
+                  <a class="aya-glass-fallback" :href="DISCUSSIONS_URL" target="_blank" rel="noopener noreferrer">在 GitHub 上查看</a>
+                </div>
+              </template>
+            </ReactIsland>
           </div>
         </div>
 
@@ -73,6 +82,7 @@ const LOAD_TIMEOUT_MS = 15000
 const route = useRoute()
 const { isDark } = useData()
 const loadLinkButton = () => import('../react/LinkGlassButtonIsland')
+const loadFailedActions = () => import('../react/CommentFailedActionsIsland')
 
 const section = ref<HTMLElement | null>(null)
 const shouldMount = ref(false)
@@ -163,10 +173,6 @@ onBeforeUnmount(() => {
 
 <style scoped>
 .aya-comments {
-  /* 白字压在强调色上要有 4.5:1 的对比度：亮色把强调色压暗，暗色改用深色文字 */
-  --aya-comments-accent-fill: color-mix(in srgb, rgb(var(--aya-c-ui-accent-rgb)) 82%, #000);
-  --aya-comments-accent-text: var(--aya-comments-accent-fill);
-  --aya-comments-on-accent: #fff;
   --aya-comments-pad: 14px;
   --aya-comments-inner-radius: 12px;
   margin-top: 56px;
@@ -287,58 +293,19 @@ onBeforeUnmount(() => {
 
 .aya-comments-failed-actions {
   display: flex;
-  flex-wrap: wrap;
   justify-content: center;
-  gap: 10px;
   margin-top: 12px;
 }
 
-.aya-comments-button {
-  display: inline-flex;
-  align-items: center;
+.aya-comments-failed-fallback {
+  display: flex;
+  flex-wrap: wrap;
   justify-content: center;
-  min-height: 32px;
-  padding: 0 16px;
-  border: 0;
-  border-radius: 999px;
-  font: inherit;
-  font-size: 14px;
-  font-weight: 600;
+  gap: 10px;
+}
+
+.aya-comments-failed-fallback a {
   text-decoration: none;
-  color: var(--aya-comments-accent-text);
-  background: color-mix(in srgb, var(--vp-c-text-1) 8%, transparent);
-  cursor: pointer;
-  transition: opacity var(--dur-tap) var(--ease-ios-press);
-}
-
-.aya-comments-button.is-primary {
-  color: var(--aya-comments-on-accent);
-  background: var(--aya-comments-accent-fill);
-}
-
-.aya-comments-button:hover {
-  opacity: 0.85;
-}
-
-.aya-comments-button:active {
-  opacity: 0.6;
-}
-
-.aya-comments-button:focus-visible {
-  outline: 2px solid color-mix(in srgb, var(--aya-glass-focus-color, var(--vp-c-brand-1)) 75%, transparent);
-  outline-offset: 2px;
-}
-
-.dark .aya-comments {
-  --aya-comments-accent-fill: rgb(var(--aya-c-ui-accent-rgb));
-  --aya-comments-accent-text: rgb(var(--aya-c-ui-accent-rgb));
-  --aya-comments-on-accent: #1f2530;
-}
-
-@media (pointer: coarse) {
-  .aya-comments-button {
-    min-height: 44px;
-  }
 }
 
 @media (max-width: 639px) {

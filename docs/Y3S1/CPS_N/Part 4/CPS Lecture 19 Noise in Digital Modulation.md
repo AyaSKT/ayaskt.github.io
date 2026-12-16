@@ -6,7 +6,7 @@ author: Ayaskt
 
 ## 章节目录
 
-- [19-1 BER、SNR 与 AWGN BER, SNR and AWGN](#19-1-bersnr-与-awgn-ber-snr-and-awgn)
+- [19-1 BER、SNR 与 AWGN BER, SNR and AWGN](#19-1-ber、snr-与-awgn-ber-snr-and-awgn)
   - [19-1-1 比特误码率 Bit Error Rate](#19-1-1-比特误码率-bit-error-rate)
   - [19-1-2 数字通信中的 SNR Signal-to-Noise Ratio](#19-1-2-数字通信中的-snr-signal-to-noise-ratio)
   - [19-1-3 AWGN 信道 Additive White Gaussian Noise Channel](#19-1-3-awgn-信道-additive-white-gaussian-noise-channel)

@@ -34,7 +34,7 @@ test('glass controls drop the tint in dark mode and keep a light frost in light 
   const hook = read(`${theme}/react/useGlassTint.ts`)
   assert.match(hook, /return dark \? 0 : LIGHT_TINT/)
   assert.match(hook, /attributeFilter: \['class'\]/)
-  for (const file of ['NavMenuIsland', 'SocialLinksIsland', 'NavSearchButtonIsland', 'AppearanceButtonIsland', 'HamburgerButtonIsland', 'GlassSurfaceIsland']) {
+  for (const file of ['NavMenuIsland', 'SocialLinksIsland', 'NavSearchButtonIsland', 'AppearanceButtonIsland', 'HamburgerButtonIsland', 'GlassSurfaceIsland', 'CommentFailedActionsIsland']) {
     const source = read(`${theme}/react/${file}.tsx`)
     assert.match(source, /const tint = useGlassTint\(\)/, `${file} should read the theme tint`)
     assert.match(source, /tint=\{tint\}/, `${file} should pass the theme tint`)
@@ -74,14 +74,19 @@ test('MindMap controls sit on a liquid glass layer', () => {
   assert.match(read(`${theme}/react/GlassSurfaceIsland.tsx`), /<GlassLayer material="clear" tint=\{tint\}/)
 })
 
-test('nav glass uses a tint-only proxy band and GPU shader blur instead of 6 invisible backdrop-filter strips', () => {
+test('nav glass keeps 11.5px GPU frost blur with scroll-buffered band and fast frost pass', () => {
   const css = read(`${theme}/style/blur.css`)
+  const surface = read(`${theme}/style/surface.css`)
   const backdrop = read(`${theme}/components/nav/nav-glass-backdrop.ts`)
-  assert.match(read(`${theme}/components/nav/GlassNavBarMenu.vue`), /mountNavGlassBackdrop\(menu\.value\?\.closest\('\.VPNav'\)\)/, 'tint band lives outside the skipped .VPNavBar')
-  assert.match(css, /\.aya-nav-glass-backdrop \{[^}]*background: var\(--aya-nav-shadow-band-bg\)/)
-  assert.match(css, /\.aya-nav-glass-backdrop \{[^}]*backdrop-filter: none/)
-  assert.doesNotMatch(css, /\.aya-nav-glass-backdrop > span/, 'no invisible backdrop-filter proxy spans')
+  const layer = read(`${theme}/components/liquid-glass/glass-layer.tsx`)
+  const engine = read(`${theme}/components/liquid-glass/engine.ts`)
+  assert.doesNotMatch(css, /--aya-nav-shadow-band-bg/, 'progressive navbar shadow band is removed')
+  assert.doesNotMatch(surface, /--aya-nav-shadow-band-bg/, 'progressive navbar shadow band token is removed')
+  assert.doesNotMatch(css, /\.aya-nav-glass-backdrop/, 'no proxy backdrop strip needed without shadow tint')
   assert.match(backdrop, /NAV_GLASS_BLUR_PX = 11\.5/)
+  assert.match(layer, /SHARED_BAND_SLACK_AHEAD/)
+  assert.match(layer, /pinnedIn: EMPTY_REGION/)
+  assert.match(engine, /const FROST_PASS = \{ area: 12_000,/)
   for (const file of ['NavMenuIsland', 'SocialLinksIsland', 'NavSearchButtonIsland', 'AppearanceButtonIsland', 'HamburgerButtonIsland', 'ReadingModeButtonIsland', 'NavExtraIsland', 'OutlineMenuIsland']) {
     const source = read(`${theme}/react/${file}.tsx`)
     assert.match(source, /const blur = useNavGlassBlur\(\)/, `${file} should read the shared GPU nav blur`)
@@ -89,20 +94,32 @@ test('nav glass uses a tint-only proxy band and GPU shader blur instead of 6 inv
   }
 })
 
-test('dropdown panels use the nav bar glass: same tint and the blur it sees', () => {
+test('dropdown panels use transparent interactive liquid glass directly on Content', () => {
   const panel = read(`${theme}/react/GlassMenuPanel.tsx`)
-  assert.match(panel, /const tint = useGlassTint\(\)/)
-  assert.match(panel, /const blur = useNavGlassBlur\(\)/)
-  assert.match(panel, /<GlassLayer material="clear" tint=\{tint\} blur=\{blur\} swell=\{false\} \/>/)
+  assert.match(panel, /useGlassTint\(\)/)
+  assert.doesNotMatch(panel, /useNavGlassOptics|useNavGlassBlur/)
+  assert.match(panel, /clearBlur:\s*0/)
+  assert.match(panel, /clearBlurEdge:\s*0/)
+  assert.match(panel, /data-glass-host=""/)
+  assert.doesNotMatch(panel, /aya-glass-menu-surface/, 'glass layer mounts directly on Content so hover/click light and swell respond')
+  assert.doesNotMatch(panel, /swell=\{false\}/, 'dropdown glass should respond to hover and press')
+  assert.match(panel, /blur=\{0\}/)
+  assert.match(panel, /restHeight=/)
+  assert.match(panel, /pull=\{false\}/)
   assert.doesNotMatch(read(`${theme}/style/liquid-glass.css`), /\.aya-glass-menu-panel \{[^}]*box-shadow/, 'the glass draws its own rim and shadow, as on the bar')
 })
 
-test('comments sit on a solid content surface, only the header action is glass', () => {
+test('comments sit on a solid content surface, host action controls are liquid glass', () => {
   const comments = read(`${theme}/components/GiscusComment.vue`)
+  const failedActions = read(`${theme}/react/CommentFailedActionsIsland.tsx`)
   assert.match(comments, /<section ref="section" class="aya-comments"/)
   assert.doesNotMatch(comments, /data-glass-host|GlassSurfaceIsland|backdrop-filter/, 'the panel is content, not a control')
   assert.match(comments, /\.aya-comments-panel \{[^}]*background: var\(--aya-example-surface-bg\)/)
   assert.match(comments, /LinkGlassButtonIsland/)
+  assert.match(comments, /CommentFailedActionsIsland/)
+  assert.doesNotMatch(comments, /aya-comments-button/, 'failed-state actions use GlassButton instead of plain CSS buttons')
+  assert.match(failedActions, /<GlassButton[\s\S]*material="tinted"[\s\S]*重试/)
+  assert.match(failedActions, /<GlassButton[\s\S]*asChild[\s\S]*material="clear"[\s\S]*在 GitHub 上查看/)
   assert.match(comments, /emit-metadata="1"/)
   assert.match(comments, /event\.origin !== GISCUS_ORIGIN/)
   assert.match(comments, /state === 'failed'[\s\S]*role="alert"/)

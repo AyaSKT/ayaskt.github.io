@@ -53,7 +53,7 @@ lastUpdated: 2026-06-21T22:47:31+08:00
   - [17-6-1 镜像频率定义 Image Frequency Definition](#17-6-1-镜像频率定义-image-frequency-definition)
   - [17-6-2 镜像抑制 Image Rejection](#17-6-2-镜像抑制-image-rejection)
   - [17-6-3 外差频率例题 Heterodyne Examples](#17-6-3-外差频率例题-heterodyne-examples)
-- [17-7 噪声、灵敏度与 Friis 公式 Noise, Sensitivity and Friis Formula](#17-7-噪声灵敏度与-friis-公式-noise-sensitivity-and-friis-formula)
+- [17-7 噪声、灵敏度与 Friis 公式 Noise, Sensitivity and Friis Formula](#17-7-噪声、灵敏度与-friis-公式-noise-sensitivity-and-friis-formula)
   - [17-7-1 热噪声与噪声底 Thermal Noise and Noise Floor](#17-7-1-热噪声与噪声底-thermal-noise-and-noise-floor)
   - [17-7-2 灵敏度与动态范围 Sensitivity and Dynamic Range](#17-7-2-灵敏度与动态范围-sensitivity-and-dynamic-range)
   - [17-7-3 噪声因子与噪声系数 Noise Factor and Noise Figure](#17-7-3-噪声因子与噪声系数-noise-factor-and-noise-figure)

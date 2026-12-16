@@ -111,6 +111,8 @@ export function customEnhanceApp({ app, router }: EnhanceAppContext) {
 
 Liquid Glass 上游组件位于 `theme/components/liquid-glass/`。通过组件公开的 props、`className` 和 `--glass-tint` 定制外观，键盘焦点使用 `aya-glass-focus`。Tailwind 类名扫描覆盖 `theme/react/` 和 Liquid Glass 组件目录。
 
+玻璃渲染器在首次挂载时选择一次。WebGL2 不可用、浏览器报告严重性能问题或上下文丢失时，当前文档改用 CSS 毛玻璃，保留底色、边缘高光和交互，停用实时折射。可在页面地址后加 `?glass=css`（已有查询参数时用 `&glass=css`）并重新加载，跳过 WebGL 初始化。此设置随站内单页导航保留，不写入本地存储。去掉参数后刷新即可重新检测。可在开发者工具检查 `html[data-glass-renderer="css"]` 确认回退是否生效。
+
 ---
 
 ## 2. 动画接口

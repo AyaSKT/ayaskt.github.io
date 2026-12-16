@@ -102,17 +102,12 @@ test('switching courses defocuses the sidebar as well', async () => {
   await withPage({ viewport: { width: 1440, height: 900 } }, async page => {
     await page.goto(base + course)
     await page.waitForFunction(() => document.documentElement.getAttribute('data-doc-orbit') === 'idle')
-    const href = await page.evaluate(() => {
-      const link = [...document.querySelectorAll('.VPNavBarMenu a[href]')]
-        .find(a => /\/Y\dS\d\//.test(a.pathname) && !a.pathname.startsWith('/Y3S2/CCD/'))
-      return link?.href
-    })
-    assert.ok(href, 'another course link exists in the nav')
+    // Course choices mount only while the glass menu is open. Exercise the
+    // actual menu action and wait for the destination before checking idle.
+    await page.getByRole('button', { name: '第三学年' }).first().click()
     await page.evaluate(() => { window.orbitEvents = [] })
-    await page.evaluate((target) => {
-      const link = [...document.querySelectorAll('.VPNavBarMenu a[href]')].find(a => a.href === target)
-      link.click()
-    }, href)
+    await page.getByRole('menuitem', { name: /数字信号处理/ }).first().click()
+    await page.waitForURL(/\/Y3S2\/DSP\/DSP-README(?:\.html)?$/)
     await page.waitForFunction(() => document.documentElement.getAttribute('data-doc-orbit') === 'idle', null, { timeout: 5000 })
     await page.waitForTimeout(400)
     const state = await page.evaluate(() => {

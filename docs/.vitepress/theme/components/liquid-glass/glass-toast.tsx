@@ -246,12 +246,16 @@ function useFollow() {
   const state = useRef({ running: false, still: 0, release: null as (() => void) | null })
   useEffect(() => () => state.current.release?.(), [])
   return (host: HTMLElement | null) => {
+    // Without a frame driver no follow-up pass will prune disconnected nodes.
+    const engine = getGlassEngine()
+    if (!engine) {
+      hosts.current.clear()
+      return
+    }
     if (host) hosts.current.add(host)
     const s = state.current
     s.still = 0
     if (s.running) return
-    const engine = getGlassEngine()
-    if (!engine) return
     s.running = true
     s.release = engine.drive((dt) => {
       let moved = false

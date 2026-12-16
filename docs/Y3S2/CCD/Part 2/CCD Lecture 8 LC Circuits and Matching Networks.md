@@ -32,7 +32,7 @@ lastUpdated: 2026-06-12T01:40:38+08:00
 - [8-2 阻抗匹配 Impedance Matching](#8-2-阻抗匹配-impedance-matching)
   - [8-2-1 串并联等效转换 Series to Parallel Conversion](#8-2-1-串并联等效转换-series-to-parallel-conversion)
   - [8-2-2 最大功率传输 Maximum Power Transfer](#8-2-2-最大功率传输-maximum-power-transfer)
-  - [8-2-3 反射系数、回波损耗与失配损耗 Reflection Coefficient, Return Loss and Mismatch Loss](#8-2-3-反射系数回波损耗与失配损耗-reflection-coefficient-return-loss-and-mismatch-loss)
+  - [8-2-3 反射系数、回波损耗与失配损耗 Reflection Coefficient, Return Loss and Mismatch Loss](#8-2-3-反射系数、回波损耗与失配损耗-reflection-coefficient-return-loss-and-mismatch-loss)
   - [8-2-4 匹配网络 Matching Networks](#8-2-4-匹配网络-matching-networks)
 - [8-3 例题 Exercises](#8-3-例题-exercises)
 - [Summary](#summary)

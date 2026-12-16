@@ -30,7 +30,7 @@
   - [3-2-2 联合熵 Joint Entropy](#3-2-2-联合熵-joint-entropy)
   - [3-2-2 条件熵 Conditional Entropy](#3-2-2-条件熵-conditional-entropy)
 - [3-3 熵的性质 Properties of Entropy](#3-3-熵的性质-properties-of-entropy)
-  - [3-3-1 非负性、对称性与确定性 Non-negative, Symmetric, Certainty](#3-3-1-非负性对称性与确定性-non-negative-symmetric-certainty)
+  - [3-3-1 非负性、对称性与确定性 Non-negative, Symmetric, Certainty](#3-3-1-非负性、对称性与确定性-non-negative-symmetric-certainty)
   - [3-3-2 离散信源熵 Entropy of Discrete Info. Source](#3-3-2-离散信源熵-entropy-of-discrete-info-source)
   - [3-3-3 离散信源的最大熵 Maximum Entropy of Discrete Source](#3-3-3-离散信源的最大熵-maximum-entropy-of-discrete-source)
   - [3-3-4 熵的可扩展性 The Entropy is Extendable](#3-3-4-熵的可扩展性-the-entropy-is-extendable)

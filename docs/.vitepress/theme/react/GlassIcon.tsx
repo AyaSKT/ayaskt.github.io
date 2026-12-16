@@ -15,6 +15,7 @@ const paths = {
   download: 'M12 3v12m-4-4 4 4 4-4M5 16v4a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-4',
   arrow: 'M4 12h15m-6-6 6 6-6 6',
   outline: 'M9 6h11M9 12h11M12 18h8M4 6h1M4 12h1M7 18h1',
+  refresh: 'M21 12a9 9 0 1 1-2.64-6.36L21 8m0-5v5h-5',
 }
 
 export default function GlassIcon({ name, ...props }: SVGProps<SVGSVGElement> & { name: keyof typeof paths }) {

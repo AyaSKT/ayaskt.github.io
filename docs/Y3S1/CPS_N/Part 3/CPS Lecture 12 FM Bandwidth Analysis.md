@@ -18,10 +18,10 @@ author: Ayaskt
 - [12-4 单音 FM 与 Bessel 展开 Single-Tone FM and Bessel Expansion](#12-4-单音-fm-与-bessel-展开-single-tone-fm-and-bessel-expansion)
   - [12-4-1 单音 FM 模型 Single-Tone FM Model](#12-4-1-单音-fm-模型-single-tone-fm-model)
   - [12-4-2 Bessel 边带 Bessel Sidebands](#12-4-2-bessel-边带-bessel-sidebands)
-- [12-5 宽带 FM 与 Carson 法则 Wideband FM and Carson's Rule](#12-5-宽带-fm-与-carson-法则-wideband-fm-and-carsons-rule)
+- [12-5 宽带 FM 与 Carson 法则 Wideband FM and Carson's Rule](#12-5-宽带-fm-与-carson-法则-wideband-fm-and-carson-s-rule)
   - [12-5-1 阶梯近似 Staircase Approximation](#12-5-1-阶梯近似-staircase-approximation)
   - [12-5-2 频谱范围估计 Spectrum Range Estimate](#12-5-2-频谱范围估计-spectrum-range-estimate)
-  - [12-5-3 Carson 法则 Carson's Rule](#12-5-3-carson-法则-carsons-rule)
+  - [12-5-3 Carson 法则 Carson's Rule](#12-5-3-carson-法则-carson-s-rule)
 
 ## 12-1 FM 带宽为什么难分析 Why FM Bandwidth Is Hard to Analyze
 

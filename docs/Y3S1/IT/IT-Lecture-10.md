@@ -31,7 +31,7 @@
   - [10-2-3 指数分布 Exponential Distribution](#10-2-3-指数分布-exponential-distribution)
   - [10-2-4 多维连续信源 Multidimensional Continuous Source](#10-2-4-多维连续信源-multidimensional-continuous-source)
 - [10-3 微分熵性质与最大熵 Properties and Maximum Entropy](#10-3-微分熵性质与最大熵-properties-and-maximum-entropy)
-  - [10-3-1 联合、条件与互信息 Joint, Conditional and Mutual Information](#10-3-1-联合条件与互信息-joint-conditional-and-mutual-information)
+  - [10-3-1 联合、条件与互信息 Joint, Conditional and Mutual Information](#10-3-1-联合、条件与互信息-joint-conditional-and-mutual-information)
   - [10-3-2 微分熵的性质 Properties of Differential Entropy](#10-3-2-微分熵的性质-properties-of-differential-entropy)
   - [10-3-3 最大熵结论 Maximum Entropy Results](#10-3-3-最大熵结论-maximum-entropy-results)
 - [10-4 连续信道容量 Continuous Channel Capacity](#10-4-连续信道容量-continuous-channel-capacity)

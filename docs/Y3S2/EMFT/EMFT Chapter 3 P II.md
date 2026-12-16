@@ -38,7 +38,7 @@ lastUpdated: 2026-04-04T16:23:47+08:00
   - [3-7-1 电介质的结构与极化现象 Polarization Phenomenon](#3-7-1-电介质的结构与极化现象-polarization-phenomenon)
   - [3-7-2 电极化强度 Polarization Intensity](#3-7-2-电极化强度-polarization-intensity)
   - [3-7-3 束缚电荷分布](#3-7-3-束缚电荷分布)
-- [3-8 电通量密度（电位移矢量）与介电常数 Electric Flux Density \& Dielectric Constant](#3-8-电通量密度电位移矢量与介电常数-electric-flux-density--dielectric-constant)
+- [3-8 电通量密度（电位移矢量）与介电常数 Electric Flux Density \& Dielectric Constant](#3-8-电通量密度-电位移矢量-与介电常数-electric-flux-density-dielectric-constant)
   - [3-8-1 电通量密度 / 电位移矢量 Electric Flux Density / Electric Displacement Vector](#3-8-1-电通量密度--电位移矢量-electric-flux-density--electric-displacement-vector)
   - [3-8-2 介电常数 Dielectric Constant](#3-8-2-介电常数-dielectric-constant)
   - [3-8-3 静电场的介质问题](#3-8-3-静电场的介质问题)

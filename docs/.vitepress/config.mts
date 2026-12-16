@@ -510,10 +510,10 @@ const timelineGeneratorPath = path.resolve(docsRoot, '../scripts/generate-timeli
 const localEditorApiPrefix = '/__local-editor__'
 const localEditorMaxBodyBytes = 16 * 1024 * 1024
 const isDevCommand = process.argv.includes('dev') || process.argv.includes('serve')
-const uestcIcon = fs.readFileSync(
-  path.resolve(__dirname, '../Index-assets/logos/UESTC.svg'),
-  'utf-8'
-).replace(/^<\?xml[^?]*\?>\s*/i, '')
+// 与 defineConfig 里的 base 使用同一个值。仅引用本地可信静态资源。
+const siteBase = '/'
+const crestHref = `${siteBase}icons/uestc.svg`
+const uestcIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><image href="${crestHref}" width="20" height="20" preserveAspectRatio="xMidYMid meet"/></svg>`
 
 interface LocalEditorPathResult {
   ok: boolean
@@ -1557,22 +1557,6 @@ function registerMarkdownImageDimensions(md: any) {
   }
 }
 
-const rControl = /[\u0000-\u001f]/g
-const rSpecial = /[\s~`!@#$%^&*()\-_+=[\]{}|\\;:"'“”‘’<>,.?/]+/g
-const rCombining = /[\u0300-\u036F]/g
-
-function slugify(str: string) {
-  return str
-    .normalize('NFKD')
-    .replace(rCombining, '')
-    .replace(rControl, '')
-    .replace(rSpecial, '-')
-    .replace(/-{2,}/g, '-')
-    .replace(/^-+|-+$/g, '')
-    .replace(/^(\d)/, '_$1')
-    .toLowerCase()
-}
-
 function escapeHtml(text: string) {
   return text
     .replace(/&/g, '&amp;')
@@ -1581,81 +1565,127 @@ function escapeHtml(text: string) {
     .replace(/"/g, '&quot;')
 }
 
-function stripFrontmatter(src: string) {
-  if (!src.startsWith('---')) return { body: src, frontmatter: '' }
-
-  const end = src.indexOf('\n---', 3)
-  if (end === -1) return { body: src, frontmatter: '' }
-
-  const frontmatterEnd = src.indexOf('\n', end + 4)
-  return {
-    frontmatter: src.slice(3, end),
-    body: frontmatterEnd === -1 ? '' : src.slice(frontmatterEnd + 1),
-  }
-}
-
-function stripMarkdownForSearch(value: string) {
+function cleanSearchText(value: string) {
   return value
-    .replace(/!\[([^\]]*)\]\([^)]*\)/g, '$1 ')
-    .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
-    .replace(/`([^`]+)`/g, '$1')
-    .replace(/<[^>]+>/g, ' ')
     .replace(/\\([\\`*{}\[\]()#+\-.!_>])/g, '$1')
     .replace(/[*_~|>$#:[\]{}()]/g, ' ')
     .replace(/\s+/g, ' ')
     .trim()
 }
 
-function renderSearchHtml(src: string) {
-  const { body, frontmatter } = stripFrontmatter(src)
-  if (/^\s*search:\s*false\s*$/m.test(frontmatter)) return ''
+function extractInlineTextForSearch(token: any, isHeading = false): string {
+  const children = token?.children
+  if (!Array.isArray(children) || children.length === 0) {
+    return typeof token?.content === 'string' ? token.content.replace(/\s+/g, ' ').trim() : ''
+  }
 
-  const slugCounts = new Map<string, number>()
-  const sections: { level: number; title: string; anchor: string; text: string[] }[] = []
-  let current: (typeof sections)[number] | undefined
-  let inFence = false
+  const parts: string[] = []
+  let inHeaderAnchor = false
 
-  for (const rawLine of body.split(/\r?\n/)) {
-    const line = rawLine.trim()
-    if (/^```|^~~~/.test(line)) {
-      inFence = !inFence
-      continue
-    }
-    if (inFence || !line || /^:::\s*$|^:::\s+\w+/.test(line)) continue
-
-    const heading = /^(#{1,6})\s+(.+?)(?:\s+#+)?$/.exec(line)
-    if (heading) {
-      const title = stripMarkdownForSearch(heading[2])
-      const base = slugify(title)
-      const count = slugCounts.get(base) ?? 0
-      slugCounts.set(base, count + 1)
-      current = {
-        level: heading[1].length,
-        title,
-        anchor: count === 0 ? base : `${base}-${count}`,
-        text: [],
+  for (const child of children) {
+    if (isHeading && child.type === 'link_open') {
+      const cls = child.attrGet?.('class') || ''
+      if (cls.split(/\s+/).includes('header-anchor')) {
+        inHeaderAnchor = true
+        continue
       }
-      sections.push(current)
+    }
+    if (inHeaderAnchor) {
+      if (child.type === 'link_close') inHeaderAnchor = false
       continue
     }
 
-    if (!current) continue
-    const text = stripMarkdownForSearch(line)
-    if (text) current.text.push(text)
+    if (child.type === 'text' || child.type === 'code_inline') {
+      parts.push(child.content)
+    } else if (child.type === 'softbreak' || child.type === 'hardbreak') {
+      parts.push(' ')
+    } else if (child.type === 'html_inline') {
+      if (/^<br\b/i.test(child.content)) parts.push(' ')
+    } else if (child.type === 'image') {
+      const alt = child.content || child.attrGet?.('alt') || ''
+      if (alt) parts.push(' ', alt, ' ')
+    } else if (child.type === 'math_inline') {
+      if (child.content) parts.push(' ', cleanSearchText(child.content), ' ')
+    }
+  }
+
+  return parts.join('').replace(/\s+/g, ' ').trim()
+}
+
+export function renderSearchHtml(
+  src: string,
+  env: Record<string, any> = {},
+  md?: { parse: (src: string, env?: any) => any[] },
+) {
+  if (!md) return ''
+
+  const tokens = md.parse(src, env)
+  if (env?.frontmatter?.search === false) return ''
+
+  const sections: {
+    level: number
+    title: string
+    anchor: string
+    text: string[]
+    hasComponentBody: boolean
+  }[] = []
+  let current: (typeof sections)[number] | undefined
+  let inHeading = false
+
+  for (let i = 0; i < tokens.length; i++) {
+    const token = tokens[i]
+    if (token.type === 'heading_open') {
+      inHeading = true
+      const level = Number.parseInt(String(token.tag || '').slice(1), 10) || 1
+      const anchor = token.attrGet?.('id') ?? ''
+      const inlineToken = tokens[i + 1]
+      const title =
+        inlineToken?.type === 'inline' ? extractInlineTextForSearch(inlineToken, true) : ''
+      current = { level, title, anchor, text: [], hasComponentBody: false }
+      sections.push(current)
+      if (inlineToken?.type === 'inline') i++
+      continue
+    }
+    if (token.type === 'heading_close') {
+      inHeading = false
+      continue
+    }
+    if (inHeading || !current) continue
+    if (token.type === 'fence' || token.type === 'code_block') continue
+
+    if (token.type === 'inline') {
+      const text = cleanSearchText(extractInlineTextForSearch(token, false))
+      if (text) current.text.push(text)
+    } else if (token.type === 'math_block') {
+      const text = cleanSearchText(token.content || '')
+      if (text) current.text.push(text)
+    } else if (token.type === 'html_block') {
+      const raw = token.content || ''
+      const trimmed = raw.trim()
+      if (!/^<(?:DocMeta|script|style)\b/i.test(trimmed)) {
+        const text = cleanSearchText(raw.replace(/<[^>]+>/g, ' '))
+        if (text) {
+          current.text.push(text)
+        } else if (/<(?:CourseIndex|LyricCard|LyricCover|SongCard|MindMap)\b/.test(raw)) {
+          current.hasComponentBody = true
+        }
+      }
+    }
   }
 
   return sections
-    .filter((section) => section.title && section.text.length)
+    .filter((section) => section.title && (section.text.length > 0 || section.hasComponentBody))
     .map((section) => {
       const level = Math.min(Math.max(section.level, 1), 6)
-      return `<h${level}>${escapeHtml(section.title)}<a href="#${section.anchor}" class="header-anchor"></a></h${level}>\n<p>${escapeHtml(section.text.join(' '))}</p>`
+      const body = section.text.length > 0 ? section.text.join(' ') : section.title
+      return `<h${level}>${escapeHtml(section.title)}<a href="#${escapeHtml(section.anchor)}" class="header-anchor"></a></h${level}>\n<p>${escapeHtml(body)}</p>`
     })
     .join('\n')
 }
 
 // https://vitepress.dev/reference/site-config
 export default defineConfig({
-
+  base: siteBase,
 
   title: "Ayaskt 工作站 | 祝你幸福",
   description: "个人博客 / 资源汇总",
@@ -1664,6 +1694,9 @@ export default defineConfig({
     'superpowers/**/*.md',
   ],
   buildConcurrency: 4,
+  // A visible sidebar can otherwise preload a whole course of MathJax-heavy modules.
+  // The theme still warms the destination on pointer or keyboard intent.
+  router: { prefetchLinks: false },
 
   // 所有页面写盘后，把 dist 里的 PNG / JPG / GIF 转成 WebP 并改写引用
   async buildEnd(siteConfig) {
@@ -2416,7 +2449,7 @@ export default defineConfig({
           provider: 'local',
           options: {
             detailedView: false,
-            _render: (src) => renderSearchHtml(src),
+            _render: (src, env, md) => renderSearchHtml(src, env, md),
           },
         }
   },

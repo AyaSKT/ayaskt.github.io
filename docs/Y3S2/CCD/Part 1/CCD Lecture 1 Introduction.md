@@ -20,7 +20,7 @@ lastUpdated: 2026-05-26T16:58:59+08:00
 
 - [章节目录](#章节目录)
 - [1-1 电子通信系统 Electronic Communication System](#1-1-电子通信系统-electronic-communication-system)
-- [1-2 发射机、信道与接收机 Transmitter, Channel and Receiver](#1-2-发射机信道与接收机-transmitter-channel-and-receiver)
+- [1-2 发射机、信道与接收机 Transmitter, Channel and Receiver](#1-2-发射机、信道与接收机-transmitter-channel-and-receiver)
   - [1-2-1 发射机 Transmitter](#1-2-1-发射机-transmitter)
   - [1-2-2 信道 Channel](#1-2-2-信道-channel)
   - [1-2-3 接收机 Receiver](#1-2-3-接收机-receiver)

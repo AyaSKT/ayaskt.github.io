@@ -43,7 +43,7 @@ export default {
     const { app, router } = ctx
     // Solution 折叠功能
     setupSolutionCollapse(router)
-    setupLinkWarmup(router)
+    setupLinkWarmup()
     setupOverscrollBounce()
 
     app.component('Confetti' , defineAsyncComponent(() => import('./components/confetti.vue')))
