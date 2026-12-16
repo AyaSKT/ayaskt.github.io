@@ -1,0 +1,56 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Icon from '../components/Icon.astro';
+import MonetSwatches from '../components/MonetSwatches.astro';
+import ColorInspector from '../components/lab/ColorInspector.astro';
+import TypeSpecimen from '../components/lab/TypeSpecimen.astro';
+import ShapePlayground from '../components/lab/ShapePlayground.astro';
+import SpringRace from '../components/lab/SpringRace.astro';
+import ComponentGallery from '../components/lab/ComponentGallery.astro';
+import GlassLabHeroActions from '../components/md3-glass/GlassLabHeroActions';
+import GlassLabThemeControls from '../components/md3-glass/GlassLabThemeControls';
+import GlassLabAnchorNav from '../components/md3-glass/GlassLabAnchorNav';
+import '../styles/lab/base.css';
+---
+
+<BaseLayout
+  title="M3 实验室"
+  description="Material 3 Expressive 实验室：48 个实时莫奈语义色、15 档 Noto CJK 排版标尺、有机形变体验台、5 轨物理弹簧竞速与完整组件画廊。"
+  breadcrumb={[{ label: '实验室' }]}
+>
+  <div class="lab-page" data-lab-page>
+    <header class="lab-hero">
+      <div class="lab-hero-copy">
+        <span class="lab-hero-label"><Icon name="science" size={17} />M3 Expressive Lab</span>
+        <h1 class="lab-hero-title">看见色彩、<em>形变</em><br />与弹簧。</h1>
+        <p class="lab-hero-lead">
+          48 个实时莫奈语义色、15 档 Noto CJK 排版标尺、有机形变体验台、5 轨物理弹簧竞速与完整组件画廊，
+          全部跑在同一个自托管主题引擎与同一套语义令牌之上。
+        </p>
+        <GlassLabHeroActions client:load />
+      </div>
+
+      <div class="lab-hero-controls" role="group" aria-label="莫奈主题实时切换">
+        <div class="lab-control-group">
+          <span class="lab-control-label">种子色板</span>
+          <MonetSwatches compact />
+        </div>
+        <GlassLabThemeControls client:load />
+      </div>
+    </header>
+
+    <nav class="lab-anchors" aria-label="实验室展台">
+      <GlassLabAnchorNav client:load />
+    </nav>
+
+    <ColorInspector />
+    <TypeSpecimen />
+    <ShapePlayground />
+    <SpringRace />
+    <ComponentGallery />
+  </div>
+
+  <script>
+    import '../scripts/lab/index';
+  </script>
+</BaseLayout>

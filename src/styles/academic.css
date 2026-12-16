@@ -1,0 +1,399 @@
+@layer md3 {
+/* 学术容器：定义 / 题目 / 解答共用无描边 tonal 底，层级只靠排版、胶囊与形状区分。 */
+
+.md3-academic {
+  margin-block: 1.25rem;
+  border-radius: var(--md-sys-shape-corner-extra-large);
+  overflow: hidden;
+}
+@media (max-width: 639px) {
+  .md3-academic { border-radius: var(--md-sys-shape-corner-large-increased); }
+}
+
+.md3-academic__header {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  padding: 14px 20px 12px;
+}
+/* 头部只有类型胶囊与标题，横向排布由 flex 的换行与间距统一控制。 */
+.md3-academic__kicker-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-inline-size: 0;
+}
+.md3-academic__kicker {
+  color: var(--md-sys-color-on-surface-variant);
+  font-family: var(--md-sys-typescale-font-mono);
+  font-size: .66rem;
+  font-weight: 700;
+  letter-spacing: .12em;
+}
+.md3-academic__kind {
+  padding: 2px 10px;
+  border-radius: var(--md-sys-shape-corner-full);
+  background: var(--md-sys-color-primary);
+  color: var(--md-sys-color-on-primary);
+  font-size: .72rem;
+  font-weight: 720;
+  white-space: nowrap;
+}
+.md3-academic__title { margin: 0; font-family: var(--md-sys-typescale-font-editorial); font-weight: var(--md-sys-typescale-weight-editorial-title); line-height: 1.42; }
+.md3-academic__body {
+  padding: 10px 20px 16px;
+  font-weight: var(--md-sys-typescale-weight-editorial-body);
+}
+/* 题干与解答正文同用 Editorial 衬线；定义块的衬线沿用下方既有规则。 */
+[data-academic='stem'] > .md3-academic__body,
+details.md3-details.md3-academic[data-academic='solution'] > .md3-academic__body {
+  font-family: var(--md-sys-typescale-font-editorial);
+}
+.md3-academic__body > :first-child { margin-block-start: 0; }
+.md3-academic__body > :last-child { margin-block-end: 0; }
+
+/* 定义块：主色柔光底 + 左侧 4px 主色竖轨，标题与正文换衬线体，读作术语卡。 */
+[data-academic='definition'] {
+  position: relative;
+  background: color-mix(in srgb, var(--md-sys-color-primary-container) 40%, var(--md-sys-color-surface-container-low));
+}
+[data-academic='definition']::before {
+  position: absolute;
+  inset-block: 16px;
+  inset-inline-start: 12px;
+  inline-size: 4px;
+  border-radius: var(--md-sys-shape-corner-full);
+  background: var(--md-sys-color-primary);
+  content: '';
+}
+[data-academic='definition'] > .md3-academic__header,
+[data-academic='definition'] > .md3-academic__body { padding-inline-start: 28px; }
+/* 英文全大写胶囊的字面宽度小于中文，收一点字距并放宽内边距，与标题的间距更协调。 */
+[data-academic='definition'] > .md3-academic__header .md3-academic__kind {
+  padding-inline: 11px;
+  letter-spacing: .06em;
+}
+[data-academic='definition'] > .md3-academic__header .md3-academic__title,
+[data-academic='definition'] > .md3-academic__body { font-family: var(--md-sys-typescale-font-editorial); }
+
+/*
+ * 题目块：surface-container-low 打底，顶部 96px 铺一层 secondary 柔光渐变，
+ * 读作被顶光推起来的雕塑面；题号胶囊推到行尾，等宽数字对齐。
+ */
+[data-academic='stem'] {
+  background-color: var(--md-sys-color-surface-container-low);
+  background-image: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--md-sys-color-secondary-container) 34%, var(--md-sys-color-surface-container-low)) 0%,
+    var(--md-sys-color-surface-container-low) 96px
+  );
+}
+/* 题干头部改与正文同宽的水平内边距，胶囊左缘与题干首行对齐成一条竖线。 */
+[data-academic='stem'] > .md3-academic__header { padding-inline: 24px; }
+[data-academic='stem'] > .md3-academic__header .md3-academic__kind {
+  background: var(--md-sys-color-secondary-container);
+  color: var(--md-sys-color-on-secondary-container);
+}
+[data-academic='stem'] > .md3-academic__header .md3-academic__label {
+  margin-inline-start: auto;
+  padding: 3px 12px;
+  border-radius: var(--md-sys-shape-corner-full);
+  background: var(--md-sys-color-primary-container);
+  color: var(--md-sys-color-on-primary-container);
+  font-family: var(--md-sys-typescale-font-mono);
+  font-size: .74rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+[data-academic='stem'] > .md3-academic__body { padding: 6px 24px 20px; }
+
+/* 题干与紧随其后的解答读作一组：只留 4px 细缝，相贴的两边收成 10px 圆角。 */
+[data-academic='stem']:has(+ [data-academic='solution']) {
+  border-end-start-radius: 10px;
+  border-end-end-radius: 10px;
+  margin-block-end: 4px;
+}
+[data-academic='stem'] + [data-academic='solution'] {
+  border-start-start-radius: 10px;
+  border-start-end-radius: 10px;
+  margin-block-start: 4px;
+}
+
+/* 解答块：默认折叠的 details。闭态是 tertiary 与 surface 的中性调，悬停整卡提亮一档。 */
+details.md3-details.md3-academic[data-academic='solution'] {
+  background: color-mix(in srgb, var(--md-sys-color-tertiary-container) 48%, var(--md-sys-color-surface-container));
+  transition: background 170ms var(--md-sys-motion-easing-standard);
+}
+@media (hover: hover) {
+  details.md3-details.md3-academic[data-academic='solution']:hover {
+    background: color-mix(in srgb, var(--md-sys-color-tertiary-container) 64%, var(--md-sys-color-surface-container));
+  }
+}
+details.md3-details.md3-academic[data-academic='solution'] > summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-block: 0;
+  padding: 10px 14px 10px 12px;
+  border-radius: inherit;
+  background: transparent;
+}
+details.md3-details.md3-academic[data-academic='solution'][open] > summary {
+  border-end-start-radius: var(--md-sys-shape-corner-medium);
+  border-end-end-radius: var(--md-sys-shape-corner-medium);
+}
+details.md3-details.md3-academic[data-academic='solution'] > summary .md3-academic__summary-text {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  min-inline-size: 0;
+}
+details.md3-details.md3-academic[data-academic='solution'] > summary .md3-academic__kind {
+  background: var(--md-sys-color-tertiary-container);
+  color: var(--md-sys-color-on-tertiary-container);
+}
+
+/* 折叠徽标：闭态实心圆形，展开时形变成圆角方并翻转箭头，两个属性共用同一档弹簧。 */
+details.md3-details.md3-academic[data-academic='solution'] > summary .md3-academic__morph-badge {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  inline-size: 32px;
+  block-size: 32px;
+  border-radius: 9999px;
+  background: var(--md-sys-color-tertiary);
+  color: var(--md-sys-color-on-tertiary);
+  transition: border-radius var(--md3-fast-spring);
+}
+details.md3-details.md3-academic[data-academic='solution'] > summary .md3-academic__morph-badge svg {
+  inline-size: 20px;
+  block-size: 20px;
+  transition: rotate var(--md3-fast-spring);
+}
+details.md3-details.md3-academic[data-academic='solution'][open] > summary .md3-academic__morph-badge { border-radius: 11px; }
+details.md3-details.md3-academic[data-academic='solution'][open] > summary .md3-academic__morph-badge svg { rotate: 180deg; }
+
+/* 状态胶囊：留空 span，文案由 ::before 依 [open] 切换；闭合态是一枚最低面底色的柔胶囊。 */
+details.md3-details.md3-academic[data-academic='solution'] > summary .md3-academic__state-pill {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  margin-inline-start: auto;
+  padding: 4px 12px;
+  border-radius: 9999px;
+  background: var(--md-sys-color-surface-container-lowest);
+  color: var(--md-sys-color-on-surface-variant);
+  font-size: .74rem;
+  font-weight: 650;
+  white-space: nowrap;
+  transition: background 170ms var(--md-sys-motion-easing-standard),
+    color 170ms var(--md-sys-motion-easing-standard);
+}
+details.md3-details.md3-academic[data-academic='solution'] > summary .md3-academic__state-pill::before { content: '展开解答'; }
+details.md3-details.md3-academic[data-academic='solution'][open] > summary .md3-academic__state-pill {
+  background: var(--md-sys-color-tertiary-container);
+  color: var(--md-sys-color-on-tertiary-container);
+}
+details.md3-details.md3-academic[data-academic='solution'][open] > summary .md3-academic__state-pill::before { content: '收起解答'; }
+
+/* 展开内容：一张内嵌推导纸张，左侧 3px tertiary 圆角导引轨；正文再往外让出一行。 */
+details.md3-details.md3-academic[data-academic='solution'] > .md3-academic__body {
+  position: relative;
+  margin: 2px 10px 10px;
+  padding: 18px 22px 20px 30px;
+  border-radius: 18px;
+  background: var(--md-sys-color-surface-container-lowest);
+}
+details.md3-details.md3-academic[data-academic='solution'] > .md3-academic__body::before {
+  position: absolute;
+  inset-block: 18px 20px;
+  inset-inline-start: 13px;
+  inline-size: 3px;
+  border-radius: var(--md-sys-shape-corner-full);
+  background: var(--md-sys-color-tertiary);
+  content: '';
+}
+@supports selector(::details-content) {
+  details.md3-details.md3-academic[data-academic='solution']::details-content {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows var(--md3-spring), content-visibility var(--md3-spring) allow-discrete;
+  }
+  details.md3-details.md3-academic[data-academic='solution'][open]::details-content {
+    grid-template-rows: 1fr;
+    content-visibility: visible;
+  }
+  details.md3-details.md3-academic[data-academic='solution'] > .md3-academic__body {
+    min-block-size: 0;
+    overflow: hidden;
+  }
+}
+
+/*
+ * 例题选项：题干是 surface-container-low，选项反转到最低一级 surface-container-lowest，
+ * 读作嵌进去的一组卡片；窄屏自动落成一列。
+ */
+.example-options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  gap: 10px;
+  margin-block: 1rem;
+}
+ol.example-options {
+  padding-inline-start: 0;
+  list-style: none;
+  counter-reset: example-opt;
+}
+.example-option,
+.example-options > li {
+  padding: 10px 14px;
+  border: 0;
+  border-radius: 16px;
+  background: var(--md-sys-color-surface-container-lowest);
+  transition: background 160ms var(--md-sys-motion-easing-standard), translate var(--md3-fast-spring);
+}
+@media (hover: hover) {
+  .example-option:hover,
+  .example-options > li:hover {
+    background: color-mix(in srgb, var(--md-sys-color-secondary-container) 35%, var(--md-sys-color-surface-container-lowest));
+    translate: 0 -1px;
+  }
+}
+.example-options > li + li { margin-block-start: 0; }
+
+/* 选项序号：`type="A"` 只在部分浏览器里表现为字母，这里统一由 24px 字母圆标输出 A/B/C/D。 */
+ol.example-options > li {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: start;
+  gap: 10px;
+}
+ol.example-options > li::before {
+  display: inline-grid;
+  place-items: center;
+  inline-size: 24px;
+  block-size: 24px;
+  border-radius: var(--md-sys-shape-corner-full);
+  background: var(--md-sys-color-secondary-container);
+  color: var(--md-sys-color-on-secondary-container);
+  font-family: var(--md-sys-typescale-font-mono);
+  font-size: .74rem;
+  font-weight: 700;
+  counter-increment: example-opt;
+  content: counter(example-opt, upper-alpha);
+}
+
+/* 公式：轻提示——悬停给一层主色柔光，单击即可复制 LaTeX。 */
+.docs-prose-body .katex { cursor: copy; }
+@media (hover: hover) {
+  .docs-prose-body .katex:hover {
+    border-radius: 6px;
+    background: color-mix(in srgb, var(--md-sys-color-primary) 8%, transparent);
+  }
+}
+
+/* 复制按钮常隐，悬停、聚焦或键盘进入公式区时浮到右上角。 */
+.docs-prose-body .katex-display { position: relative; }
+.md3-math-copy-btn {
+  position: absolute;
+  inset-block-start: 6px;
+  inset-inline-end: 6px;
+  display: inline-grid;
+  place-items: center;
+  inline-size: 30px;
+  block-size: 30px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--md-sys-shape-corner-full);
+  background: var(--md-sys-color-surface-container-high);
+  color: var(--md-sys-color-on-surface-variant);
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 140ms var(--md-sys-motion-easing-standard);
+}
+.md3-math-copy-btn:is(:hover, :focus-visible),
+.katex-display:hover .md3-math-copy-btn,
+.katex-display:focus-within .md3-math-copy-btn { opacity: 1; }
+.md3-math-copy-btn svg {
+  grid-area: 1 / 1;
+  inline-size: 18px;
+  block-size: 18px;
+  transition: opacity 140ms, scale var(--md3-fast-spring);
+}
+.md3-math-copy-btn svg:last-child { opacity: 0; scale: .5; }
+.md3-math-copy-btn[data-copied] svg:first-child { opacity: 0; scale: .5; }
+.md3-math-copy-btn[data-copied] svg:last-child { opacity: 1; scale: 1; }
+@media (hover: none) {
+  .md3-math-copy-btn { opacity: 1; }
+}
+
+/* 打印按钮：文档头部元信息行里的胶囊，按压时圆角轻微收起。 */
+.md3-doc-print-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-block-size: 32px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--md-sys-shape-corner-full);
+  background: var(--md-sys-color-surface-container);
+  color: var(--md-sys-color-on-surface-variant);
+  font: inherit;
+  font-size: .77rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 170ms var(--md-sys-motion-easing-standard),
+    border-radius var(--md3-fast-spring);
+}
+.md3-doc-print-btn svg { flex: none; }
+@media (hover: hover) {
+  .md3-doc-print-btn:hover {
+    background: var(--md-sys-color-secondary-container);
+    color: var(--md-sys-color-on-secondary-container);
+  }
+}
+.md3-doc-print-btn:active { border-radius: var(--md-sys-shape-corner-medium); }
+
+@media (prefers-reduced-motion: reduce) {
+  .md3-academic__morph-badge,
+  .md3-academic__morph-badge svg,
+  .md3-academic__state-pill,
+  .example-option,
+  .example-options > li,
+  .md3-math-copy-btn,
+  .md3-math-copy-btn svg,
+  .md3-doc-print-btn { transition: none; }
+  details.md3-details.md3-academic[data-academic='solution']::details-content { transition: none; }
+}
+
+/* 功能性兜底：高对比下给胶囊一圈自身色描边，强制配色交给系统色。 */
+:root[data-contrast='high'] :is(.md3-academic__kind, .md3-academic__label, .md3-academic__state-pill) {
+  outline: 1px solid currentColor;
+  outline-offset: -1px;
+}
+@media (forced-colors: active) {
+  .md3-academic,
+  .example-option,
+  .example-options > li {
+    outline: 1px solid CanvasText;
+    outline-offset: -1px;
+  }
+  .md3-academic__morph-badge {
+    outline: 1px solid CanvasText;
+    outline-offset: -1px;
+  }
+  [data-academic='definition']::before { background: Highlight; }
+  .md3-math-copy-btn { opacity: 1; }
+  .docs-prose-body .katex:hover { background: none; }
+}
+
+/* 打印：折叠块由脚本在 beforeprint 统一展开，纸面上只留文字层级。 */
+@media print {
+  .md3-academic__morph-badge,
+  .md3-academic__state-pill { display: none; }
+  details.md3-details.md3-academic[data-academic='solution'] > .md3-academic__body::before { display: none; }
+}
+}

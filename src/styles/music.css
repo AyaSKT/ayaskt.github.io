@@ -1,0 +1,816 @@
+@layer md3 {
+/* 歌曲卡：SongCard.astro 的壳与 SongCardReact 岛共用同一套类名。
+   整卡只有一层 tonal 表面 + 一层柔和投影，岛的根节点不再自带底色，
+   因此岛外的附加笔记与播放器天然长在同一张卡上；颜色一律取 --md-sys-color-*。 */
+
+/* ---------- 壳：一张卡片的唯一表面 ---------- */
+
+.md3-song-card-shell {
+  margin-block: 1.5rem;
+  padding: 14px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--md-sys-color-surface-container-lowest);
+  box-shadow:
+    0 0 14px 4px color-mix(in srgb, var(--md-sys-color-shadow) 4%, transparent),
+    0 14px 34px color-mix(in srgb, var(--md-sys-color-shadow) 10%, transparent);
+  color: var(--md-sys-color-on-surface);
+  break-inside: avoid;
+  transition: box-shadow 240ms var(--md-sys-motion-easing-standard);
+}
+
+/* 悬停只抬一指高度，卡片不该因为指针经过而跳动。 */
+@media (hover: hover) {
+  .md3-song-card-shell:hover {
+    box-shadow:
+      0 0 16px 4px color-mix(in srgb, var(--md-sys-color-shadow) 6%, transparent),
+      0 16px 38px color-mix(in srgb, var(--md-sys-color-shadow) 12%, transparent);
+  }
+}
+
+/* 暗色下投影要更实才压得住深底，否则整张卡会浮得没有边界。 */
+:root[data-theme='dark'] .md3-song-card-shell {
+  box-shadow:
+    0 0 14px 4px color-mix(in srgb, var(--md-sys-color-shadow) 22%, transparent),
+    0 14px 34px color-mix(in srgb, var(--md-sys-color-shadow) 36%, transparent);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) .md3-song-card-shell {
+    box-shadow:
+      0 0 14px 4px color-mix(in srgb, var(--md-sys-color-shadow) 22%, transparent),
+      0 14px 34px color-mix(in srgb, var(--md-sys-color-shadow) 36%, transparent);
+  }
+}
+
+/* ---------- 岛根节点：左方形封面 + 右纵向弹性栈 ---------- */
+
+.md3-song-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  align-items: center;
+  gap: 16px;
+  min-height: 156px;
+  padding: 0;
+  background: none;
+  color: var(--md-sys-color-on-surface);
+}
+
+/* ---------- 封面：永远是正方形 ---------- */
+
+.md3-song-card__cover-frame {
+  position: relative;
+  display: grid;
+  place-items: center;
+  inline-size: 100%;
+  aspect-ratio: 1;
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--md-sys-color-surface-container-high);
+  color: var(--md-sys-color-on-surface-variant);
+  transition:
+    filter 320ms var(--md-sys-motion-easing-standard),
+    transform 320ms var(--md-sys-motion-easing-standard);
+}
+
+.md3-song-card__cover {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+
+/* 播放态只把封面往上抬一点点，稍微提饱和，不做弹跳。 */
+.md3-song-card[data-playback='playing'] .md3-song-card__cover-frame {
+  filter: saturate(1.08);
+  transform: scale(1.018);
+}
+
+/* 没有封面时的音符占位：跟着 card 前景色走，深浅主题都不用另配图。 */
+.md3-song-card__placeholder {
+  inline-size: 38%;
+  block-size: auto;
+  aspect-ratio: 1;
+  opacity: .66;
+}
+
+/* 封面还在路上时扫一道微光，比留一个空洞的空框体面。 */
+.md3-song-card__cover-frame[data-loading='true']::after {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    105deg,
+    transparent 32%,
+    color-mix(in srgb, var(--md-sys-color-surface) 62%, transparent) 50%,
+    transparent 68%
+  );
+  content: '';
+  animation: md3-song-card-shimmer 1.5s var(--md-sys-motion-easing-standard) infinite;
+}
+
+@keyframes md3-song-card-shimmer {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(100%); }
+}
+
+/* ---------- 右栏：元信息 → 歌词预览 → 播放条 ---------- */
+
+.md3-song-card__body {
+  display: flex;
+  flex-direction: column;
+  align-self: stretch;
+  justify-content: center;
+  gap: 10px;
+  min-inline-size: 0;
+}
+
+/* 可播放的卡是「上元信息、下播放条」的两端布局，中间留一口气给歌词。 */
+.md3-song-card[data-playable='true'] .md3-song-card__body { justify-content: space-between; }
+.md3-song-card[data-playable='false'] .md3-song-card__body { gap: 12px; }
+
+.md3-song-card__meta {
+  display: grid;
+  gap: 3px;
+  min-inline-size: 0;
+}
+
+/* 专辑名是副标题：衬线、半粗、压低对比度。 */
+.md3-song-card__album {
+  font-family: var(--md-sys-typescale-font-editorial);
+  font-size: .95rem;
+  font-weight: 600;
+  line-height: 1.34;
+  color: var(--md-sys-color-on-surface-variant);
+  overflow-wrap: anywhere;
+}
+
+/* 曲名走衬线粗体，与站点正文的编辑排版同一族。 */
+.md3-song-card__title {
+  font-family: var(--md-sys-typescale-font-editorial);
+  font-size: 1.26rem;
+  font-weight: 700;
+  line-height: 1.32;
+  color: var(--md-sys-color-on-surface);
+  overflow-wrap: anywhere;
+}
+
+/* italic 风格只换字面，不再叠任何装饰。 */
+.md3-song-card__title[data-title-style='italic'] { font-style: italic; }
+
+.md3-song-card__byline {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-inline-size: 0;
+}
+
+.md3-song-card__artist {
+  font-family: var(--md-sys-typescale-font-plain);
+  font-size: .9rem;
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--md-sys-color-on-surface-variant);
+  overflow-wrap: anywhere;
+}
+
+/* 网易云外链只有一枚图标：常态收起，悬停或键盘聚焦时浮现。 */
+.md3-song-card__link {
+  display: grid;
+  place-items: center;
+  flex: none;
+  inline-size: 24px;
+  block-size: 24px;
+  border-radius: 6px;
+  text-decoration: none;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(-2px);
+  transition:
+    opacity 160ms var(--md-sys-motion-easing-standard),
+    transform 160ms var(--md-sys-motion-easing-standard);
+}
+
+.md3-song-card__link img {
+  display: block;
+  inline-size: 16px;
+  block-size: 16px;
+  opacity: .78;
+  transition: opacity 150ms var(--md-sys-motion-easing-standard);
+}
+
+.md3-song-card:hover .md3-song-card__link,
+.md3-song-card:has(:focus-visible) .md3-song-card__link {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(0);
+}
+
+@media (hover: hover) {
+  .md3-song-card__link:hover img { opacity: 1; }
+}
+
+/* ---------- 两行歌词预览 ---------- */
+
+.song-card-preview {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 3px;
+  min-height: 66px;
+  padding: 4px 2px;
+  overflow: hidden;
+  text-align: center;
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+/* 换行时整块重挂载：一次 0.24s 的淡入上浮，像卡拉 OK 的字幕。 */
+.song-card-preview__line {
+  display: grid;
+  gap: 2px;
+  justify-items: center;
+  max-inline-size: 100%;
+  animation: md3-song-card-preview-in .24s cubic-bezier(.19, 1, .22, 1) both;
+}
+
+@keyframes md3-song-card-preview-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.song-card-preview__original {
+  font-family: var(--md-sys-typescale-font-editorial);
+  font-size: .94rem;
+  font-weight: 600;
+  line-height: 1.46;
+  color: var(--md-sys-color-on-surface);
+  overflow-wrap: anywhere;
+  transition: font-size 180ms var(--md-sys-motion-easing-standard);
+}
+
+/* 句长三档缩字：越长越收，两行卡住不折成三段。 */
+.song-card-preview__original.is-original-balanced { font-size: .88rem; }
+.song-card-preview__original.is-original-dense { font-size: .82rem; }
+.song-card-preview__original.is-original-compact { font-size: .76rem; }
+
+.song-card-preview__translation {
+  font-family: var(--md-sys-typescale-font-editorial);
+  font-size: .82rem;
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--md-sys-color-on-surface-variant);
+  overflow-wrap: anywhere;
+}
+
+/* 下一句只做上下文提示，颜色再淡一档。 */
+.song-card-preview__next {
+  font-family: var(--md-sys-typescale-font-editorial);
+  font-size: .82rem;
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--md-sys-color-on-surface-variant);
+  opacity: .68;
+  overflow-wrap: anywhere;
+}
+
+/* ---------- 播放条：34px 播放键 | 进度与时间 | 34px 音量 ---------- */
+
+.md3-song-card__transport {
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr) 34px;
+  align-items: end;
+  gap: 10px;
+  min-height: 46px;
+}
+
+/* 主色渐变圆形播放键：唯一带颜色的控件，悬停只抬 1px。 */
+.md3-song-card__toggle {
+  display: grid;
+  place-items: center;
+  inline-size: 34px;
+  block-size: 34px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--md-sys-shape-corner-full);
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--md-sys-color-primary) 88%, var(--md-sys-color-on-primary)),
+    var(--md-sys-color-primary)
+  );
+  color: var(--md-sys-color-on-primary);
+  box-shadow: 0 6px 14px color-mix(in srgb, var(--md-sys-color-primary) 28%, transparent);
+  cursor: pointer;
+  transition:
+    transform 180ms var(--md-sys-motion-easing-standard),
+    box-shadow 180ms var(--md-sys-motion-easing-standard),
+    background 180ms var(--md-sys-motion-easing-standard);
+}
+
+@media (hover: hover) {
+  .md3-song-card__toggle:not(:disabled):hover { transform: translateY(-1px); }
+}
+
+.md3-song-card__toggle:active:not(:disabled) { transform: translateY(0) scale(.96); }
+
+/* 不可播放时退回中性底，仍然占住播放键的位置，不留下一个空洞。 */
+.md3-song-card__toggle:disabled {
+  background: var(--md-sys-color-surface-container-highest);
+  color: var(--md-sys-color-on-surface-variant);
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+.md3-song-card__toggle svg {
+  inline-size: 18px;
+  block-size: 18px;
+}
+
+.md3-song-card__progress-column {
+  display: grid;
+  gap: 2px;
+  min-inline-size: 0;
+}
+
+.md3-song-card__progress,
+.md3-song-card__volume-input {
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  appearance: none;
+  -webkit-appearance: none;
+  cursor: pointer;
+}
+
+.md3-song-card__progress {
+  inline-size: 100%;
+  block-size: 14px;
+}
+
+.md3-song-card__volume-input {
+  inline-size: 92px;
+  block-size: 14px;
+}
+
+.md3-song-card__progress:focus-visible,
+.md3-song-card__volume-input:focus-visible {
+  outline: 2px solid var(--md-sys-color-primary);
+  outline-offset: 3px;
+}
+
+.md3-song-card__progress:disabled { cursor: default; }
+
+.md3-song-card__progress::-webkit-slider-runnable-track {
+  block-size: 4px;
+  border-radius: var(--md-sys-shape-corner-full);
+  background: linear-gradient(
+    to right,
+    var(--md-sys-color-primary) var(--song-progress, 0%),
+    var(--md-sys-color-surface-container-highest) var(--song-progress, 0%)
+  );
+}
+
+/* 滑块 12px，外面一圈 3px 半透明主色光晕，拖动时手指落点更清楚。 */
+.md3-song-card__progress::-webkit-slider-thumb {
+  inline-size: 12px;
+  block-size: 12px;
+  margin-block-start: -4px;
+  border: 0;
+  border-radius: var(--md-sys-shape-corner-full);
+  background: var(--md-sys-color-primary);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--md-sys-color-primary) 24%, transparent);
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+.md3-song-card__volume-input::-webkit-slider-runnable-track {
+  block-size: 4px;
+  border-radius: var(--md-sys-shape-corner-full);
+  background: linear-gradient(
+    to right,
+    var(--md-sys-color-primary) var(--song-progress, 0%),
+    var(--md-sys-color-surface-container-highest) var(--song-progress, 0%)
+  );
+}
+
+.md3-song-card__volume-input::-webkit-slider-thumb {
+  inline-size: 12px;
+  block-size: 12px;
+  margin-block-start: -4px;
+  border: 0;
+  border-radius: var(--md-sys-shape-corner-full);
+  background: var(--md-sys-color-primary);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--md-sys-color-primary) 24%, transparent);
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+/* Firefox 自带「已走过」轨道，不需要线性渐变，也不必再算百分比。 */
+.md3-song-card__progress::-moz-range-track,
+.md3-song-card__volume-input::-moz-range-track {
+  block-size: 4px;
+  border-radius: var(--md-sys-shape-corner-full);
+  background: var(--md-sys-color-surface-container-highest);
+}
+
+.md3-song-card__progress::-moz-range-progress,
+.md3-song-card__volume-input::-moz-range-progress {
+  block-size: 4px;
+  border-radius: var(--md-sys-shape-corner-full);
+  background: var(--md-sys-color-primary);
+}
+
+.md3-song-card__progress::-moz-range-thumb,
+.md3-song-card__volume-input::-moz-range-thumb {
+  inline-size: 12px;
+  block-size: 12px;
+  border: 0;
+  border-radius: var(--md-sys-shape-corner-full);
+  background: var(--md-sys-color-primary);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--md-sys-color-primary) 24%, transparent);
+}
+
+/* 时间行：左右两个时间戳固定 38px，中间留给状态与重试。 */
+.md3-song-card__time-row {
+  display: grid;
+  grid-template-columns: 38px minmax(0, 1fr) 38px;
+  align-items: center;
+  gap: 6px;
+  font-size: .72rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--md-sys-color-on-surface-variant);
+  line-height: 1.2;
+}
+
+.md3-song-card__time {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.md3-song-card__time:last-child { text-align: end; }
+
+.md3-song-card__status-cell {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 5px;
+  min-inline-size: 0;
+}
+
+/* 状态文案只播报变化点，长得超出时省略，不会把一行时间挤走。 */
+.md3-song-card__status {
+  min-inline-size: 0;
+  overflow: hidden;
+  color: var(--md-sys-color-on-surface-variant);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.md3-song-card__retry {
+  flex: none;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--md-sys-color-primary);
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+/* ---------- 音量：图标按钮 + 向上浮出的浮层 ---------- */
+
+.md3-song-card__volume {
+  position: relative;
+  display: grid;
+  place-items: center;
+  align-self: end;
+}
+
+.md3-song-card__mute {
+  display: grid;
+  place-items: center;
+  inline-size: 34px;
+  block-size: 34px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--md-sys-shape-corner-full);
+  background: transparent;
+  color: var(--md-sys-color-on-surface-variant);
+  cursor: pointer;
+  transition:
+    background 170ms var(--md-sys-motion-easing-standard),
+    color 170ms var(--md-sys-motion-easing-standard);
+}
+
+.md3-song-card__mute[aria-pressed='true'] {
+  background: var(--md-sys-color-secondary-container);
+  color: var(--md-sys-color-on-secondary-container);
+}
+
+.md3-song-card__mute svg {
+  inline-size: 18px;
+  block-size: 18px;
+}
+
+/* 浮层挂在按钮上方，平时透明且不吃指针；键盘聚焦也能把它叫出来。 */
+.md3-song-card__volume-popover {
+  position: absolute;
+  inset-block-end: calc(100% + 9px);
+  inset-inline-end: -6px;
+  z-index: 5;
+  display: grid;
+  place-items: center;
+  inline-size: 116px;
+  padding: 11px 12px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--md-sys-color-surface-container-high) 94%, transparent);
+  box-shadow:
+    0 2px 6px color-mix(in srgb, var(--md-sys-color-shadow) 10%, transparent),
+    0 10px 24px color-mix(in srgb, var(--md-sys-color-shadow) 18%, transparent);
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(4px);
+  transition:
+    opacity 180ms var(--md-sys-motion-easing-standard),
+    transform 180ms var(--md-sys-motion-easing-standard);
+}
+
+/* 底部 45° 的指示尖角，用同一个底色拼出来，不额外画三角形。 */
+.md3-song-card__volume-popover::after {
+  position: absolute;
+  inset-block-end: -4px;
+  inset-inline-end: 16px;
+  inline-size: 9px;
+  block-size: 9px;
+  background: inherit;
+  content: '';
+  transform: rotate(45deg);
+}
+
+.md3-song-card__volume:is(:hover, :focus-within) .md3-song-card__volume-popover {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(0);
+}
+
+/* ---------- 状态说明 ---------- */
+
+/* 缺音源等静态说明：不是实时状态，因此不进 aria-live。 */
+.md3-song-card__hint {
+  margin: 0;
+  font-size: .72rem;
+  line-height: 1.4;
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+/* ---------- 岛外的附加笔记：与卡片同一张纸 ---------- */
+
+.md3-song-card__extra {
+  margin-block-start: 10px;
+  padding: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--md-sys-color-on-surface-variant);
+  font-size: .88rem;
+  line-height: 1.58;
+}
+
+.md3-song-card__extra > :first-child { margin-block-start: 0; }
+.md3-song-card__extra > :last-child { margin-block-end: 0; }
+
+/* ---------- 焦点：自定义控件不能吃掉键盘焦点 ---------- */
+
+.md3-song-card :is(
+  .md3-song-card__toggle,
+  .md3-song-card__link,
+  .md3-song-card__mute,
+  .md3-song-card__retry
+):focus-visible {
+  outline: 2px solid var(--md-sys-color-primary);
+  outline-offset: 2px;
+}
+
+/* ---------- 窄屏：收紧间距，音量改收进 2 列 ---------- */
+
+@media (max-width: 640px) {
+  .md3-song-card-shell { padding: 12px; }
+
+  .md3-song-card {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    gap: 12px;
+    min-height: 0;
+  }
+
+  /* 音量列在窄屏没有位置：静音键与浮层一起收走，只留播放键与进度。 */
+  .md3-song-card__transport {
+    grid-template-columns: 34px minmax(0, 1fr);
+    gap: 8px;
+  }
+
+  .md3-song-card__volume { display: none; }
+
+  .md3-song-card__title { font-size: 1.08rem; }
+  .md3-song-card__album { font-size: .86rem; }
+
+  .song-card-preview {
+    min-height: 58px;
+    padding-inline: 0;
+  }
+
+  .song-card-preview__original { font-size: .86rem; }
+  .song-card-preview__original.is-original-balanced { font-size: .82rem; }
+  .song-card-preview__original.is-original-dense { font-size: .78rem; }
+  .song-card-preview__original.is-original-compact { font-size: .72rem; }
+
+  .md3-song-card__time-row { grid-template-columns: 32px minmax(0, 1fr) 32px; }
+
+  /* 触屏没有悬停：外链图标常显，点击盒仍然小一号。 */
+  .md3-song-card__link {
+    inline-size: 28px;
+    block-size: 28px;
+    opacity: 1;
+    pointer-events: auto;
+    transform: none;
+  }
+}
+
+@media (hover: none) {
+  .md3-song-card__link {
+    opacity: 1;
+    pointer-events: auto;
+    transform: none;
+  }
+}
+
+/* ---------- 降级与无障碍 ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .md3-song-card-shell,
+  .md3-song-card *,
+  .md3-song-card *::before,
+  .md3-song-card *::after,
+  .md3-song-card__extra * {
+    transition-duration: 0s;
+    transition-delay: 0s;
+    animation: none;
+  }
+
+  .md3-song-card[data-playback='playing'] .md3-song-card__cover-frame {
+    filter: none;
+    transform: none;
+  }
+
+  .md3-song-card__cover-frame[data-loading='true']::after { display: none; }
+}
+
+/* 高对比模式：给自定义控件补功能轮廓，并把常驻收起的图标提到常显。 */
+:root[data-contrast='high'] .md3-song-card__link {
+  opacity: 1;
+  pointer-events: auto;
+  transform: none;
+}
+
+:root[data-contrast='high'] .md3-song-card :is(
+  .md3-song-card__toggle,
+  .md3-song-card__link,
+  .md3-song-card__mute,
+  .md3-song-card__retry
+) {
+  outline: 1px solid currentColor;
+  outline-offset: -1px;
+}
+
+/* 强制色彩模式：全部退回系统色，渐变、投影与浮层一起关掉。 */
+@media (forced-colors: active) {
+  .md3-song-card-shell,
+  .md3-song-card__cover-frame,
+  .md3-song-card__volume-popover {
+    background: Canvas;
+    color: CanvasText;
+    box-shadow: none;
+  }
+
+  .md3-song-card__cover { forced-color-adjust: none; }
+
+  .md3-song-card__title,
+  .md3-song-card__artist,
+  .md3-song-card__album,
+  .md3-song-card__time,
+  .md3-song-card__status,
+  .md3-song-card__hint,
+  .song-card-preview__original,
+  .song-card-preview__translation,
+  .song-card-preview__next {
+    color: CanvasText;
+  }
+
+  .song-card-preview__next { opacity: 1; }
+
+  .md3-song-card__toggle,
+  .md3-song-card__link,
+  .md3-song-card__mute,
+  .md3-song-card__retry {
+    border: 1px solid CanvasText;
+    background: Canvas;
+    color: CanvasText;
+    box-shadow: none;
+    opacity: 1;
+    pointer-events: auto;
+    transform: none;
+  }
+
+  .md3-song-card__mute[aria-pressed='true'] {
+    background: Highlight;
+    color: HighlightText;
+    border-color: Highlight;
+  }
+
+  /* 浮层在强制色彩下没有透明度可用，聚焦或悬停时直接给出实底。 */
+  .md3-song-card__volume:is(:hover, :focus-within) .md3-song-card__volume-popover {
+    border: 1px solid CanvasText;
+  }
+  .md3-song-card__volume-popover::after { background: Canvas; border: 1px solid CanvasText; }
+
+  .md3-song-card__progress::-webkit-slider-runnable-track,
+  .md3-song-card__volume-input::-webkit-slider-runnable-track {
+    background: Canvas;
+    border: 1px solid CanvasText;
+  }
+
+  .md3-song-card__progress::-webkit-slider-thumb,
+  .md3-song-card__volume-input::-webkit-slider-thumb {
+    background: Highlight;
+    border: 1px solid CanvasText;
+    box-shadow: none;
+  }
+
+  .md3-song-card__progress::-moz-range-track,
+  .md3-song-card__volume-input::-moz-range-track {
+    background: Canvas;
+    border: 1px solid CanvasText;
+  }
+
+  .md3-song-card__progress::-moz-range-progress,
+  .md3-song-card__volume-input::-moz-range-progress { background: Highlight; }
+
+  .md3-song-card__progress::-moz-range-thumb,
+  .md3-song-card__volume-input::-moz-range-thumb {
+    background: Highlight;
+    border: 1px solid CanvasText;
+  }
+}
+
+/* ---------- 打印：留曲目、封面与附加笔记，播放控件全部收起 ---------- */
+
+@media print {
+  .md3-song-card-shell {
+    margin-block: .5rem;
+    padding: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+    color: var(--md-sys-color-on-surface);
+    break-inside: avoid;
+  }
+
+  .md3-song-card {
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: start;
+    gap: 12px;
+    min-height: 0;
+  }
+
+  .md3-song-card__cover-frame {
+    inline-size: 72px;
+    border-radius: var(--md-sys-shape-corner-small);
+    background: none;
+  }
+
+  .md3-song-card__transport,
+  .md3-song-card__link,
+  .md3-song-card__hint { display: none; }
+
+  .md3-song-card__body { justify-content: start; }
+
+  .song-card-preview {
+    justify-items: start;
+    min-height: 0;
+    padding: 0;
+    text-align: start;
+  }
+
+  .song-card-preview__line { animation: none; }
+
+  .md3-song-card__extra {
+    margin-block-start: 6px;
+    background: none;
+  }
+}
+}

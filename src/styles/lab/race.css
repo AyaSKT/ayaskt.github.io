@@ -1,0 +1,258 @@
+@layer md3 {
+.lab-race {
+  display: grid;
+  gap: clamp(1rem, 2vw, 1.4rem);
+}
+
+/* 控制条外框：整行 flex 布局在 GlassLabRaceToolbar 内部，这里只守住 grid 子项的收缩。 */
+.lab-race__toolbar {
+  min-inline-size: 0;
+}
+
+.lab-race__hint {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .1rem .45rem;
+  margin: 0;
+  color: var(--md-sys-color-on-surface-variant);
+  font: var(--md-sys-typescale-body-small);
+}
+
+.lab-race__hint-sep {
+  color: var(--md-sys-color-outline);
+}
+
+.lab-race__note {
+  margin: 0;
+  padding: .6rem .85rem;
+  border-radius: var(--md-sys-shape-corner-large);
+  background: var(--md-sys-color-tertiary-container);
+  color: var(--md-sys-color-on-tertiary-container);
+  font: var(--md-sys-typescale-body-small);
+}
+
+.lab-race__tracks {
+  display: grid;
+  gap: .55rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  min-inline-size: 0;
+}
+
+/* 轨道卡：surface-container-lowest 托底，overflow 锁死动画滑块撑开的 scrollWidth。 */
+.lab-race__track {
+  display: grid;
+  gap: .45rem;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  overflow: hidden;
+  overflow: clip;
+  padding: .6rem .8rem .7rem;
+  border-radius: var(--md-sys-shape-corner-large-increased);
+  background: var(--md-sys-color-surface-container-lowest);
+}
+
+.lab-race__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: .15rem .5rem;
+  min-inline-size: 0;
+}
+
+.lab-race__index {
+  flex: none;
+  padding: .05rem .35rem;
+  border-radius: var(--md-sys-shape-corner-small);
+  background: color-mix(in srgb, var(--lab-race-ink) 22%, var(--md-sys-color-surface-container-high));
+  color: var(--md-sys-color-on-surface);
+  font-family: var(--md-sys-typescale-font-mono);
+  font-size: .68rem;
+  line-height: 1.45;
+}
+
+.lab-race__name {
+  min-inline-size: 0;
+  color: var(--md-sys-color-on-surface);
+  font: var(--md-sys-typescale-title-small);
+  overflow-wrap: anywhere;
+}
+
+.lab-race__phase {
+  flex: none;
+  margin-inline-start: auto;
+  padding: .08rem .5rem;
+  border-radius: var(--md-sys-shape-corner-full);
+  background: var(--md-sys-color-surface-container-highest);
+  color: var(--md-sys-color-on-surface-variant);
+  font: var(--md-sys-typescale-label-small);
+  white-space: nowrap;
+  transition:
+    background-color 160ms var(--md-sys-motion-easing-standard),
+    color 160ms var(--md-sys-motion-easing-standard);
+}
+
+.lab-race[data-race-running] .lab-race__phase {
+  background: var(--md-sys-color-secondary-container);
+  color: var(--md-sys-color-on-secondary-container);
+}
+
+.lab-race__rail {
+  position: relative;
+  block-size: 30px;
+  border-radius: var(--md-sys-shape-corner-full);
+  background: var(--md-sys-color-surface-container-highest);
+}
+
+/* 功能性边界：起终点虚线门线是过冲的物理参照，正是唯一保留的虚线。 */
+.lab-race__gate {
+  position: absolute;
+  inset-block: 4px;
+  inset-inline: 0;
+  pointer-events: none;
+}
+
+.lab-race__gate::before,
+.lab-race__gate::after {
+  position: absolute;
+  inset-block: 0;
+  border-inline-start: 2px dashed var(--md-sys-color-outline);
+  content: '';
+}
+
+.lab-race__gate::before {
+  inset-inline-start: 14%;
+}
+
+.lab-race__gate::after {
+  inset-inline-end: 14%;
+}
+
+/* 滑块行程本身也剪掉可滚动溢出；clip-margin 让圆头在两端仍画得完整。 */
+.lab-race__runway {
+  position: absolute;
+  inset-block: 6px;
+  inset-inline-start: 14%;
+  inline-size: calc(100% - 28%);
+  overflow: hidden;
+  overflow: clip;
+  overflow-clip-margin: 48px;
+}
+
+.lab-race__marker {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  will-change: transform;
+}
+
+.lab-race__knob {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: 0;
+  inline-size: 26px;
+  block-size: 18px;
+  border-radius: var(--md-sys-shape-corner-full);
+  background: var(--lab-race-ink);
+  translate: -50% -50%;
+  box-shadow: var(--md-sys-elevation-level-2);
+}
+
+.lab-race__stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .1rem .9rem;
+  margin: 0;
+  color: var(--md-sys-color-on-surface-variant);
+  font: var(--md-sys-typescale-label-small);
+  min-inline-size: 0;
+}
+
+.lab-race__stat {
+  display: flex;
+  align-items: baseline;
+  gap: .3rem;
+  min-inline-size: 0;
+}
+
+.lab-race__stat dt {
+  flex: none;
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+.lab-race__stat dd {
+  margin: 0;
+  min-inline-size: 0;
+  color: var(--md-sys-color-on-surface);
+  overflow-wrap: anywhere;
+}
+
+.lab-race__stat code {
+  color: var(--md-sys-color-on-surface-variant);
+  font-family: var(--md-sys-typescale-font-mono);
+  font-size: .66rem;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.lab-race__stat output {
+  font-family: var(--md-sys-typescale-font-mono);
+  font-size: .7rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.lab-race__status {
+  margin: 0;
+  color: var(--md-sys-color-on-surface-variant);
+  font: var(--md-sys-typescale-body-small);
+}
+
+.lab-race__caption {
+  margin: 0;
+  color: var(--md-sys-color-on-surface-variant);
+  font: var(--md-sys-typescale-label-small);
+  line-height: 1.5;
+}
+
+/* 功能性兜底：高对比 / 强制色模式下轨道槽与滑块用 outline 保持可辨识。 */
+:root[data-contrast='high'] :is(.lab-race__rail, .lab-race__knob) {
+  outline: 2px solid var(--md-sys-color-outline);
+  outline-offset: -2px;
+}
+
+@media (forced-colors: active) {
+  :is(.lab-race__track, .lab-race__rail) {
+    outline: 1px solid CanvasText;
+    outline-offset: -1px;
+  }
+
+  .lab-race__knob { forced-color-adjust: none; }
+
+  .lab-race__gate::before,
+  .lab-race__gate::after { border-inline-start-color: CanvasText; }
+}
+
+@media (max-width: 600px) {
+  .lab-race__track {
+    padding: .55rem .65rem .6rem;
+  }
+
+  .lab-race__rail {
+    block-size: 26px;
+  }
+
+  .lab-race__runway {
+    inset-block: 5px;
+  }
+
+  .lab-race__knob {
+    inline-size: 22px;
+    block-size: 16px;
+  }
+
+  .lab-race__stats {
+    gap: .1rem .7rem;
+  }
+}
+}

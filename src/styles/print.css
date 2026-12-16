@@ -1,0 +1,82 @@
+@layer md3 {
+/* 打印视图：只留正文单列，功能性黑白；纸面边距交给系统打印对话框处理。 */
+@media print {
+  /* 顶栏、导航栏、侧栏与浮层一律不进入纸面。 */
+  .md3-topbar,
+  .md3-rail,
+  .md3-rail-pane,
+  .md3-rail-scrim,
+  .md3-reading-progress,
+  .docs-sidebar,
+  .docs-toc,
+  .docs-drawer,
+  dialog,
+  .md3-search-dialog,
+  .monet-studio,
+  .md3-snackbar,
+  .md3-doc-print-btn,
+  .md3-math-copy-btn,
+  [data-code-copy],
+  [data-mermaid-copy],
+  .md3-heading-anchor,
+  .docs-breadcrumb,
+  .docs-next {
+    display: none !important;
+  }
+
+  html,
+  body,
+  .md3-prose {
+    background: #fff;
+    color: #000;
+  }
+  .md3-sheet { margin: 0; }
+  .md3-main { padding: 0; }
+  .docs-layout {
+    display: block;
+    max-inline-size: none;
+    padding: 0;
+  }
+  .docs-reading {
+    max-inline-size: none;
+    margin-inline: 0;
+  }
+  .md3-prose { font-size: 11pt; line-height: 1.62; }
+  .md3-prose :is(p, li, h1, h2, h3, h4, h5, h6, td, th, summary, figcaption, time) { color: #000; }
+  .md3-prose a { color: #000; text-decoration: underline; }
+
+  /* 面包屑之外的页头元素保留，但标题不抢跑在页面顶部。 */
+  .md3-article-header { margin-block-end: 16px; padding-block-end: 0; }
+  .docs-prose-body :is(h2, h3, h4, h5, h6) { break-after: avoid; }
+  .md3-prose :is(h1, h2, h3, h4) { break-inside: avoid; }
+
+  /* 折叠块由脚本在 beforeprint 展开：这里只去掉标记并避免跨页切断。 */
+  details { break-inside: avoid; }
+  details > summary { list-style: none; }
+  details > summary::-webkit-details-marker { display: none; }
+  .md3-academic__morph-badge,
+  .md3-academic__state-pill { display: none; }
+
+  .md3-table-wrap {
+    overflow: visible;
+    border-radius: 0;
+    background: none;
+  }
+  .md3-table-wrap table { inline-size: 100%; }
+  .md3-table-wrap :is(th, td) { overflow-wrap: anywhere; }
+  pre,
+  .astro-code {
+    overflow: visible;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  /* 学术容器在纸面上去底色与竖条，只留排版层级。 */
+  .md3-academic,
+  details.md3-details.md3-academic[data-academic='solution'] > .md3-academic__body {
+    background: none;
+    break-inside: avoid;
+  }
+  .md3-academic::before { display: none; }
+}
+}

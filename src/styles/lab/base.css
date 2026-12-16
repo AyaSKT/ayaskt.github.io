@@ -1,0 +1,266 @@
+@layer md3 {
+/* /lab page shell: expressive hero, anchor bar and the shared station chrome.
+   描边策略：全站零装饰描边，只用 MD3 五级 Tonal Surface 建立层次；
+   仅 :focus-visible、data-contrast="high" 与 forced-colors 保留功能性轮廓。 */
+
+.lab-page {
+  display: grid;
+  gap: clamp(16px, 2.4vw, 28px);
+  max-inline-size: 1512px;
+  min-inline-size: 0;
+  margin-inline: auto;
+  padding: clamp(20px, 2.2vw, 28px) clamp(12px, 2.6vw, 38px) clamp(12px, 2.6vw, 38px);
+  overflow-x: clip;
+}
+
+.lab-hero {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: minmax(0, 1.16fr) minmax(0, .84fr);
+  align-items: center;
+  gap: clamp(20px, 3.4vw, 42px);
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  overflow: hidden;
+  padding: clamp(22px, 4vw, 56px);
+  border-radius: 32px;
+  /* 局部绑定色标变量：@property 注册后才能插值，明暗切换时渐变随之平滑过渡。 */
+  --md3-grad-primary: var(--md-sys-color-primary-container);
+  --md3-grad-secondary: var(--md-sys-color-secondary-container);
+  --md3-grad-tertiary: var(--md-sys-color-tertiary-container);
+  background:
+    radial-gradient(ellipse at 92% 4%, var(--md3-grad-tertiary), transparent 56%),
+    radial-gradient(ellipse at 4% 96%, var(--md3-grad-primary), transparent 62%),
+    radial-gradient(ellipse at 72% 96%, var(--md3-grad-secondary), transparent 58%),
+    var(--md-sys-color-surface-container-high);
+  color: var(--md-sys-color-on-surface);
+}
+
+/* 纯色晕装饰：只留一层莫奈色调渐变，不再用描边圆环。 */
+.lab-hero::after {
+  position: absolute;
+  z-index: -1;
+  inset-block-start: -38%;
+  inset-inline-end: -12%;
+  inline-size: 46%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  /* 光晕两个色标同样走注册变量：color-mix 结果变化时才会按 500ms 插值。 */
+  --md3-grad-orb-a: color-mix(in srgb, var(--md-sys-color-tertiary) 26%, transparent);
+  --md3-grad-orb-b: color-mix(in srgb, var(--md-sys-color-primary) 12%, transparent);
+  background: radial-gradient(
+    circle at 38% 34%,
+    var(--md3-grad-orb-a),
+    var(--md3-grad-orb-b) 62%,
+    transparent 72%
+  );
+  content: '';
+  opacity: .7;
+}
+
+.lab-hero-copy { display: grid; gap: 14px; min-inline-size: 0; }
+
+.lab-hero-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  inline-size: fit-content;
+  padding: 5px 12px;
+  border-radius: var(--md-sys-shape-corner-full);
+  background: var(--md-sys-color-surface-container-lowest);
+  color: var(--md-sys-color-on-surface);
+  font: var(--md-sys-typescale-label-large);
+}
+
+.lab-hero-label svg { color: var(--md-sys-color-primary); }
+
+.lab-hero-title {
+  margin: 0;
+  font-family: var(--md-sys-typescale-font-editorial);
+  font-size: clamp(2.15rem, 4.7vw, 4.1rem);
+  font-weight: var(--md-sys-typescale-weight-editorial-display);
+  line-height: 1.1;
+  letter-spacing: -.028em;
+}
+
+.lab-hero-title em {
+  color: var(--md-sys-color-on-tertiary-container);
+  font-style: normal;
+}
+
+.lab-hero-lead {
+  max-inline-size: 34em;
+  margin: 0;
+  color: var(--md-sys-color-on-surface-variant);
+  font: var(--md-sys-typescale-body-large);
+  font-size: clamp(.93rem, 1.24vw, 1.09rem);
+  line-height: 1.8;
+}
+
+.lab-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-block-start: 4px;
+}
+
+.lab-hero-controls {
+  display: grid;
+  gap: 14px;
+  min-inline-size: 0;
+  padding: clamp(14px, 2vw, 22px);
+  border-radius: 24px;
+  background: color-mix(in srgb, var(--md-sys-color-surface-container-lowest) 88%, transparent);
+  backdrop-filter: blur(10px);
+}
+
+.lab-control-group { display: grid; gap: 8px; min-inline-size: 0; }
+
+/* 三组玻璃选择器自成一列：与「种子色板」组同档间距。 */
+.lab-theme-controls { display: grid; gap: 14px; min-inline-size: 0; }
+
+.lab-control-label {
+  color: var(--md-sys-color-on-surface-variant);
+  font: var(--md-sys-typescale-label-medium);
+  letter-spacing: .02em;
+}
+
+.lab-control-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  min-inline-size: 0;
+}
+
+/* 吸顶外壳：定位交给这层，横向滚动与透镜溢出空间交给内部的滚动层。 */
+.lab-anchors {
+  position: sticky;
+  inset-block-start: calc(var(--layout-topbar-height) + 14px);
+  z-index: 3;
+  align-self: start;
+  display: flex;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  padding: 6px;
+  border-radius: var(--md-sys-shape-corner-full);
+  background: color-mix(in srgb, var(--md-sys-color-surface-container-high) 88%, transparent);
+  backdrop-filter: blur(14px);
+}
+
+/* GlassLens 的玻璃画布会长出选项盒（左右约 16px、上约 16px、下约 44px）。
+   移动端要横向滚动，裁剪盒就必须够大：滚动层用等量 padding 撑开，
+   再用负外边距把布局高度收回去，透镜因此不会被裁切，胶囊也不会被撑高。 */
+.lab-anchors__scroll {
+  display: flex;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+
+@media (max-width: 639px) {
+  .lab-anchors__scroll {
+    padding: 18px 16px 46px;
+    margin: -18px -16px -46px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    /* 透明的裁剪垫不吃点击：只让里面的 tabs 可交互。 */
+    pointer-events: none;
+  }
+
+  .lab-anchors__scroll > * { pointer-events: auto; }
+  .lab-anchors__scroll::-webkit-scrollbar { display: none; }
+}
+
+.lab-section {
+  position: relative;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  overflow-x: clip;
+  padding: clamp(18px, 3vw, 34px);
+  border-radius: 28px;
+  background: var(--md-sys-color-surface-container-low);
+  /* 顶栏高度 + 贴顶 14px + 胶囊 44px + 20px 呼吸，锚点跳转后标题正好落在子导航下方。 */
+  scroll-margin-block-start: calc(var(--layout-topbar-height) + 78px);
+}
+
+.lab-section-head {
+  display: grid;
+  gap: 7px;
+  margin-block-end: clamp(14px, 2vw, 24px);
+}
+
+.lab-section-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  inline-size: fit-content;
+  padding: 3px 10px;
+  border-radius: var(--md-sys-shape-corner-full);
+  background: var(--md-sys-color-tertiary-container);
+  color: var(--md-sys-color-on-tertiary-container);
+  font: var(--md-sys-typescale-label-medium);
+}
+
+.lab-section-title {
+  margin: 0;
+  font-family: var(--md-sys-typescale-font-editorial);
+  font-size: clamp(1.5rem, 2.6vw, 2.1rem);
+  font-weight: var(--md-sys-typescale-weight-editorial-headline);
+  line-height: 1.24;
+  letter-spacing: -.02em;
+}
+
+.lab-section-lead {
+  max-inline-size: 68ch;
+  margin: 0;
+  color: var(--md-sys-color-on-surface-variant);
+  font: var(--md-sys-typescale-body-medium);
+  line-height: 1.75;
+}
+
+.lab-subhead {
+  margin: clamp(16px, 2vw, 24px) 0 10px;
+  font: var(--md-sys-typescale-title-medium);
+  font-size: 1.02rem;
+  font-weight: 740;
+}
+
+/* 功能性兜底：仅在系统高对比 / 强制色模式下用 outline 标出展台边界。 */
+:root[data-contrast='high'] :is(.lab-anchors, .lab-section) {
+  outline: 2px solid var(--md-sys-color-outline);
+  outline-offset: -2px;
+}
+
+@media (forced-colors: active) {
+  :is(.lab-hero, .lab-anchors, .lab-section) {
+    outline: 1px solid CanvasText;
+    outline-offset: -1px;
+  }
+}
+
+@media (max-width: 900px) {
+  .lab-hero { grid-template-columns: minmax(0, 1fr); }
+  .lab-hero::after { inset-block-start: -22%; inset-inline-end: -20%; inline-size: 62%; }
+}
+
+@media (max-width: 959px) {
+  /* 移动端顶部是悬浮按钮层：子导航不再粘顶，避免与目录/搜索按钮抢位置。 */
+  .lab-anchors { position: static; }
+  .lab-section { scroll-margin-block-start: 16px; }
+}
+
+@media (max-width: 680px) {
+  .lab-page { padding: 12px; }
+  .lab-hero { padding: 20px; border-radius: 26px; }
+  .lab-section { padding: 16px; border-radius: 24px; }
+}
+
+@media (max-width: 420px) {
+  .lab-hero-controls { padding: 12px; border-radius: 20px; }
+  .lab-hero-actions { inline-size: 100%; }
+  .lab-hero-actions > * { flex: 1 1 auto; }
+}
+}

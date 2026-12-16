@@ -1,0 +1,316 @@
+---
+import katex from 'katex';
+import '../../styles/lab/type.css';
+
+type TypeRole = 'display' | 'headline' | 'title' | 'body' | 'label';
+type TypeSize = 'large' | 'medium' | 'small';
+
+interface TypeScaleEntry {
+  role: TypeRole;
+  size: TypeSize;
+  spec: string;
+  zh: string;
+  en: string;
+  html?: string;
+  chips?: readonly string[];
+}
+
+const TYPE_SCALE: readonly TypeScaleEntry[] = [
+  {
+    role: 'display',
+    size: 'large',
+    spec: '57 / 64 · 400',
+    zh: '睡莲池的第三重反光',
+    en: 'Water Lilies — The Third Reflection',
+  },
+  {
+    role: 'display',
+    size: 'medium',
+    spec: '45 / 52 · 400',
+    zh: '晨雾里的日本桥',
+    en: 'The Japanese Bridge, Morning Mist',
+  },
+  {
+    role: 'display',
+    size: 'small',
+    spec: '36 / 44 · 400',
+    zh: '光线的静默笔记',
+    en: 'Silent Notes on Light',
+  },
+  {
+    role: 'headline',
+    size: 'large',
+    spec: '32 / 40 · 400',
+    zh: '莫奈色域与语义角色的映射',
+    en: 'Mapping the Monet Gamut onto Semantic Roles',
+  },
+  {
+    role: 'headline',
+    size: 'medium',
+    spec: '28 / 36 · 400',
+    zh: '诺曼底海岸的补色实验',
+    en: 'Complementary Studies on the Norman Coast',
+  },
+  {
+    role: 'headline',
+    size: 'small',
+    spec: '24 / 32 · 400',
+    zh: '从速写本到画布的比例尺',
+    en: 'Scale from Sketchbook to Canvas',
+  },
+  {
+    role: 'title',
+    size: 'large',
+    spec: '22 / 28 · 400',
+    zh: '第三章 · 光与颜料的层叠',
+    en: 'Chapter 3 · Layering Light and Pigment',
+  },
+  {
+    role: 'title',
+    size: 'medium',
+    spec: '16 / 24 · 500',
+    zh: '观察记录 · 1908 年 10 月',
+    en: 'Observation Log · October 1908',
+  },
+  {
+    role: 'title',
+    size: 'small',
+    spec: '14 / 20 · 500',
+    zh: '附录 B · 术语与单位',
+    en: 'Appendix B · Terms and Units',
+  },
+  {
+    role: 'body',
+    size: 'large',
+    spec: '16 / 24 · 400',
+    zh: '按 3 × 4 网格取平均色，色差低于 ΔE 2.5。',
+    html:
+      '把画布切分为 3 × 4 的网格后逐格取平均色，得到 <code>--md-sys-color-primary-container</code> 的近似值；重复 24 次测量，色差控制在 ΔE &lt; 2.5 以内。',
+    en: 'Averaged over a 3 × 4 grid; the colour difference stays below ΔE 2.5 (n = 24).',
+  },
+  {
+    role: 'body',
+    size: 'medium',
+    spec: '14 / 20 · 400',
+    zh: '五级表面容器，每级亮度约提升 6%。',
+    html:
+      '组间差异主要由 <code>surface-container</code> 层级承担：从 <code>lowest</code> 到 <code>highest</code> 共 5 级，每级亮度提升约 6%。',
+    en: 'Five surface-container levels step roughly 6% in lightness each.',
+  },
+  {
+    role: 'body',
+    size: 'small',
+    spec: '12 / 16 · 400',
+    zh: '数值以 sRGB 记录，样本取自 48 幅速写。',
+    html:
+      '注：数值以 sRGB 记录（n = 12，σ ≈ 0.38），样本取自 1906—1908 年的 48 幅速写与 3 本笔记。',
+    en: 'Recorded in sRGB; n = 12, σ ≈ 0.38, drawn from 48 sketches made in 1906–1908.',
+  },
+  {
+    role: 'label',
+    size: 'large',
+    spec: '14 / 20 · 500',
+    zh: '按钮与标签共用 label 档。',
+    en: 'Buttons and tags share the label scale unchanged.',
+    chips: ['全部 48 色', '复制 Hex', '对比度 4.5:1'],
+  },
+  {
+    role: 'label',
+    size: 'medium',
+    spec: '12 / 16 · 500',
+    zh: '对比度等级与容差。',
+    en: 'Contrast grades and tolerances.',
+    chips: ['AAA', 'AA', 'ΔE 2.5'],
+  },
+  {
+    role: 'label',
+    size: 'small',
+    spec: '11 / 16 · 500',
+    zh: '最小一档承载元数据。',
+    en: 'Metadata sits in the smallest label step.',
+    chips: ['sRGB', 'n = 24', '48 tokens'],
+  },
+];
+
+type RoleSize = `${TypeRole}-${TypeSize}`;
+type TypeTrack = 'baseline' | 'emphasized';
+
+/* 每行是 [Baseline token, Emphasized token, Emphasized 字重规格]。
+   Display / Headline 的加粗交给明暗可变字重 token（亮/暗双值），Title / Body / Label 用固定档位。 */
+const TYPE_TOKENS: Record<RoleSize, readonly [string, string, string]> = {
+  'display-large': [
+    '--md-sys-typescale-display-large',
+    '--md-sys-typescale-display-large-emphasized',
+    '710 / 660 暗',
+  ],
+  'display-medium': [
+    '--md-sys-typescale-display-medium',
+    '--md-sys-typescale-display-medium-emphasized',
+    '710 / 660 暗',
+  ],
+  'display-small': [
+    '--md-sys-typescale-display-small',
+    '--md-sys-typescale-display-small-emphasized',
+    '660 / 620 暗',
+  ],
+  'headline-large': [
+    '--md-sys-typescale-headline-large',
+    '--md-sys-typescale-headline-large-emphasized',
+    '660 / 620 暗',
+  ],
+  'headline-medium': [
+    '--md-sys-typescale-headline-medium',
+    '--md-sys-typescale-headline-medium-emphasized',
+    '660 / 620 暗',
+  ],
+  'headline-small': [
+    '--md-sys-typescale-headline-small',
+    '--md-sys-typescale-headline-small-emphasized',
+    '630 / 600 暗',
+  ],
+  'title-large': [
+    '--md-sys-typescale-title-large',
+    '--md-sys-typescale-title-large-emphasized',
+    '600',
+  ],
+  'title-medium': [
+    '--md-sys-typescale-title-medium',
+    '--md-sys-typescale-title-medium-emphasized',
+    '680',
+  ],
+  'title-small': [
+    '--md-sys-typescale-title-small',
+    '--md-sys-typescale-title-small-emphasized',
+    '680',
+  ],
+  'body-large': [
+    '--md-sys-typescale-body-large',
+    '--md-sys-typescale-body-large-emphasized',
+    '580',
+  ],
+  'body-medium': [
+    '--md-sys-typescale-body-medium',
+    '--md-sys-typescale-body-medium-emphasized',
+    '580',
+  ],
+  'body-small': [
+    '--md-sys-typescale-body-small',
+    '--md-sys-typescale-body-small-emphasized',
+    '580',
+  ],
+  'label-large': [
+    '--md-sys-typescale-label-large',
+    '--md-sys-typescale-label-large-emphasized',
+    '700',
+  ],
+  'label-medium': [
+    '--md-sys-typescale-label-medium',
+    '--md-sys-typescale-label-medium-emphasized',
+    '700',
+  ],
+  'label-small': [
+    '--md-sys-typescale-label-small',
+    '--md-sys-typescale-label-small-emphasized',
+    '700',
+  ],
+};
+
+const TRACKS: readonly TypeTrack[] = ['baseline', 'emphasized'];
+
+const familyOf = (role: TypeRole): string =>
+  role === 'display' || role === 'headline' ? 'Noto Serif SC Variable' : 'Noto Sans SC Variable';
+
+const renderMath = (tex: string, displayMode: boolean): string =>
+  katex.renderToString(tex, { displayMode, throwOnError: false, strict: false });
+
+const inlineEnergy = renderMath('E = mc^{2}', false);
+const inlineDelta = renderMath('\\Delta E < 2.5', false);
+const blockGauss = renderMath(
+  '\\int_{-\\infty}^{+\\infty} e^{-x^{2}}\\,\\mathrm{d}x = \\sqrt{\\pi}',
+  true,
+);
+const blockMatrix = renderMath(
+  'A = \\begin{bmatrix} a & b \\\\ c & d \\end{bmatrix}, \\qquad \\det A = ad - bc',
+  true,
+);
+---
+
+<section class="lab-section lab-type" id="type" aria-labelledby="lab-type-title">
+  <header class="lab-section-head">
+    <span class="lab-section-eyebrow">排版</span>
+    <h2 class="lab-section-title" id="lab-type-title">Noto CJK · Editorial M3E 双轨排版标尺</h2>
+    <p class="lab-section-lead">
+      30 档 M3 Expressive 字阶的中英数混排实测：每一档都并排给出 Baseline 与 Emphasized 两条真实样张。Display 与 Headline 走宋体（Noto Serif SC Variable，字重随明暗主题做可变补偿），Title / Body / Label 走黑体（Noto Sans SC Variable），数学公式在构建期由 KaTeX 渲染。
+    </p>
+  </header>
+
+  <div class="lab-type__scale">
+    {TYPE_SCALE.map((entry) => {
+      const label = `${entry.role}-${entry.size}` as RoleSize;
+      const [baselineToken, emphasizedToken, emphasizedWeight] = TYPE_TOKENS[label];
+      const sizeLine = entry.spec.split('·')[0].trim();
+      return (
+        <article class="lab-type__row">
+          {TRACKS.map((track) => {
+            const token = track === 'baseline' ? baselineToken : emphasizedToken;
+            const spec =
+              track === 'baseline'
+                ? `${entry.spec} · ${familyOf(entry.role)}`
+                : `${sizeLine} · ${emphasizedWeight}`;
+            return (
+              <div class={`lab-type__track lab-type__track--${track}`}>
+                <div class="lab-type__meta">
+                  <code class="lab-type__token">{token}</code>
+                  <span class="lab-type__tag">{label} · {track}</span>
+                  <span class="lab-type__spec">{spec}</span>
+                </div>
+                <div
+                  class={`lab-type__sample lab-type__sample--${label}`}
+                  style={`--lab-type-font: var(${token})`}
+                >
+                  {entry.chips ? (
+                    <ul class="lab-type__chips">
+                      {entry.chips.map((chip) => <li class="lab-type__chip">{chip}</li>)}
+                    </ul>
+                  ) : entry.html ? (
+                    <p class="lab-type__prose" set:html={entry.html} />
+                  ) : (
+                    <p class="lab-type__title-zh">{entry.zh}</p>
+                  )}
+                  <p class="lab-type__sub">{entry.en}</p>
+                </div>
+              </div>
+            );
+          })}
+        </article>
+      );
+    })}
+  </div>
+
+  <figure class="lab-type__math">
+    <figcaption class="lab-type__math-caption">数学排版标尺 · 行内与块级公式共用同一基线网格</figcaption>
+    <p class="lab-type__math-line">
+      质能关系
+      <span class="lab-type__math-inline" set:html={inlineEnergy}></span>
+      与色差容限
+      <span class="lab-type__math-inline" set:html={inlineDelta}></span>
+      并列出现时，算式基线仍与中文正文对齐。
+    </p>
+    <div
+      class="lab-type__math-scroll"
+      tabindex="0"
+      role="region"
+      aria-label="块级公式：高斯积分，可横向滚动"
+    >
+      <Fragment set:html={blockGauss} />
+    </div>
+    <div
+      class="lab-type__math-scroll"
+      tabindex="0"
+      role="region"
+      aria-label="块级公式：二阶矩阵与行列式，可横向滚动"
+    >
+      <Fragment set:html={blockMatrix} />
+    </div>
+  </figure>
+</section>

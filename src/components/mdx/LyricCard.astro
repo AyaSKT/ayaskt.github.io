@@ -1,0 +1,170 @@
+---
+import ContentImage from '../content/ContentImage.astro';
+import {
+  formatWorkTitle,
+  sanitizeHttpUrl,
+  type ContentImageSource,
+  type FuriganaMode,
+  type WorkTitleProps,
+} from '../../lib/lyrics';
+
+/** 歌词卡片契约：作品信息 + 可选封面 + 注音开关；封面与歌词正文由调用方排版。 */
+export interface LyricCardProps extends WorkTitleProps {
+  artist?: string;
+  qqUrl?: string;
+  neteaseUrl?: string;
+  albumCover?: ContentImageSource;
+  albumCoverAlt?: string;
+  albumCoverPosition?: string;
+  furigana?: FuriganaMode;
+}
+
+interface Props extends LyricCardProps {}
+
+const {
+  title,
+  lang,
+  style,
+  artist,
+  qqUrl,
+  neteaseUrl,
+  albumCover,
+  albumCoverAlt,
+  albumCoverPosition,
+  furigana = 'auto',
+} = Astro.props;
+
+const formatted = formatWorkTitle({ title, lang, style });
+// 初始注音：open / show 为开，auto / hide / none 为关。
+const initialOn = furigana === 'open' || furigana === 'show';
+// 只有这三态允许读者手动切换；show / none 由作者固定，按钮保持 hidden。
+const toggleable = furigana === 'auto' || furigana === 'open' || furigana === 'hide';
+
+// 外链先过协议校验，无效链接整条不渲染，绝不让整张卡片变成链接。
+const links = [
+  { label: 'QQ 音乐', href: sanitizeHttpUrl(qqUrl), icon: '/icons/qq-music.svg' },
+  { label: '网易云音乐', href: sanitizeHttpUrl(neteaseUrl), icon: '/icons/wangyiyun.svg' },
+].filter((link): link is { label: string; href: string; icon: string } => Boolean(link.href));
+
+// 浮动轨只在真有按钮或封面时输出：空轨道会白白吃掉正文的右边距。
+const railVisible = Boolean(albumCover) || toggleable;
+// 底栏承载标题、歌手与外链；三者全空时整块跳过，卡片退化成纯歌词区。
+const footerVisible = Boolean(formatted.text) || Boolean(artist) || links.length > 0;
+---
+
+<md3-lyric-card
+  class="md3-lyric-card"
+  lang={lang && lang !== 'auto' ? lang : undefined}
+  data-furigana={initialOn ? 'on' : 'off'}
+  data-furigana-mode={furigana}
+>
+  {railVisible && (
+    <div class="lyric-card-top-rail">
+      <button
+        type="button"
+        class="lyric-card-furigana-toggle"
+        data-furigana-toggle
+        aria-pressed={initialOn ? 'true' : 'false'}
+        aria-label="显示/隐藏假名注音"
+        data-md3-ripple
+        hidden={!toggleable || furigana === 'auto'}
+      >ふりがな</button>
+      {albumCover && (
+        <div class="lyric-card-album-cover-frame">
+          <ContentImage
+            src={albumCover}
+            alt={albumCoverAlt ?? ''}
+            position={albumCoverPosition}
+            width={272}
+            height={272}
+            loading="lazy"
+            class="md3-lyric-card__cover"
+          />
+        </div>
+      )}
+    </div>
+  )}
+  <div class="lyric-card-body"><slot /></div>
+  {footerVisible && (
+    <div class="lyric-card-footer">
+      {links.length > 0 && (
+        <div class="lyric-card-music-links">
+          {links.map((link) => (
+            <a
+              class="lyric-card-music-link"
+              href={link.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={`在${link.label}打开这首作品`}
+            >
+              <img src={link.icon} alt="" width={18} height={18} loading="lazy" decoding="async" />
+            </a>
+          ))}
+        </div>
+      )}
+      <div class="lyric-card-header">
+        {formatted.text && (
+          <span class="lyric-card-title" data-title-style={formatted.style}>{formatted.text}</span>
+        )}
+        {artist && <span class="lyric-card-artist">{artist}</span>}
+      </div>
+    </div>
+  )}
+</md3-lyric-card>
+
+<script>
+  const tagName = 'md3-lyric-card';
+
+  if (!customElements.get(tagName)) {
+    /** 允许读者切换的三种模式；show / none 由作者固定。 */
+    const TOGGLEABLE = new Set(['auto', 'open', 'hide']);
+
+    class Md3LyricCard extends HTMLElement {
+      /** 每张卡片独立维护开关状态，互不影响。 */
+      #on = false;
+      #button: HTMLButtonElement | null = null;
+      #controller: AbortController | null = null;
+
+      connectedCallback() {
+        const mode = this.dataset.furiganaMode ?? 'auto';
+        const button = this.querySelector<HTMLButtonElement>('[data-furigana-toggle]');
+        this.#button = button;
+        this.#on = mode === 'open' || mode === 'show';
+        this.dataset.furigana = this.#on ? 'on' : 'off';
+        if (!button) return;
+
+        button.setAttribute('aria-pressed', this.#on ? 'true' : 'false');
+        const toggleable = TOGGLEABLE.has(mode);
+        // auto 且卡片里没有读音时，按钮没有可切换的内容，保持隐藏。
+        button.hidden = !toggleable || (mode === 'auto' && !this.querySelector('ruby'));
+        if (!toggleable) return;
+
+        this.#controller?.abort();
+        const controller = new AbortController();
+        this.#controller = controller;
+        button.addEventListener('click', this.#toggle, { signal: controller.signal });
+      }
+
+      disconnectedCallback() {
+        // 断开即解绑：卡片被移出 DOM 后不再响应点击，也不留悬挂监听。
+        this.#controller?.abort();
+        this.#controller = null;
+        this.#button = null;
+      }
+
+      #toggle = () => {
+        const mode = this.dataset.furiganaMode ?? 'auto';
+        if (!TOGGLEABLE.has(mode)) return;
+        this.#setOn(!this.#on);
+      };
+
+      #setOn(next: boolean) {
+        this.#on = next;
+        this.dataset.furigana = next ? 'on' : 'off';
+        this.#button?.setAttribute('aria-pressed', next ? 'true' : 'false');
+      }
+    }
+
+    customElements.define(tagName, Md3LyricCard);
+  }
+</script>

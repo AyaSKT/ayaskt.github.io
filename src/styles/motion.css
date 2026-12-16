@@ -1,0 +1,194 @@
+/* 注册可插值的色标变量：Hero 径向渐变与 Liquid Glass 表层用同一批变量，
+   明暗切换时浏览器才能对 <color> 做平滑插值，而不是整层跳变。 */
+@property --md3-grad-primary { syntax: '<color>'; inherits: false; initial-value: transparent; }
+@property --md3-grad-secondary { syntax: '<color>'; inherits: false; initial-value: transparent; }
+@property --md3-grad-tertiary { syntax: '<color>'; inherits: false; initial-value: transparent; }
+@property --md3-grad-orb-a { syntax: '<color>'; inherits: false; initial-value: transparent; }
+@property --md3-grad-orb-b { syntax: '<color>'; inherits: false; initial-value: transparent; }
+
+@layer md3 {
+:root {
+  /* M3 spring step response at unit mass and zero initial velocity.
+     Samples are spaced evenly over the time to settle within 0.1%. */
+  --md-sys-motion-duration-fast-spatial: 421ms;
+  --md-sys-motion-spring-fast-spatial: linear(
+    0, 0.0999, 0.3186, 0.563, 0.7772, 0.9358, 1.0349, 1.0832, 1.0947, 1.0838, 1.0626, 1.0395,
+    1.0196, 1.0051, 0.9961, 0.9919, 0.991, 0.9922, 0.9943, 0.9964, 0.9983, 0.9996, 1.0004, 1.0008, 1);
+  --md-sys-motion-duration-default-spatial: 476ms;
+  --md-sys-motion-spring-default-spatial: linear(
+    0, 0.0607, 0.1968, 0.3586, 0.5163, 0.6546, 0.7671, 0.8533, 0.9159, 0.9589, 0.9866, 1.003,
+    1.0115, 1.0148, 1.0149, 1.0134, 1.0111, 1.0086, 1.0063, 1.0044, 1.0029, 1.0017, 1.0009, 1.0004, 1);
+  --md-sys-motion-duration-slow-spatial: 656ms;
+  --md-sys-motion-spring-slow-spatial: linear(
+    0, 0.0607, 0.1968, 0.3585, 0.5162, 0.6545, 0.767, 0.8532, 0.9158, 0.9588, 0.9865, 1.003,
+    1.0115, 1.0148, 1.015, 1.0134, 1.0111, 1.0086, 1.0063, 1.0044, 1.0029, 1.0018, 1.0009, 1.0004, 1);
+  --md-sys-motion-duration-fast-effects: 150ms;
+  --md-sys-motion-spring-fast-effects: linear(
+    0, 0.0576, 0.1807, 0.3214, 0.4558, 0.5737, 0.6718, 0.7508, 0.8128, 0.8606, 0.897, 0.9244,
+    0.9448, 0.9599, 0.9709, 0.979, 0.9849, 0.9892, 0.9923, 0.9945, 0.9961, 0.9972, 0.998, 0.9986, 1);
+  --md-sys-motion-duration-default-effects: 231ms;
+  --md-sys-motion-spring-default-effects: linear(
+    0, 0.0576, 0.1805, 0.3211, 0.4555, 0.5733, 0.6714, 0.7504, 0.8125, 0.8604, 0.8968, 0.9242,
+    0.9446, 0.9597, 0.9708, 0.979, 0.9849, 0.9892, 0.9922, 0.9945, 0.9961, 0.9972, 0.998, 0.9986, 1);
+  --md-sys-motion-duration-slow-effects: 327ms;
+  --md-sys-motion-spring-slow-effects: linear(
+    0, 0.0577, 0.1807, 0.3215, 0.456, 0.5738, 0.672, 0.7509, 0.8129, 0.8607, 0.8971, 0.9244,
+    0.9448, 0.9599, 0.971, 0.9791, 0.985, 0.9892, 0.9923, 0.9945, 0.9961, 0.9972, 0.998, 0.9986, 1);
+  --md-sys-motion-easing-standard: cubic-bezier(.2, 0, 0, 1);
+  --md-sys-motion-easing-standard-accelerate: cubic-bezier(.3, 0, 1, 1);
+  --md-sys-motion-easing-standard-decelerate: cubic-bezier(0, 0, 0, 1);
+  /* The emphasized curve follows two cubic Bézier segments. */
+  --md-sys-motion-easing-emphasized: linear(
+    0,
+    .00500 2.5000%, .02061 5.0000%, .04881 7.5000%, .09348 10.0000%, .16223 12.5000%,
+    .27332 15.0000%, .40000 16.6667%, .54401 18.3333%, .63570 20.0000%, .71931 22.5000%,
+    .77283 25.0000%, .81116 27.5000%, .84047 30.0000%, .88293 35.0000%, .91248 40.0000%,
+    .95061 50.0000%, .97317 60.0000%, .98684 70.0000%, .99480 80.0000%, .99883 90.0000%,
+    1
+  );
+  --md-sys-motion-easing-emphasized-accelerate: cubic-bezier(.3, 0, .8, .15);
+  --md-sys-motion-easing-emphasized-decelerate: cubic-bezier(.05, .7, .1, 1);
+}
+
+@supports not (animation-timing-function: linear(0, 1)) {
+  :root {
+    --md-sys-motion-spring-fast-spatial: var(--md-sys-motion-easing-standard);
+    --md-sys-motion-spring-default-spatial: var(--md-sys-motion-easing-standard);
+    --md-sys-motion-spring-slow-spatial: var(--md-sys-motion-easing-standard);
+    --md-sys-motion-spring-fast-effects: var(--md-sys-motion-easing-standard-decelerate);
+    --md-sys-motion-spring-default-effects: var(--md-sys-motion-easing-standard-decelerate);
+    --md-sys-motion-spring-slow-effects: var(--md-sys-motion-easing-standard-decelerate);
+    --md-sys-motion-easing-emphasized: var(--md-sys-motion-easing-standard);
+  }
+}
+
+.md3-state-layer { position: relative; isolation: isolate; }
+.md3-state-layer::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: currentColor;
+  opacity: 0;
+  content: '';
+  transition: opacity 120ms var(--md-sys-motion-easing-standard);
+}
+
+@media (hover: hover) {
+  .md3-state-layer:hover::before { opacity: var(--md-sys-state-hover-opacity); }
+}
+
+.md3-state-layer:focus-visible::before { opacity: var(--md-sys-state-focus-opacity); }
+.md3-state-layer:active::before { opacity: var(--md-sys-state-pressed-opacity); }
+
+.md3-shape-morph {
+  border-radius: var(--md3-shape-from, var(--md-sys-shape-corner-full));
+  transition: border-radius var(--md-sys-motion-duration-fast-spatial) var(--md-sys-motion-spring-fast-spatial);
+}
+.md3-shape-morph:is(:active, [aria-pressed='true'], [data-morphed='true']) {
+  border-radius: var(--md3-shape-to, var(--md-sys-shape-corner-medium));
+}
+
+[data-md3-ripple] { position: relative; isolation: isolate; }
+.md3-ripple-clip {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.md3-ripple {
+  position: absolute;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: var(--md-sys-state-pressed-opacity);
+  animation: md3-ripple-grow 450ms var(--md-sys-motion-easing-standard-decelerate) both;
+  transition: opacity 220ms var(--md-sys-motion-easing-standard);
+}
+
+.md3-ripple[data-released] { opacity: 0; }
+
+@keyframes md3-ripple-grow {
+  from { transform: scale(0); }
+  to { transform: scale(1); }
+}
+
+@keyframes md3-reveal {
+  from { opacity: 0; translate: 0 1.25rem; }
+  to { opacity: 1; translate: 0; }
+}
+
+[data-md3-reveal='pending'] { opacity: 0; }
+[data-md3-reveal='visible'] {
+  animation: md3-reveal var(--md-sys-motion-duration-default-spatial) var(--md-sys-motion-spring-default-spatial)
+    var(--md3-reveal-delay, 0ms) both;
+}
+
+[data-md3-reveal='pending']:focus-within { opacity: 1; }
+
+@keyframes md3-shared-axis-out {
+  to { opacity: 0; transform: translateX(calc(-1 * var(--md3-axis-direction, 1) * 1.5rem)); }
+}
+
+@keyframes md3-shared-axis-in {
+  from { opacity: 0; transform: translateX(calc(var(--md3-axis-direction, 1) * 1.5rem)); }
+}
+
+:root[data-md3-shared-axis='backward'] { --md3-axis-direction: -1; }
+:root[data-md3-shared-axis]::view-transition-old(root) {
+  animation: md3-shared-axis-out 160ms var(--md-sys-motion-easing-emphasized-accelerate) both;
+}
+
+:root[data-md3-shared-axis]::view-transition-new(root) {
+  animation: md3-shared-axis-in 300ms var(--md-sys-motion-easing-emphasized-decelerate) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: .01ms !important;
+    animation-delay: 0ms !important;
+    transition-duration: .01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation-duration: .01ms !important;
+    animation-delay: 0ms !important;
+  }
+
+  [data-md3-reveal='pending'] { opacity: 1; }
+  .md3-ripple { display: none; }
+}
+}
+
+@layer components {
+/* 明暗切换：沿用 Material 3 官网（m3.material.io）的 500ms Standard 全站表层渐变，
+   表层、渐变色标与图形填充按 500ms 平滑过渡，文字前景按更快的 280ms 跟进，避免首帧白底白字或黑底黑字闪烁。 */
+:root[data-md3-theme-transition],
+:root[data-md3-theme-transition] body,
+:root[data-md3-theme-transition] *,
+:root[data-md3-theme-transition] *::before,
+:root[data-md3-theme-transition] *::after {
+  transition:
+    background-color 500ms var(--md-sys-motion-easing-standard),
+    color 280ms var(--md-sys-motion-easing-standard),
+    border-color 500ms var(--md-sys-motion-easing-standard),
+    outline-color 500ms var(--md-sys-motion-easing-standard),
+    fill 500ms var(--md-sys-motion-easing-standard),
+    stroke 500ms var(--md-sys-motion-easing-standard),
+    stop-color 500ms var(--md-sys-motion-easing-standard),
+    box-shadow 500ms var(--md-sys-motion-easing-standard),
+    --md3-grad-primary 500ms var(--md-sys-motion-easing-standard),
+    --md3-grad-secondary 500ms var(--md-sys-motion-easing-standard),
+    --md3-grad-tertiary 500ms var(--md-sys-motion-easing-standard),
+    --md3-grad-orb-a 500ms var(--md-sys-motion-easing-standard),
+    --md3-grad-orb-b 500ms var(--md-sys-motion-easing-standard);
+}
+}

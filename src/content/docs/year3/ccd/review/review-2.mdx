@@ -1,0 +1,832 @@
+---
+title: 'Rev 2 电路图与框图总整理'
+description: 'Block 1 - 通信系统、器件与放大器 / Lecture 1 - Introduction / 先看 transmitter-channel-receiver，再看噪声、增益、衰减的系统级模型。 / B1-01 communication-system / B1-02 no…'
+section: 'year3'
+semester: 'year3-spring'
+category: '通信电路设计 CCD'
+order: 20
+courseId: 'ccd'
+updatedAt: '2026-06-24T10:46:31+08:00'
+math: true
+cover: './attachments/review-2/1782054353527.jpg'
+coverAlt: 'Rev 2 电路图与框图总整理'
+---
+import __img1 from './attachments/review-2/1782054353527.jpg';
+
+<LyricCover image={__img1} title="Dye the sky." artist="シャイニーカラーズ" lang="ja" qqUrl="https://y.qq.com/n/ryqq/songDetail/001uQOMI1gx65x" neteaseUrl="https://music.163.com/#/song?id=2741168530">
+  <LyricLine original="未来(みらい)なんて実(じつ)はどこにもない，" translation="未来其实哪里都不在，" />
+  <LyricLine original="描(えが)きだせ、自分(じぶん)の手(て)で。" translation="而是用自己的双手，画出来的。" />
+</LyricCover>
+
+本页把 CCD 课件里的电路图、系统框图、等效模型、题图按 block 直接展示出来。已经在讲义里裁好的图优先使用高清裁图；讲义未单独裁出的图，用源 PDF 页面截图补齐。
+
+> [!WARNING]
+> Assisted with AI generation.
+
+## Block 1 - 通信系统、器件与放大器
+
+### Lecture 1 - Introduction
+
+先看 transmitter-channel-receiver，再看噪声、增益、衰减的系统级模型。
+
+**B1-01 communication-system**
+
+![B1-01 communication-system](<./attachments/review-2/communication-system.jpg>)
+
+
+
+**B1-02 noise**
+
+![B1-02 noise](<./attachments/review-2/noise.jpg>)
+
+**B1-03 gain**
+
+![B1-03 gain](<./attachments/review-2/gain.jpg>)
+
+**B1-04 attenuation**
+
+![B1-04 attenuation](<./attachments/review-2/attenuation.jpg>)
+
+**B1-05 补漏截图 Lecture 01 p.31**
+
+![图片](./attachments/review-2/clipboard-20260622-114057.png)
+
+
+### Lecture 2 - Electronic Communications
+
+先分清 simplex/full duplex/half duplex，再看调制、解调、多路复用的方框流向。
+
+**B1-06 duplex**
+
+![B1-06 duplex](<./attachments/review-2/duplex-wide.jpg>)
+
+
+**B1-07 modulation-transmitter**
+
+![B1-07 modulation-transmitter](<./attachments/review-2/modulation-transmitter.jpg>)
+
+**B1-08 demodulation-receiver**
+
+![B1-08 demodulation-receiver](<./attachments/review-2/demodulation-receiver.jpg>)
+
+**B1-09 multiplexing**
+
+![B1-09 multiplexing](<./attachments/review-2/multiplexing.jpg>)
+
+
+![图片](./attachments/review-2/clipboard-20260623-163737.png)
+
+
+**B1-10 spectrum**
+
+![B1-10 spectrum](<./attachments/review-2/spectrum.jpg>)
+
+
+
+### Lecture 2b - Semiconductors Basics
+
+
+
+**B1-11 pn-junction**
+
+![B1-11 pn-junction](<./attachments/review-2/pn-junction-wide.jpg>)
+
+**B1-12 diode**
+
+![B1-12 diode](<./attachments/review-2/diode.jpg>)
+
+**B1-13 forward-bias**
+
+![B1-13 forward-bias](<./attachments/review-2/forward-bias.jpg>)
+
+**B1-14 reverse-bias**
+
+![B1-14 reverse-bias](<./attachments/review-2/reverse-bias.jpg>)
+
+**B1-15 vi-curve**
+
+![B1-15 vi-curve](<./attachments/review-2/vi-curve-wide.jpg>)
+
+
+
+### Lecture 3-4 - Transistors
+
+BJT 先判工作区，JFET/MOSFET 先判偏置方式与控制量。补漏截图覆盖课件中没有单独裁出的 DC model、cutoff/saturation、JFET 偏置图。
+
+**B1-16 BJT-structure**
+
+![B1-16 BJT-structure](<./attachments/review-2/bjt-structure.jpg>)
+
+**B1-17 BJT-types**
+
+![B1-17 BJT-types](<./attachments/review-2/bjt-types-wide.jpg>)
+
+**B1-18 BJT-bias**
+
+![B1-18 BJT-bias](<./attachments/review-2/bjt-bias-wide.jpg>)
+
+**B1-19 BJT-characteristics**
+
+![B1-19 BJT-characteristics](<./attachments/review-2/bjt-characteristics-wide.jpg>)
+
+**B1-20 dc-load-line**
+
+![B1-20 dc-load-line](<./attachments/review-2/dc-load-line-wide.jpg>)
+
+**B1-21 BJT-bias-example**
+
+![B1-21 BJT-bias-example](<./attachments/review-2/bjt-bias-example-wide.jpg>)
+
+**B1-22 BJT-switch-example**
+
+![B1-22 BJT-switch-example](<./attachments/review-2/bjt-switch-example-wide.jpg>)
+
+**B1-23 JFET-structure**
+
+![B1-23 JFET-structure](<./attachments/review-2/jfet-structure-wide.jpg>)
+
+**B1-24 JFET-operation**
+
+![B1-24 JFET-operation](<./attachments/review-2/jfet-operation-wide.jpg>)
+
+**B1-25 JFET-drain-curve**
+
+![B1-25 JFET-drain-curve](<./attachments/review-2/jfet-drain-curve.jpg>)
+
+**B1-26 JFET-example**
+
+![B1-26 JFET-example](<./attachments/review-2/jfet-example.jpg>)
+
+**B1-27 JFET-transfer**
+
+![B1-27 JFET-transfer](<./attachments/review-2/jfet-transfer-wide.jpg>)
+
+**B1-28 D-MOSFET 与 E-MOSFET**
+
+![B1-28 D-MOSFET 与 E-MOSFET](<./attachments/review-2/mosfet-types-wide.jpg>)
+
+**B1-29 emosfet-transfer**
+
+![B1-29 emosfet-transfer](<./attachments/review-2/emosfet-transfer-wide.jpg>)
+
+**B1-30 dmosfet-transfer**
+
+![B1-30 dmosfet-transfer](<./attachments/review-2/dmosfet-transfer-wide.jpg>)
+
+**B1-31 d-MOSFET**
+
+![B1-31 d-MOSFET](<./attachments/review-2/d-mosfet.jpg>)
+
+**B1-32 e-MOSFET**
+
+![B1-32 e-MOSFET](<./attachments/review-2/e-mosfet.jpg>)
+
+**B1-33 补漏截图 Lecture 03 04 p.11**
+
+![B1-33 补漏截图 Lecture 03 04 p.11](<./attachments/review-2/l03-04-p11.webp>)
+
+**B1-34 补漏截图 Lecture 03 04 p.13**
+
+![B1-34 补漏截图 Lecture 03 04 p.13](<./attachments/review-2/l03-04-p13.webp>)
+
+**B1-35 补漏截图 Lecture 03 04 p.14**
+
+![B1-35 补漏截图 Lecture 03 04 p.14](<./attachments/review-2/l03-04-p14.webp>)
+
+**B1-36 补漏截图 Lecture 03 04 p.57**
+
+![B1-36 补漏截图 Lecture 03 04 p.57](<./attachments/review-2/l03-04-p57.webp>)
+
+**B1-37 补漏截图 Lecture 03 04 p.58**
+
+![B1-37 补漏截图 Lecture 03 04 p.58](<./attachments/review-2/l03-04-p58.webp>)
+
+**B1-38 补漏截图 Lecture 03 04 p.59**
+
+![B1-38 补漏截图 Lecture 03 04 p.59](<./attachments/review-2/l03-04-p59.webp>)
+
+**B1-39 补漏截图 Lecture 03 04 p.60**
+
+![B1-39 补漏截图 Lecture 03 04 p.60](<./attachments/review-2/l03-04-p60.webp>)
+
+**B1-40 补漏截图 Lecture 03 04 p.61**
+
+![B1-40 补漏截图 Lecture 03 04 p.61](<./attachments/review-2/l03-04-p61.webp>)
+
+**B1-41 补漏截图 Lecture 03 04 p.62**
+
+![B1-41 补漏截图 Lecture 03 04 p.62](<./attachments/review-2/l03-04-p62.webp>)
+
+**B1-42 补漏截图 Lecture 03 04 p.65**
+
+![B1-42 补漏截图 Lecture 03 04 p.65](<./attachments/review-2/l03-04-p65.webp>)
+
+**B1-43 补漏截图 Lecture 03 04 p.75**
+
+![B1-43 补漏截图 Lecture 03 04 p.75](<./attachments/review-2/l03-04-p75.webp>)
+
+**B1-44 补漏截图 Lecture 03 04 p.76**
+
+![B1-44 补漏截图 Lecture 03 04 p.76](<./attachments/review-2/l03-04-p76.webp>)
+
+### Lecture 5-6 - Amplifiers
+
+放大器图题先做 DC bias，再画 AC equivalent；注意旁路电容、负载、输入电阻。
+
+**B1-45 分压偏置的戴维南等效**
+
+![B1-45 分压偏置的戴维南等效](<./attachments/review-2/amp-08-thevenin-bias.jpg>)
+
+**B1-46 r 参数模型**
+
+![B1-46 r 参数模型](<./attachments/review-2/amp-18-r-parameter-model.jpg>)
+
+**B1-47 共射放大器**
+
+![B1-47 共射放大器](<./attachments/review-2/amp-24-common-emitter-amp.jpg>)
+
+
+
+**B1-48 共射放大器交流等效**
+
+![B1-48 共射放大器交流等效](<./attachments/review-2/amp-30-ac-equivalent.jpg>)
+
+
+
+**B1-49 基极到集电极电压增益**
+
+![B1-49 基极到集电极电压增益](<./attachments/review-2/amp-38-voltage-gain.jpg>)
+
+
+
+**B1-50 共集放大器**
+
+![B1-50 共集放大器](<./attachments/review-2/amp-63-common-collector.jpg>)
+
+**B1-51 共集输入电阻**
+
+![B1-51 共集输入电阻](<./attachments/review-2/amp-67-cc-input-resistance.jpg>)
+
+
+**B1-52 共基电压增益**
+
+![B1-52 共基电压增益](<./attachments/review-2/amp-76-cb-voltage-gain.jpg>)
+
+**B1-53 多级电压增益**
+
+![B1-53 多级电压增益](<./attachments/review-2/amp-81-multistage-gain.jpg>)
+
+
+
+
+
+
+**B1-54 input resistance base**
+
+![B1-54 input resistance base](<./attachments/review-2/amp-33-input-resistance-base.jpg>)
+
+**B1-55 overall gain**
+
+![B1-55 overall gain](<./attachments/review-2/amp-40-overall-gain.jpg>)
+
+
+**B1-56 gain without bypass**
+
+![B1-56 gain without bypass](<./attachments/review-2/amp-44-gain-without-bypass.jpg>)
+
+**B1-57 gain stability**
+
+![B1-57 gain stability](<./attachments/review-2/amp-51-gain-stability.jpg>)
+
+
+
+**B1-58 current gain**
+
+![B1-58 current gain](<./attachments/review-2/amp-61-current-gain.jpg>)
+
+**B1-59 power gain**
+
+![B1-59 power gain](<./attachments/review-2/amp-62-power-gain.jpg>)
+
+
+## Block 2 - 混频、LC 匹配与振荡器
+
+### Lecture 7 - Mixers
+
+混频图先找 RF、LO、IF，再决定 sum/difference 哪一路被滤出。
+
+**B2-01 混频器后接滤波器**
+
+![B2-01 混频器后接滤波器](<./attachments/review-2/mix-05-mixer-filter-superhet.jpg>)
+
+**B2-02 理想频移电路**
+
+![B2-02 理想频移电路](<./attachments/review-2/mix-07-ideal-frequency-shifter.jpg>)
+
+**B2-03 二极管混频器**
+
+![B2-03 二极管混频器](<./attachments/review-2/mix-09-diode-mixer.jpg>)
+
+**B2-04 二极管混频器与 LC 滤波**
+
+![B2-04 二极管混频器与 LC 滤波](<./attachments/review-2/mix-10-diode-mixer-filter.jpg>)
+
+**B2-05 BJT 混频器**
+
+![B2-05 BJT 混频器](<./attachments/review-2/mix-11-bjt-mixer-wide.jpg>)
+
+**B2-06 双栅 MOSFET 混频器**
+
+![B2-06 双栅 MOSFET 混频器](<./attachments/review-2/mix-13-dual-gate-mosfet.jpg>)
+
+**B2-07 Image frequency**
+
+![B2-07 Image frequency](<./attachments/review-2/mix-14-image-frequency.jpg>)
+
+**B2-08 镜像抑制滤波器**
+
+![B2-08 镜像抑制滤波器](<./attachments/review-2/mix-15-image-rejection-filter.jpg>)
+
+
+
+
+
+
+### Lecture 8 - LC Circuits and Matching Networks
+
+LC 图题先判断 resonance、Q、bandwidth；匹配网络先判断串/并元件位置。
+
+
+**B2-09 谐振响应与 Q 对带宽的影响**
+
+![B2-09 谐振响应与 Q 对带宽的影响](<./attachments/review-2/lc-q-bandwidth-wide.jpg>)
+
+**B2-10 Tank circuit band-pass**
+
+![B2-10 Tank circuit band-pass](<./attachments/review-2/lc-19-tank-circuit-bpf-wide.jpg>)
+
+**B2-11 高频寄生参数**
+
+![B2-11 高频寄生参数](<./attachments/review-2/lc-20-high-frequency-parasitics.jpg>)
+
+**B2-12 通信模块的戴维南视角**
+
+![B2-12 通信模块的戴维南视角](<./attachments/review-2/lc-23-max-power-blocks.jpg>)
+
+**B2-13 匹配网络规则**
+
+![B2-13 匹配网络规则](<./attachments/review-2/lc-30-matching-network-rule.jpg>)
+
+**B2-14 rlc series**
+
+![B2-14 rlc series](<./attachments/review-2/lc-08-rlc-series.jpg>)
+
+**B2-15 LC relation resonance**
+
+![B2-15 LC relation resonance](<./attachments/review-2/lc-09-lc-relation-resonance.jpg>)
+
+**B2-16 inductance example**
+
+![B2-16 inductance example](<./attachments/review-2/lc-10-inductance-example.jpg>)
+
+**B2-17 series response curve**
+
+![B2-17 series response curve](<./attachments/review-2/lc-11-series-response-curve.jpg>)
+
+**B2-18 bandpass formula**
+
+![B2-18 bandpass formula](<./attachments/review-2/lc-12-bandpass-formula.jpg>)
+
+**B2-19 q effect**
+
+![B2-19 q effect](<./attachments/review-2/lc-13-q-effect.jpg>)
+
+### Lecture 9 - Oscillators
+
+振荡器图题先看反馈网络拓扑：phase-shift、Hartley、Colpitts、Clapp、VCO。
+
+**B2-20 LC 槽路振荡过程**
+
+![B2-20 LC 槽路振荡过程](<./attachments/review-2/osc-04-lc-oscillator-waveform.jpg>)
+
+**B2-21 相移振荡器**
+
+![B2-21 相移振荡器](<./attachments/review-2/osc-09-phase-shift-circuit.jpg>)
+
+**B2-22 开环设计视角**
+
+![B2-22 开环设计视角](<./attachments/review-2/osc-14-open-loop-design.jpg>)
+
+**B2-23 晶体、可变电容与变容二极管 VCO**
+
+![B2-23 晶体、可变电容与变容二极管 VCO](<./attachments/review-2/osc-crystal-vco-wide.jpg>)
+
+**B2-24 Clapp 压控振荡器**
+
+![B2-24 Clapp 压控振荡器](<./attachments/review-2/osc-32-clapp-vco.jpg>)
+
+
+
+**B2-25 tank flywheel**
+
+![B2-25 tank flywheel](<./attachments/review-2/osc-05-tank-flywheel.jpg>)
+
+**B2-26 oscillator loop**
+
+
+![图片](./attachments/review-2/clipboard-20260622-114921.png)
+
+**B2-27 hartley**
+
+
+![图片](./attachments/review-2/clipboard-20260622-115110.png)
+
+
+
+**B2-28 colpitts**
+
+
+![图片](./attachments/review-2/clipboard-20260622-115145.png)
+
+
+
+
+**B2-29 eye diagram**
+
+
+![图片](./attachments/review-2/clipboard-20260622-115229.png)
+
+
+
+**B2-30 hartley colpitts**
+
+![B2-30 hartley colpitts](<./attachments/review-2/osc-hartley-colpitts-wide.jpg>)
+
+## Block 3 - AM、SSB、FM/PM 与天线
+
+### Lecture 11-12 - Amplitude Modulation
+
+AM 图题先看 carrier 是否保留、message 如何控制 carrier amplitude。补漏截图覆盖 high/low-level modulation 框图。
+
+**B3-01 AM 调制框图**
+
+![B3-01 AM 调制框图](<./attachments/review-2/am-modulation-block.jpg>)
+
+
+
+
+
+**B3-02 晶体管 AM 调制器**
+
+![B3-02 晶体管 AM 调制器](<./attachments/review-2/am-transistor-modulator-wide.jpg>)
+
+**B3-03 集电极调制器**
+
+![B3-03 集电极调制器](<./attachments/review-2/am-collector-modulator-wide.jpg>)
+
+
+
+**B3-04 补漏截图 Lecture 11 12 am p.47**
+
+![图片](./attachments/review-2/clipboard-20260622-115331.png)
+
+
+### Lecture 13 - SSB
+
+SSB 图题先看 carrier suppression，再看 filter method、mixing 和 receiver BFO。
+
+
+
+**B3-05 二极管环形调制器**
+
+![B3-05 二极管环形调制器](<./attachments/review-2/ssb-ring-modulator-wide.jpg>)
+
+**B3-06 SSB 滤波**
+
+![B3-06 SSB 滤波](<./attachments/review-2/ssb-filter.jpg>)
+
+**B3-07 滤波法 SSB 发射机**
+
+![B3-07 滤波法 SSB 发射机](<./attachments/review-2/ssb-transmitter-filter-method.jpg>)
+
+**B3-08 SSB 接收机**
+
+![B3-08 SSB 接收机](<./attachments/review-2/ssb-receiver.jpg>)
+
+
+### Lecture 14 - FM and PM
+
+FM/PM 图题先看是 direct FM、indirect FM 还是 demodulator。补漏截图覆盖 crystal oscillator、frequency multiplier、VCO 概念页。
+
+
+**B3-09 FM 频偏**
+
+![B3-09 FM 频偏](<./attachments/review-2/fm-deviation.jpg>)
+
+
+**B3-10 变容二极管 FM 调制器**
+
+![B3-10 变容二极管 FM 调制器](<./attachments/review-2/fm-varactor-modulator-wide.jpg>)
+
+
+![图片](./attachments/review-2/clipboard-20260623-163659.png)
+
+
+**B3-11 相移电路**
+
+![B3-11 相移电路](<./attachments/review-2/fm-phase-shifter.jpg>)
+
+**B3-12 斜率检波器**
+
+![B3-12 斜率检波器](<./attachments/review-2/fm-slope-detector.jpg>)
+
+
+
+**B3-13 补漏截图 Lecture 14 fm p.54**
+
+![B3-13 补漏截图 Lecture 14 fm p.54](<./attachments/review-2/l14-fm-p54.webp>)
+
+
+
+**B3-14 补漏截图 Lecture 14 fm p.56**
+
+![B3-14 补漏截图 Lecture 14 fm p.56](<./attachments/review-2/l14-fm-p56.webp>)
+
+
+### Lecture 15 - Antennas in a Circuit
+
+天线图题主要是方向图、场区、gain/directivity/front-to-back ratio 和通信链路。
+
+**B3-15 天线场区**
+
+![B3-15 天线场区](<./attachments/review-2/antenna-regions.jpg>)
+
+**B3-16 天线方向图**
+
+![B3-16 天线方向图](<./attachments/review-2/antenna-pattern-wide.jpg>)
+
+**B3-17 三维方向图**
+
+![B3-17 三维方向图](<./attachments/review-2/antenna-pattern-3d-wide.jpg>)
+
+**B3-18 天线参数**
+
+![B3-18 天线参数](<./attachments/review-2/antenna-parameters.jpg>)
+
+
+
+## Block 4 - PLL、RF 接收机、DAC、ADC 与转换误差
+
+### Lecture 16 - Phase-Locked Loop
+
+PLL 图题先找 phase detector、loop filter、VCO；补漏截图覆盖 4046 设计题与反馈模型相关页。
+
+**B4-01 斜率检波器频率响应**
+
+![B4-01 斜率检波器频率响应](<./attachments/review-2/pll-slope-detector.jpg>)
+
+**B4-02 PLL 基本介绍**
+
+![B4-02 PLL 基本介绍](<./attachments/review-2/pll-basic-intro.jpg>)
+
+**B4-03 PLL 基本系统**
+
+![B4-03 PLL 基本系统](<./attachments/review-2/pll-basic-system.jpg>)
+
+
+
+**B4-04 数字 PD**
+
+![B4-04 环路滤波器](<./attachments/review-2/pll-loop-filter-wide.jpg>)
+
+**B4-05 VCO**
+
+![B4-05 VCO](<./attachments/review-2/pll-vco-wide.jpg>)
+
+**B4-06 PLL 反馈模型**
+
+![B4-06 PLL 反馈模型](<./attachments/review-2/pll-feedback-model.jpg>)
+
+
+
+### Lecture 17 - RF Receivers
+
+接收机图题先分 TRF / superhet，再看 image frequency、IIP3、noise figure 和 Friis 级联。Lecture 17 的图主要是系统链路、频谱关系和指标测量图。
+
+**B4-07 TRF 接收机结构**
+
+![B4-07 TRF 接收机结构](<./attachments/review-2/rf-trf-receiver.jpg>)
+
+**B4-08 超外差接收机结构**
+
+![B4-08 超外差接收机结构](<./attachments/review-2/rf-superhet-receiver.jpg>)
+
+**B4-09 1 dB 压缩点**
+
+![B4-09 1 dB 压缩点](<./attachments/review-2/rf-gain-compression.jpg>)
+
+**B4-10 双音输入频谱**
+
+![B4-10 双音输入频谱](<./attachments/review-2/rf-two-tone-input.jpg>)
+
+**B4-11 双音输出频谱**
+
+![B4-11 双音输出频谱](<./attachments/review-2/rf-two-tone-output.jpg>)
+
+**B4-12 IIP3 频谱测量关系**
+
+![B4-12 IIP3 频谱测量关系](<./attachments/review-2/rf-iip3-spectrum.jpg>)
+
+**B4-13 镜像频率位置**
+
+![B4-13 镜像频率位置](<./attachments/review-2/rf-image-frequency.jpg>)
+
+**B4-14 接收机噪声底与动态范围**
+
+![B4-14 接收机噪声底与动态范围](<./attachments/review-2/rf-noise-floor-metrics.jpg>)
+
+**B4-15 两级系统噪声因子**
+
+![B4-15 两级系统噪声因子](<./attachments/review-2/rf-two-stage-noise-factor.jpg>)
+
+**B4-16 前端灵敏度例题**
+
+![B4-16 前端灵敏度例题](<./attachments/review-2/rf-front-end-sensitivity-example.jpg>)
+
+**B4-17 两级系统例题**
+
+![B4-17 两级系统例题](<./attachments/review-2/rf-two-stage-example.jpg>)
+
+### Lecture 18 - Digital to Analog Conversion
+
+DAC 图题先判断 weighted resistor 还是 R-2R ladder；补漏截图覆盖 op-amp DAC 和 R-2R 逐步化简。
+
+**B4-18 数字系统与环境接口**
+
+![B4-18 数字系统与环境接口](<./attachments/review-2/dac-system-interface.jpg>)
+
+**B4-19 4-bit DAC 方框图**
+
+![B4-19 4-bit DAC 方框图](<./attachments/review-2/dac-4bit-block.jpg>)
+
+**B4-20 DAC 阶梯输出**
+
+![B4-20 DAC 阶梯输出](<./attachments/review-2/dac-staircase-wide.jpg>)
+
+**B4-21 加权电阻 DAC**
+
+![B4-21 加权电阻 DAC](<./attachments/review-2/dac-weighted-resistor-wide.jpg>)
+
+**B4-22 R-2R 电阻梯**
+
+![B4-22 R-2R 电阻梯](<./attachments/review-2/dac-r2r-ladder.jpg>)
+
+**B4-23 补漏截图 Lecture 18 dac p.29**
+
+![B4-23 补漏截图 Lecture 18 dac p.29](<./attachments/review-2/l18-dac-p29.webp>)
+
+**B4-24 补漏截图 Lecture 18 dac p.30**
+
+![B4-24 补漏截图 Lecture 18 dac p.30](<./attachments/review-2/l18-dac-p30.webp>)
+
+**B4-25 补漏截图 Lecture 18 dac p.31**
+
+![B4-25 补漏截图 Lecture 18 dac p.31](<./attachments/review-2/l18-dac-p31.webp>)
+
+**B4-26 补漏截图 Lecture 18 dac p.32**
+
+![B4-26 补漏截图 Lecture 18 dac p.32](<./attachments/review-2/l18-dac-p32.webp>)
+
+**B4-27 补漏截图 Lecture 18 dac p.33**
+
+![B4-27 补漏截图 Lecture 18 dac p.33](<./attachments/review-2/l18-dac-p33.webp>)
+
+**B4-28 补漏截图 Lecture 18 dac p.41**
+
+![B4-28 补漏截图 Lecture 18 dac p.41](<./attachments/review-2/l18-dac-p41.webp>)
+
+**B4-29 补漏截图 Lecture 18 dac p.42**
+
+![B4-29 补漏截图 Lecture 18 dac p.42](<./attachments/review-2/l18-dac-p42.webp>)
+
+**B4-30 补漏截图 Lecture 18 dac p.43**
+
+![B4-30 补漏截图 Lecture 18 dac p.43](<./attachments/review-2/l18-dac-p43.webp>)
+
+**B4-31 补漏截图 Lecture 18 dac p.44**
+
+![B4-31 补漏截图 Lecture 18 dac p.44](<./attachments/review-2/l18-dac-p44.webp>)
+
+**B4-32 补漏截图 Lecture 18 dac p.45**
+
+![B4-32 补漏截图 Lecture 18 dac p.45](<./attachments/review-2/l18-dac-p45.webp>)
+
+**B4-33 补漏截图 Lecture 18 dac p.46**
+
+![B4-33 补漏截图 Lecture 18 dac p.46](<./attachments/review-2/l18-dac-p46.webp>)
+
+**B4-34 补漏截图 Lecture 18 dac p.47**
+
+![B4-34 补漏截图 Lecture 18 dac p.47](<./attachments/review-2/l18-dac-p47.webp>)
+
+**B4-35 补漏截图 Lecture 18 dac p.48**
+
+![B4-35 补漏截图 Lecture 18 dac p.48](<./attachments/review-2/l18-dac-p48.webp>)
+
+### Lecture 19-20 - ADC and Converter Errors
+
+ADC 图题按 sampling -> holding -> quantization -> encoding；补漏截图覆盖 SAR 细节、dual-slope 和比较表。
+
+**B4-36 ADC 基本概念**
+
+![B4-36 ADC 基本概念](<./attachments/review-2/adc-intro.jpg>)
+
+**B4-37 ADC 四个步骤**
+
+![B4-37 ADC 四个步骤](<./attachments/review-2/adc-four-steps.jpg>)
+
+**B4-38 ADC 采样模块**
+
+![B4-38 ADC 采样模块](<./attachments/review-2/adc-sampling-block.jpg>)
+
+**B4-39 Nyquist 采样定理**
+
+![B4-39 Nyquist 采样定理](<./attachments/review-2/adc-nyquist.jpg>)
+
+**B4-40 混叠现象**
+
+![B4-40 混叠现象](<./attachments/review-2/adc-aliasing.jpg>)
+
+**B4-41 量化模块**
+
+![B4-41 量化模块](<./attachments/review-2/adc-quantization-block.jpg>)
+
+**B4-42 量化误差**
+
+![B4-42 量化误差](<./attachments/review-2/adc-quantization-error-wide.jpg>)
+
+**B4-43 SAR ADC**
+
+![B4-43 SAR ADC](<./attachments/review-2/adc-sar.jpg>)
+
+**B4-44 Flash ADC**
+
+![B4-44 Flash ADC](<./attachments/review-2/adc-flash-wide.jpg>)
+
+**B4-45 增益误差**
+
+![B4-45 增益误差](<./attachments/review-2/converter-gain-error.jpg>)
+
+**B4-46 偏移误差**
+
+![B4-46 偏移误差](<./attachments/review-2/converter-offset-error.jpg>)
+
+**B4-47 线性误差**
+
+![B4-47 线性误差](<./attachments/review-2/converter-linearity-error.jpg>)
+
+**B4-48 补漏截图 Lecture 19 20 adc p.62**
+
+![B4-48 补漏截图 Lecture 19 20 adc p.62](<./attachments/review-2/l19-20-adc-p62.webp>)
+
+**B4-49 补漏截图 Lecture 19 20 adc p.63**
+
+![B4-49 补漏截图 Lecture 19 20 adc p.63](<./attachments/review-2/l19-20-adc-p63.webp>)
+
+**B4-50 补漏截图 Lecture 19 20 adc p.64**
+
+![B4-50 补漏截图 Lecture 19 20 adc p.64](<./attachments/review-2/l19-20-adc-p64.webp>)
+
+**B4-51 补漏截图 Lecture 19 20 adc p.65**
+
+![B4-51 补漏截图 Lecture 19 20 adc p.65](<./attachments/review-2/l19-20-adc-p65.webp>)
+
+**B4-52 补漏截图 Lecture 19 20 adc p.66**
+
+![B4-52 补漏截图 Lecture 19 20 adc p.66](<./attachments/review-2/l19-20-adc-p66.webp>)
+
+**B4-53 补漏截图 Lecture 19 20 adc p.71**
+
+![B4-53 补漏截图 Lecture 19 20 adc p.71](<./attachments/review-2/l19-20-adc-p71.webp>)
+
+**B4-54 补漏截图 Lecture 19 20 adc p.83**
+
+![B4-54 补漏截图 Lecture 19 20 adc p.83](<./attachments/review-2/l19-20-adc-p83.webp>)
+
+## 快速识图顺序
+
+| 看到的图 | 第一反应 | 常用入口 |
+| --- | --- | --- |
+| transmitter/channel/receiver | 系统框图，不急着算电路 | 信号在哪个 block 被调制、放大、传输、解调 |
+| diode + resistor + source | 先判 forward/reverse bias | practical model: $V_D\approx0.7\,V$ |
+| BJT 分压偏置 | 先 DC，再 AC | Thevenin base network，$I_C\approx\beta I_B$ 但要检查 saturation |
+| CE amplifier | 看旁路电容和负载 | $r_e'$ model，$R_C\parallel R_L$，phase inversion |
+| mixer | 看 RF、LO、IF 三个频率 | $f_{out}=f_{LO}\pm f_{RF}$，再选滤波器 |
+| LC/tank/matching | 先找 resonance 或 impedance matching | $f_r=1/(2\pi\sqrt{LC})$，$Q=f_r/BW$，conjugate matching |
+| oscillator feedback loop | 先看反馈网络拓扑 | Barkhausen，Hartley tapped L，Colpitts tapped C |
+| AM/SSB transmitter | 先看 carrier 是否保留、哪个 sideband 被保留 | AM: carrier + LSB + USB；SSB: one sideband only |
+| FM/PM modulator | 先看是改频率还是改相位 | varactor 控制 $C$，VCO 输出频率随控制电压变 |
+| PLL | 找 phase detector、loop filter、VCO | locked condition: input and VCO frequency match |
+| RF receiver | 先看 TRF / superhet，再看 image、linearity、noise | $f_{IF}=\lvert f_{RF}-f_{LO}\rvert$，IIP3 看双音斜率，Friis 看第一级 |
+| DAC ladder | 看 weighted resistor 还是 R-2R | weighted: 电阻二进制权重；R-2R: 只用两种电阻 |
+| ADC | 按四步走 | sampling -> holding -> quantizing -> encoding |

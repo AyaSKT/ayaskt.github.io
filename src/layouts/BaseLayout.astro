@@ -1,0 +1,95 @@
+---
+import { ClientRouter } from 'astro:transitions';
+import NavRail from '../components/NavRail.astro';
+import TopAppBar from '../components/TopAppBar.astro';
+import ThemeStudio from '../components/ThemeStudio.astro';
+import SearchModal from '../components/SearchModal.astro';
+import { sectionOrder, site } from '../config/site';
+import { courses } from '../data/courses';
+import { getAllDocs } from '../lib/docs';
+import { buildNavRailMenu } from '../lib/nav-rail';
+import { DEFAULT_THEME, THEME_STORAGE_KEY } from '../lib/theme-presets';
+import '../styles/tailwind.css';
+import '../styles/fonts.css';
+import '../styles/tokens.css';
+import '../styles/reset.css';
+import '../styles/motion.css';
+import '../styles/shell.css';
+import ExpressiveCursor from '../components/ExpressiveCursor.astro';
+import '../styles/cursor.css';
+
+interface Props {
+  title?: string;
+  description?: string;
+  documentPage?: boolean;
+  breadcrumb?: { label: string; href?: string }[];
+}
+
+const { title, description = site.subtitle, documentPage = false, breadcrumb } = Astro.props;
+
+// 全站只读一次文档集合：导航轨菜单与搜索分类筛选都由这一份数据推导。
+const docs = await getAllDocs();
+const railMenu = buildNavRailMenu(docs, courses);
+const activeSections = sectionOrder.filter((section) => docs.some((doc) => doc.data.section === section));
+---
+
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <title>{title ? `${title} · ${site.name}` : site.name}</title>
+    <script is:inline define:vars={{ storageKey: THEME_STORAGE_KEY, defaults: DEFAULT_THEME }}>
+      if (!window.md3RestoreTheme) {
+        let runtimeTheme;
+        window.addEventListener('md3:theme-change', (event) => { runtimeTheme = event.detail; });
+        window.md3RestoreTheme = (root) => {
+          let saved = runtimeTheme;
+          try { saved ??= JSON.parse(localStorage.getItem(storageKey) || 'null'); } catch {}
+          const system = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+          const mode = saved?.mode === 'light' || saved?.mode === 'dark' ? saved.mode : system;
+          root.dataset.theme = mode;
+          root.dataset.monetSeed = /^#[0-9a-f]{6}$/i.test(saved?.seed) ? saved.seed.toUpperCase() : defaults.seed;
+          root.dataset.monetVariant = saved?.variant ?? defaults.variant;
+          const curated = saved ? (typeof saved.curated === 'string' ? saved.curated : undefined) : defaults.curated;
+          if (curated) root.dataset.monetCurated = curated;
+          else delete root.dataset.monetCurated;
+          root.dataset.contrast = ['standard', 'medium', 'high'].includes(saved?.contrast) ? saved.contrast : defaults.contrast;
+          root.style.setProperty('--md3-monet-seed', root.dataset.monetSeed);
+          const tokens = saved?.resolvedMode === mode ? saved.tokens : saved?.alternateTokens;
+          for (const [key, value] of Object.entries(tokens ?? {})) {
+            if (/^--md-sys-color-[a-z-]+$/.test(key) && typeof value === 'string' && /^#[0-9a-f]{6}$/i.test(value)) {
+              root.style.setProperty(key, value);
+            }
+          }
+        };
+        document.addEventListener('astro:before-swap', (event) => window.md3RestoreTheme(event.newDocument.documentElement));
+        document.addEventListener('astro:after-swap', () => window.md3RestoreTheme(document.documentElement));
+      }
+      window.md3RestoreTheme(document.documentElement);
+    </script>
+    <ClientRouter />
+  </head>
+  <body>
+    <a class="md3-skip-link" href="#main">跳到正文</a>
+    <NavRail menu={railMenu} />
+    <div class="md3-sheet">
+      <TopAppBar {documentPage} {breadcrumb} />
+      <main id="main" class="md3-main">
+        <slot />
+      </main>
+    </div>
+    <ThemeStudio />
+    <SearchModal sections={activeSections} />
+    <div class="md3-snackbar" role="status" aria-atomic="true" data-md3-snackbar></div>
+    <ExpressiveCursor />
+    <script>
+      import '../scripts/motion';
+      import '../scripts/ripple';
+      import '../scripts/theme-studio';
+      import '../scripts/search';
+      import '../scripts/cursor';
+    </script>
+  </body>
+</html>

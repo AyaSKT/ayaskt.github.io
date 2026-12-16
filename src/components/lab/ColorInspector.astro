@@ -1,0 +1,141 @@
+---
+import '../../styles/lab/colors.css';
+import GlassLabColorToolbar, { type ColorFilterCounts } from '../../components/md3-glass/GlassLabColorToolbar';
+import { MD3_COLOR_ROLES } from '../../lib/theme-presets';
+
+type ColorGroup = 'brand' | 'surface' | 'outline-fixed';
+
+interface ColorCard {
+  token: string;
+  name: string;
+  group: ColorGroup;
+  sample: string | null;
+}
+
+const BRAND_ROLES: readonly string[] = [
+  'primary', 'on-primary', 'primary-container', 'on-primary-container',
+  'secondary', 'on-secondary', 'secondary-container', 'on-secondary-container',
+  'tertiary', 'on-tertiary', 'tertiary-container', 'on-tertiary-container',
+  'error', 'on-error', 'error-container', 'on-error-container',
+  'inverse-primary',
+];
+
+const OUTLINE_FIXED_ROLES: readonly string[] = [
+  'outline', 'outline-variant',
+  'primary-fixed', 'primary-fixed-dim', 'on-primary-fixed', 'on-primary-fixed-variant',
+  'secondary-fixed', 'secondary-fixed-dim', 'on-secondary-fixed', 'on-secondary-fixed-variant',
+  'tertiary-fixed', 'tertiary-fixed-dim', 'on-tertiary-fixed', 'on-tertiary-fixed-variant',
+];
+
+const SAMPLE_PAIRS: Readonly<Record<string, string>> = {
+  primary: 'on-primary',
+  'on-primary': 'primary',
+  'primary-container': 'on-primary-container',
+  'on-primary-container': 'primary-container',
+  secondary: 'on-secondary',
+  'on-secondary': 'secondary',
+  'secondary-container': 'on-secondary-container',
+  'on-secondary-container': 'secondary-container',
+  tertiary: 'on-tertiary',
+  'on-tertiary': 'tertiary',
+  'tertiary-container': 'on-tertiary-container',
+  'on-tertiary-container': 'tertiary-container',
+  error: 'on-error',
+  'on-error': 'error',
+  'error-container': 'on-error-container',
+  'on-error-container': 'error-container',
+  background: 'on-background',
+  'on-background': 'background',
+  surface: 'on-surface',
+  'surface-dim': 'on-surface',
+  'surface-bright': 'on-surface',
+  'surface-container-lowest': 'on-surface',
+  'surface-container-low': 'on-surface',
+  'surface-container': 'on-surface',
+  'surface-container-high': 'on-surface',
+  'surface-container-highest': 'on-surface',
+  'on-surface': 'surface',
+  'on-surface-variant': 'surface',
+  'inverse-surface': 'inverse-on-surface',
+  'inverse-on-surface': 'inverse-surface',
+};
+
+const brandRoles = new Set<string>(BRAND_ROLES);
+const outlineFixedRoles = new Set<string>(OUTLINE_FIXED_ROLES);
+
+const cards: ColorCard[] = MD3_COLOR_ROLES.map(({ token }) => {
+  const name = token.replace('--md-sys-color-', '');
+  const group: ColorGroup = brandRoles.has(name)
+    ? 'brand'
+    : outlineFixedRoles.has(name)
+      ? 'outline-fixed'
+      : 'surface';
+  return { token, name, group, sample: SAMPLE_PAIRS[name] ?? null };
+});
+
+const countOf = (group: ColorGroup): number => cards.filter((card) => card.group === group).length;
+
+/** 工具栏只显示分组项数：统计留在这一层，玻璃控件不重复数一遍。 */
+const counts: ColorFilterCounts = {
+  all: cards.length,
+  brand: countOf('brand'),
+  surface: countOf('surface'),
+  'outline-fixed': countOf('outline-fixed'),
+};
+
+const swatchStyle = (card: ColorCard): string =>
+  card.sample
+    ? `--lab-colors-swatch: var(${card.token}); --lab-colors-sample: var(--md-sys-color-${card.sample});`
+    : `--lab-colors-swatch: var(${card.token});`;
+---
+
+<section
+  class="lab-section lab-colors"
+  id="colors"
+  data-lab-mount="colors"
+  aria-labelledby="lab-colors-title"
+  data-lab-colors-filter="all"
+  data-lab-colors-copy="css"
+>
+  <header class="lab-section-head">
+    <span class="lab-section-eyebrow">颜色</span>
+    <h2 class="lab-section-title" id="lab-colors-title">48 色语义检视器</h2>
+    <p class="lab-section-lead">
+      当前莫奈主题的全部 48 个语义角色。点按任一卡片即可复制变量或十六进制值；切换主题后读数瞬时同步。
+    </p>
+  </header>
+
+  <div class="lab-colors__toolbar">
+    <GlassLabColorToolbar client:load counts={counts} />
+  </div>
+
+  <p class="lab-colors__status" role="status" data-lab-colors-status>
+    显示 {cards.length} / {cards.length} 项 · 点击卡片复制 CSS 变量
+  </p>
+
+  <ul class="lab-colors__grid" role="list">
+    {cards.map((card) => (
+      <li class="lab-colors__item" data-lab-color-group={card.group}>
+        <button
+          type="button"
+          class="lab-colors__card md3-state-layer"
+          data-md3-ripple
+          data-lab-color-token={card.token}
+          aria-label={`复制 ${card.name} 的 CSS 变量`}
+        >
+          <span class="lab-colors__swatch" style={swatchStyle(card)}>
+            {card.sample ? (
+              <span class="lab-colors__sample">{card.sample}</span>
+            ) : (
+              <span class="lab-colors__sample lab-colors__sample--chip">{card.name}</span>
+            )}
+          </span>
+          <span class="lab-colors__meta">
+            <span class="lab-colors__hex" data-lab-color-hex={card.token}>—</span>
+            <code class="lab-colors__name">{card.name}</code>
+          </span>
+        </button>
+      </li>
+    ))}
+  </ul>
+</section>

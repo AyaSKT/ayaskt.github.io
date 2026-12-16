@@ -1,0 +1,115 @@
+---
+title: 原生内容组件
+description: 免 import 直接使用的歌词卡片、封面式歌词、构建期思维导图与彩带：属性、插槽、无障碍与降级行为。
+section: syntax
+category: 原生组件
+order: 5
+badge: MDX
+updatedAt: 2026-12-16
+math: false
+---
+
+import cover from './attachments/demo-cover.png';
+
+## 为什么它们不需要 import
+
+下面这些组件已经注册进 MDX 白名单，任何 `.mdx` 文件里直接写标签即可：`LyricCard`、`LyricLine`、`LyricCover`、`MindMap`、`Confetti`、`CourseIndex`。省掉 import 的意义不只是少一行代码——正文里出现组件时，读者与作者看到的是同一份结构，不会因为某个文件忘了引入而静默渲染成空标签。
+
+需要本地图片时才写 import：封面图属于内容，路径必须相对当前文档，交给 `astro:assets` 做尺寸与格式优化。
+
+## 歌词与假名 {#lyrics}
+
+`LyricLine` 的 `original` 支持三种读音写法：`漢字(かな)`、`|漢字(かな)` 与全角竖线版本。竖线用来断开前后两个汉字词，避免解析器把整句当成一个读音单位。读音只在浏览器里由 `RubyToken[]` 逐段渲染，正文永远是可选中、可复制的文本。
+
+### 属性写译文
+
+`translation` 属性是最省事的写法，适合一行对一行的直译：
+
+<LyricCard
+  title="夜行"
+  artist="示例作者"
+  lang="ja"
+  furigana="open"
+  albumCover={cover}
+  albumCoverAlt="夜行单曲封面"
+  qqUrl="https://y.qq.com/"
+  neteaseUrl="https://music.163.com/"
+>
+  <LyricLine original="夜空(よぞら)に|灯(あか)りがともる" translation="夜空中亮起灯火" />
+  <LyricLine original="風(かぜ)はまだ|遠(とお)い" translation="风还停留在远处" />
+  <LyricLine original="時間(じかん)だけが|静(しず)かに降る" translation="只有时间静静落下" />
+</LyricCard>
+
+三行都写了 `translation`，译文区因此自动出现，语言标记默认 `zh-CN`，读屏器会用中文语音念这一段。卡片右上角的 QQ 音乐与网易云音乐是两枚图标链接，平时与封面同深浅，悬停或键盘聚焦时才亮起来——它们不占歌词的位置，需要时一伸手就能拿到。
+
+### 插槽写译文
+
+译文本身需要行内强调或换行时，用 `slot="translation"` 把内容塞进译文区。插槽优先级高于 `translation` 属性，两者同时存在时以插槽为准：
+
+<LyricCard title="帰り道" artist="示例作者" lang="ja" furigana="auto">
+  <LyricLine original="帰(かえ)り道(みち)の|影(かげ)が伸びる">
+    <span slot="translation">回家路上的<strong>影子</strong>被拉得很长</span>
+  </LyricLine>
+  <LyricLine original="まだ|言(い)えない言葉がある" translation="还有没能说出口的话" />
+</LyricCard>
+
+注意第二行只用了属性写法：同一张卡片里两种写法可以混用，读者看到的是同一种排版。
+
+### 没有标题的卡片
+
+`title` 允许传空串。此时书名号与整行元信息都不渲染，卡片退化成一块纯歌词区域——适合接在正文段落后面、由上文交代作品名的场合：
+
+<LyricCard title="" lang="ja" furigana="hide">
+  <LyricLine original="静(しず)けさを|数(かぞ)えていた" translation="曾数着这份安静" />
+  <LyricLine original="窓(まど)の外(そと)は|白(しろ)い" translation="窗外一片素白" />
+</LyricCard>
+
+`furigana` 的五个取值对应五套状态机：`auto` 先关闭、检测到 `<ruby>` 后才开放切换；`open` 展开且可切换；`hide` 收起且可切换；`show` 展开且锁定；`none` 收起且锁定。开关按钮写的是「ふりがな」，看到的是这份注音本身的名字，而不是一个泛泛的「注音」标签。锁定态下按钮直接不出现，不会出现「点了没反应」的控件。
+
+## 封面式歌词
+
+`LyricCover` 把同一张卡片压进一张全出血封面：静态态只露一张无框照片，指针悬停或键盘聚焦时，前景褪成模糊底片、一层毛玻璃从封面里浮上来，完整歌词、译文与注音延迟浮现，指针移开又安静地退回去。封面不摆任何显式按钮，读者的意图早就写在指针和焦点里。系统开启「减少动效」或浏览器不支持背景模糊时，磨砂层退成不透明底，文字对比度不打折。
+
+<LyricCover
+  image={cover}
+  imageAlt="夜行单曲封面"
+  title="夜行"
+  artist="示例作者"
+  lang="ja"
+  furigana="open"
+  textTone="light"
+  aspectRatio="16 / 9"
+>
+  <LyricLine original="夜空(よぞら)に|灯(あか)りがともる" translation="夜空中亮起灯火" />
+  <LyricLine original="風(かぜ)はまだ|遠(とお)い" translation="风还停留在远处" />
+  <LyricLine original="夜(よる)が|明(あ)けるまで" translation="直到夜色褪去" />
+</LyricCover>
+
+`textTone` 决定蒙层的明暗：`auto` 跟随主题（亮色用浅磨砂配深色字，暗色用深磨砂配浅色字）；`light` 固定深色磨砂配浅色字；`dark` 固定浅色磨砂配深色字。封面本身偏亮时选 `dark`，偏暗时选 `light`。
+
+## 正文里的思维导图
+
+`MindMap` 与 `mindmap` 围栏走同一套编译与渲染逻辑，只是源码写成了属性。适合导图内容很短、或者需要按条件拼接的场合：
+
+<MindMap
+  title="复习顺序"
+  source={`# 复习顺序
+## 先修
+### 概率论
+### 线性代数
+## 主线
+### 信号与系统
+### 数字信号处理
+## 收尾
+### 通信原理`}
+/>
+
+字符串里的换行会被 Markmap 当成分行处理，`#` 的级数就是节点层级。公式同样在构建期渲染，写法与围栏一致。
+
+## 彩带
+
+`Confetti` 是一次性的庆祝动画：进入视口时播放一遍，之后不再重复；系统开启「减少动效」时完全不加载动画库，页面也不会有任何闪动。
+
+<Confetti />
+
+它不承载信息，所以对读屏器完全隐藏（`aria-hidden="true"`）。如果一段文字只有看到彩带才成立，那段文字本身就写错了——动画只是标点，不是句子。

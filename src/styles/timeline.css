@@ -1,0 +1,493 @@
+@layer md3 {
+/* 时间线：左侧一条只靠 transform 填充的进度轨，右侧每段「课程 + 月份」落成一张
+   无 tag 堆叠的编辑风卡片。层次只由 Tonal Surface 与形状表达，动效统一走 M3 spring。 */
+
+.timeline-page {
+  display: grid;
+  gap: clamp(1.35rem, 3vw, 2.25rem);
+  max-inline-size: 1080px;
+  min-inline-size: 0;
+  margin-inline: auto;
+  padding: clamp(1.25rem, 3vw, 2.5rem) clamp(.875rem, 2.6vw, 2rem) clamp(2.5rem, 6vw, 4rem);
+}
+
+.timeline-page__head { display: grid; gap: .55rem; }
+
+/* 追踪微标：纯文字，不再是粗厚胶囊。 */
+.timeline-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  color: var(--md-sys-color-primary);
+  font-family: var(--md-sys-typescale-font-mono);
+  font-size: .72rem;
+  font-weight: 700;
+  letter-spacing: .16em;
+}
+.timeline-page__head h1 {
+  margin: 0;
+  font-family: var(--md-sys-typescale-font-editorial);
+  font-size: clamp(2.2rem, 5vw, 3.25rem);
+  font-weight: var(--md-sys-typescale-weight-editorial-display);
+  line-height: 1.12;
+  letter-spacing: -.025em;
+}
+.timeline-page__lead {
+  margin: 0;
+  max-inline-size: 34em;
+  color: var(--md-sys-color-on-surface-variant);
+  font: var(--md-sys-typescale-body-medium);
+  line-height: 1.72;
+}
+.timeline-page__stats {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: .4rem;
+  margin: .15rem 0 0;
+  color: var(--md-sys-color-on-surface-variant);
+  font-size: .8rem;
+  font-variant-numeric: tabular-nums;
+}
+.timeline-page__stats strong {
+  color: var(--md-sys-color-on-surface);
+  font-weight: 720;
+}
+
+.timeline-empty {
+  margin: 0;
+  color: var(--md-sys-color-on-surface-variant);
+  font: var(--md-sys-typescale-label-large);
+}
+
+.timeline {
+  position: relative;
+  max-inline-size: 880px;
+  margin-inline: auto;
+}
+
+.timeline-rail {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  inline-size: 4px;
+  border-radius: var(--md-sys-shape-corner-full);
+  background: var(--md-sys-color-surface-container-highest);
+  overflow: hidden;
+}
+
+/* 进度只改 transform：--timeline-progress 由页内脚本写成 0–1 的无单位数。 */
+.timeline-rail__fill {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  transform-origin: top;
+  transform: scaleY(var(--timeline-progress, 0));
+  background: linear-gradient(to bottom, var(--md-sys-color-primary), var(--md-sys-color-tertiary));
+  transition: transform 140ms cubic-bezier(.2, 0, 0, 1);
+}
+
+.timeline-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: clamp(1rem, 2.5vw, 1.5rem);
+}
+
+.timeline-entry {
+  position: relative;
+  padding-inline-start: clamp(1.25rem, 4vw, 2.25rem);
+  min-inline-size: 0;
+}
+
+/* 错峰进场：pending 只降透明度，不做 visibility / display 隐藏，内容始终留在无障碍树里。 */
+.timeline-entry[data-timeline-reveal='pending'] {
+  opacity: 0;
+  translate: 0 22px;
+  scale: .985;
+}
+.timeline-entry[data-timeline-reveal='visible'] {
+  opacity: 1;
+  translate: 0;
+  scale: 1;
+  transition:
+    opacity var(--md3-spring) var(--timeline-reveal-delay, 0ms),
+    translate var(--md3-spring) var(--timeline-reveal-delay, 0ms),
+    scale var(--md3-spring) var(--timeline-reveal-delay, 0ms);
+}
+/* 键盘先到、观察器还没触发时，直接露出内容，焦点不会落在空处。 */
+.timeline-entry[data-timeline-reveal='pending']:focus-within {
+  opacity: 1;
+  translate: none;
+  scale: none;
+}
+
+/* 轨道上的 14px 圆点：4px 轨道居中，外圈用 surface 打底把轨道“咬”出缺口。 */
+.timeline-marker {
+  position: absolute;
+  inset-block-start: clamp(1.3rem, 3vw, 1.6rem);
+  inset-inline-start: -5px;
+  inline-size: 14px;
+  block-size: 14px;
+  border-radius: var(--md-sys-shape-corner-full);
+  background: var(--timeline-accent, var(--md-sys-color-primary));
+  box-shadow: 0 0 0 4px var(--md-sys-color-surface);
+  transition:
+    border-radius var(--md3-fast-spring),
+    rotate var(--md3-fast-spring),
+    scale var(--md3-fast-spring),
+    box-shadow var(--md3-fast-spring),
+    background 170ms var(--md-sys-motion-easing-standard);
+}
+/* 进入视口或内部折叠块展开时，圆点弹性旋成 45 度的菱形圆角方标并亮起柔光环。 */
+.timeline-entry[data-timeline-reveal='visible'] .timeline-marker,
+.timeline-entry:has(.timeline-details[open]) .timeline-marker {
+  border-radius: 5px;
+  rotate: 45deg;
+  scale: 1.18;
+  box-shadow:
+    0 0 0 4px var(--md-sys-color-surface),
+    0 0 0 9px color-mix(in srgb, var(--timeline-accent, var(--md-sys-color-primary)) 16%, transparent);
+}
+
+.timeline-card {
+  display: grid;
+  border-radius: 28px;
+  background: var(--md-sys-color-surface-container-low);
+  overflow: hidden;
+  transition: background 170ms var(--md-sys-motion-easing-standard);
+}
+
+/* 头图：顶部全出血 16:9，底部一层把图压回卡片底色的柔和融底。 */
+.timeline-card__media {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: var(--md-sys-color-surface-container-high);
+}
+.timeline-card__cover {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+  object-position: var(--timeline-image-position, center);
+  transition: scale var(--md3-spring), filter var(--md3-spring);
+}
+.timeline-card__scrim {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: 0;
+  block-size: 56%;
+  pointer-events: none;
+  background: linear-gradient(
+    to top,
+    color-mix(in srgb, var(--md-sys-color-surface-container-low) 94%, transparent),
+    transparent
+  );
+}
+
+.timeline-card__body {
+  display: grid;
+  gap: .5rem;
+  padding: clamp(1rem, 2.4vw, 1.35rem) clamp(1.05rem, 2.6vw, 1.6rem) clamp(1.05rem, 2.6vw, 1.45rem);
+  min-inline-size: 0;
+}
+
+/* 眉标行：等宽时间 + 细点 + 轻柔篇数，全部是文字，没有胶囊。 */
+.timeline-card__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .5rem;
+}
+.timeline-eyebrow-time {
+  color: var(--md-sys-color-primary);
+  font-family: var(--md-sys-typescale-font-mono);
+  font-size: .75rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: .1em;
+}
+.timeline-card__dot {
+  flex: none;
+  inline-size: 3px;
+  block-size: 3px;
+  border-radius: var(--md-sys-shape-corner-full);
+  background: var(--md-sys-color-outline);
+  opacity: .72;
+}
+.timeline-card__count {
+  color: var(--md-sys-color-on-surface-variant);
+  font-size: .75rem;
+  font-variant-numeric: tabular-nums;
+}
+/* 阶段徽标：主标题上方的小号追踪字；给了 --timeline-accent 就改用这一段自己的颜色。 */
+.timeline-card__stage {
+  margin: 0;
+  color: var(--timeline-accent, var(--md-sys-color-secondary));
+  font-family: var(--md-sys-typescale-font-mono);
+  font-size: .72rem;
+  font-weight: 650;
+  line-height: 1.4;
+  letter-spacing: .14em;
+}
+.timeline-card__title {
+  margin: .05rem 0 0;
+  font-family: var(--md-sys-typescale-font-editorial);
+  font-size: clamp(1.22rem, 2.4vw, 1.5rem);
+  font-weight: var(--md-sys-typescale-weight-editorial-headline);
+  line-height: 1.3;
+  letter-spacing: -.018em;
+}
+.timeline-card__note {
+  margin: 0;
+  color: var(--md-sys-color-on-surface-variant);
+  font: var(--md-sys-typescale-body-medium);
+  line-height: 1.7;
+}
+
+.timeline-details { margin-block-start: .2rem; }
+
+/* summary 是通栏 tonal 触控条：闭态胶囊，开态收敛到 16px 圆角。 */
+.timeline-details summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .6rem;
+  min-block-size: 44px;
+  padding: .3rem .35rem .3rem 1.05rem;
+  border-radius: var(--md-sys-shape-corner-full);
+  background: var(--md-sys-color-surface-container);
+  color: var(--md-sys-color-on-surface);
+  cursor: pointer;
+  list-style: none;
+  transition:
+    background 170ms var(--md-sys-motion-easing-standard),
+    color 170ms var(--md-sys-motion-easing-standard),
+    border-radius var(--md3-fast-spring);
+}
+.timeline-details summary::marker { content: ''; }
+.timeline-details summary::-webkit-details-marker { display: none; }
+.timeline-details summary:focus-visible { outline-offset: 2px; }
+
+.timeline-details__label {
+  font-size: .86rem;
+  font-weight: 620;
+  letter-spacing: .01em;
+}
+
+/* 28px 圆形箭头徽章：展开时旋 180 度并换成主色。 */
+.timeline-details__arrow {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  inline-size: 1.75rem;
+  block-size: 1.75rem;
+  border-radius: var(--md-sys-shape-corner-full);
+  background: var(--md-sys-color-surface-container-high);
+  color: var(--md-sys-color-on-surface-variant);
+  transition:
+    background 170ms var(--md-sys-motion-easing-standard),
+    color 170ms var(--md-sys-motion-easing-standard),
+    border-radius var(--md3-fast-spring),
+    rotate var(--md3-fast-spring);
+}
+.timeline-details__arrow svg {
+  inline-size: 1.05rem;
+  block-size: 1.05rem;
+}
+
+.timeline-details[open] summary { border-radius: var(--md-sys-shape-corner-large); }
+.timeline-details[open] .timeline-details__arrow {
+  background: var(--md-sys-color-primary);
+  color: var(--md-sys-color-on-primary);
+  border-radius: 9px;
+  rotate: 180deg;
+}
+
+@media (hover: hover) {
+  .timeline-details summary:hover {
+    background: color-mix(
+      in srgb,
+      var(--md-sys-color-secondary-container) 48%,
+      var(--md-sys-color-surface-container)
+    );
+  }
+  .timeline-card:hover .timeline-card__cover {
+    scale: 1.045;
+    filter: saturate(1.04);
+  }
+}
+
+/* 笔记列表：每一项是一张最低一级 surface 的小卡，悬停切一层第三色柔光。 */
+.timeline-notes {
+  list-style: none;
+  margin: .5rem 0 0;
+  padding: 0;
+  display: grid;
+  gap: .3rem;
+}
+.timeline-notes li { margin: 0; }
+.timeline-notes__item {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  padding: .55rem .7rem .55rem .85rem;
+  border-radius: 14px;
+  background: var(--md-sys-color-surface-container-lowest);
+  color: var(--md-sys-color-on-surface);
+  text-decoration: none;
+  font-size: .86rem;
+  line-height: 1.5;
+  transition:
+    background 170ms var(--md-sys-motion-easing-standard),
+    color 170ms var(--md-sys-motion-easing-standard),
+    border-radius var(--md3-fast-spring);
+}
+.timeline-notes__item:focus-visible { outline-offset: 2px; }
+.timeline-notes__title { flex: 1; min-inline-size: 0; }
+.timeline-notes__date {
+  color: var(--md-sys-color-on-surface-variant);
+  font-size: .72rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  transition: color 170ms var(--md-sys-motion-easing-standard);
+}
+.timeline-notes__arrow {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  color: var(--md-sys-color-primary);
+  opacity: .72;
+  transition:
+    translate var(--md3-fast-spring),
+    opacity 170ms var(--md-sys-motion-easing-standard);
+}
+.timeline-notes__arrow svg {
+  inline-size: 1rem;
+  block-size: 1rem;
+}
+@media (hover: hover) {
+  .timeline-notes__item:hover {
+    background: color-mix(
+      in srgb,
+      var(--md-sys-color-secondary-container) 42%,
+      var(--md-sys-color-surface-container-lowest)
+    );
+    border-radius: 16px;
+  }
+  .timeline-notes__item:hover .timeline-notes__arrow {
+    translate: 2px 0;
+    opacity: 1;
+  }
+}
+
+/* 平滑展开：栅格行高 0fr → 1fr，配合 allow-discrete 让 content-visibility 一起过渡。 */
+@supports selector(::details-content) {
+  .timeline-details::details-content {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition:
+      grid-template-rows var(--md3-spring),
+      content-visibility var(--md3-spring) allow-discrete;
+  }
+  .timeline-details[open]::details-content {
+    grid-template-rows: 1fr;
+    content-visibility: visible;
+  }
+  .timeline-notes {
+    min-block-size: 0;
+    overflow: hidden;
+  }
+}
+
+/* 无脚本时进场状态不该把内容锁死：pending 直接按可见处理。 */
+@media (scripting: none) {
+  .timeline-entry[data-timeline-reveal='pending'] {
+    opacity: 1;
+    translate: none;
+    scale: none;
+  }
+}
+
+@media (max-width: 639px) {
+  .timeline-card { border-radius: 22px; }
+  /* 页头字重与字距一律由 editorial-display token 与 -.025em 统一收口，窄屏不再另设一套。 */
+  .timeline-page__head h1 { letter-spacing: -.025em; }
+  .timeline-details summary { padding-inline-start: .9rem; }
+  .timeline-notes__item { padding-inline: .8rem .65rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .timeline-entry[data-timeline-reveal] {
+    opacity: 1;
+    translate: none;
+    scale: none;
+    transition: none;
+  }
+  .timeline-rail__fill { transition: none; }
+  .timeline-marker,
+  .timeline-card__cover,
+  .timeline-details summary,
+  .timeline-details__arrow,
+  .timeline-notes__item,
+  .timeline-notes__arrow { transition: none; }
+  .timeline-card:hover .timeline-card__cover { scale: none; filter: none; }
+  .timeline-details::details-content { transition: none; }
+  .timeline-notes__item:hover .timeline-notes__arrow { translate: none; }
+}
+
+/* 功能性兜底：高对比给触控条与笔记卡一圈自身色描边，强制配色交给系统色。 */
+:root[data-contrast='high']
+  :is(.timeline-details summary, .timeline-details__arrow, .timeline-notes__item) {
+  outline: 1px solid currentColor;
+  outline-offset: -1px;
+}
+
+@media (forced-colors: active) {
+  .timeline-card {
+    outline: 1px solid CanvasText;
+    outline-offset: -1px;
+  }
+  .timeline-card__scrim { display: none; }
+  .timeline-rail { background: CanvasText; }
+  .timeline-rail__fill { background: Highlight; }
+  .timeline-marker { background: Highlight; box-shadow: 0 0 0 4px Canvas; }
+  .timeline-details summary { background: Canvas; }
+  .timeline-details__arrow { background: Canvas; color: CanvasText; }
+  .timeline-details[open] .timeline-details__arrow { background: Highlight; color: Canvas; }
+  .timeline-notes__item { background: Canvas; }
+}
+
+/* 打印：轨道与圆点退场，卡片去底色，折叠块一律展开成单列。 */
+@media print {
+  .timeline-page { padding: 0; max-inline-size: none; }
+  .timeline { max-inline-size: none; }
+  .timeline-rail,
+  .timeline-marker,
+  .timeline-kicker,
+  .timeline-page__stats,
+  .timeline-details__arrow,
+  .timeline-notes__arrow { display: none; }
+  .timeline-entry[data-timeline-reveal] {
+    opacity: 1;
+    translate: none;
+    scale: none;
+  }
+  .timeline-list { display: block; }
+  .timeline-entry { padding-inline-start: 0; break-inside: avoid; }
+  .timeline-entry + .timeline-entry { margin-block-start: .9rem; }
+  .timeline-card { background: none; break-inside: avoid; }
+  .timeline-card__media { display: none; }
+  .timeline-details { display: block; }
+  .timeline-details summary { display: block; min-block-size: 0; padding: 0; background: none; }
+  .timeline-details::details-content {
+    display: block;
+    grid-template-rows: 1fr;
+    content-visibility: visible;
+  }
+  .timeline-notes { min-block-size: 0; overflow: visible; }
+  .timeline-notes__item { background: none; padding-inline: 0; }
+}
+}

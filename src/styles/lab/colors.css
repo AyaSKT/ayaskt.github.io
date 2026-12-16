@@ -1,0 +1,193 @@
+@layer md3 {
+.lab-colors {
+  min-inline-size: 0;
+}
+
+.lab-colors__toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: .85rem 1.25rem;
+  margin-block-start: .75rem;
+  min-inline-size: 0;
+}
+
+/* 两组玻璃 tabs：与旧的 segmented 行同一条基线、同一档间距。 */
+.lab-colors__fields {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: .85rem 1.25rem;
+  min-inline-size: 0;
+}
+
+.lab-colors__field {
+  display: grid;
+  gap: .4rem;
+  min-inline-size: 0;
+}
+
+.lab-colors__field-label {
+  font: var(--md-sys-typescale-label-small);
+  font-family: var(--md-sys-typescale-font-mono);
+  color: var(--md-sys-color-on-surface-variant);
+  letter-spacing: .06em;
+}
+
+.lab-colors__status {
+  margin: .9rem 0 0;
+  font: var(--md-sys-typescale-body-small);
+  color: var(--md-sys-color-on-surface-variant);
+  font-variant-numeric: tabular-nums;
+}
+
+.lab-colors__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 138px), 1fr));
+  gap: 10px;
+  margin: 1.25rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lab-colors__item {
+  display: flex;
+  min-inline-size: 0;
+}
+
+.lab-colors[data-lab-colors-filter='brand'] .lab-colors__item:not([data-lab-color-group='brand']),
+.lab-colors[data-lab-colors-filter='surface'] .lab-colors__item:not([data-lab-color-group='surface']),
+.lab-colors[data-lab-colors-filter='outline-fixed'] .lab-colors__item:not([data-lab-color-group='outline-fixed']) {
+  display: none;
+}
+
+/* 零描边色卡：section 为 surface-container-low，卡底 lowest 托起实色块。 */
+.lab-colors__card {
+  display: grid;
+  gap: 7px;
+  inline-size: 100%;
+  min-inline-size: 0;
+  padding: 6px 6px 8px;
+  border-radius: 20px;
+  background: var(--md-sys-color-surface-container-lowest);
+  color: var(--md-sys-color-on-surface);
+  text-align: start;
+  transition:
+    background-color 180ms var(--md-sys-motion-easing-standard),
+    translate var(--md3-fast-spring),
+    scale var(--md3-fast-spring);
+}
+
+@media (hover: hover) {
+  .lab-colors__card:hover {
+    translate: 0 -2px;
+    background: var(--md-sys-color-surface-container);
+  }
+}
+
+.lab-colors__card:active {
+  translate: 0 0;
+  scale: .97;
+}
+
+.lab-colors__card:focus-visible {
+  outline: 3px solid var(--md-sys-color-primary);
+  outline-offset: 3px;
+}
+
+.lab-colors__swatch {
+  display: grid;
+  place-items: center;
+  min-block-size: 76px;
+  min-inline-size: 0;
+  padding: 8px;
+  border-radius: var(--md-sys-shape-corner-large);
+  background: var(--lab-colors-swatch);
+  overflow: hidden;
+}
+
+.lab-colors__sample {
+  color: var(--lab-colors-sample, var(--md-sys-color-on-surface));
+  font: var(--md-sys-typescale-label-small);
+  line-height: 1.25;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.lab-colors__sample--chip {
+  display: inline-block;
+  max-inline-size: 100%;
+  padding: 2px 6px;
+  border-radius: var(--md-sys-shape-corner-small);
+  background: var(--md-sys-color-surface-container-lowest);
+  color: var(--md-sys-color-on-surface);
+  font: var(--md-sys-typescale-label-small);
+  font-family: var(--md-sys-typescale-font-mono);
+  font-size: .62rem;
+  letter-spacing: -.01em;
+}
+
+.lab-colors__meta {
+  display: grid;
+  gap: 1px;
+  padding-inline: 3px;
+  min-inline-size: 0;
+}
+
+.lab-colors__hex {
+  display: block;
+  color: var(--md-sys-color-on-surface);
+  font-family: var(--md-sys-typescale-font-mono);
+  font-size: .74rem;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: .01em;
+}
+
+.lab-colors__name {
+  color: var(--md-sys-color-on-surface-variant);
+  font-family: var(--md-sys-typescale-font-mono);
+  font-size: .66rem;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+/* 功能性例外：强制色模式下保留色块本身的颜色（与原生取色控件同理）。 */
+@media (forced-colors: active) {
+  .lab-colors__swatch {
+    forced-color-adjust: none;
+    outline: 1px solid CanvasText;
+    outline-offset: -1px;
+  }
+}
+
+@media (max-width: 480px) {
+  .lab-colors__toolbar,
+  .lab-colors__fields {
+    gap: .7rem;
+  }
+
+  /* 四个分组胶囊在 375px 下必然超宽：这一档改成横向滚动，
+     上下留白撑开裁剪盒，透镜与焦点环不被切掉。 */
+  .lab-colors__field {
+    overflow-x: auto;
+    overflow-y: hidden;
+    max-inline-size: 100%;
+    padding: 12px 12px 40px;
+    margin: -12px -12px 0;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+  }
+
+  .lab-colors__field::-webkit-scrollbar { display: none; }
+
+  .lab-colors__grid {
+    gap: 8px;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 128px), 1fr));
+  }
+
+  .lab-colors__swatch {
+    min-block-size: 68px;
+    padding: 6px;
+  }
+}
+}

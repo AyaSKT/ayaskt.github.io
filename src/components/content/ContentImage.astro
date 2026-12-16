@@ -1,0 +1,53 @@
+---
+import type { ImageMetadata } from 'astro';
+import { Image } from 'astro:assets';
+import { resolveLocalImage } from '../../lib/local-images';
+
+/** 统一图片来源：本地导入的图片元数据交给 astro:assets，字符串走原生 img。 */
+export interface ContentImageProps {
+  src: ImageMetadata | string;
+  alt?: string;
+  /** 直接写进样式表的 object-position，例如 `50% 30%`。 */
+  position?: string;
+  width?: number;
+  height?: number;
+  loading?: 'lazy' | 'eager';
+  class?: string;
+}
+
+interface Props extends ContentImageProps {}
+
+const { src, alt = '', position, width = 960, height = 540, loading = 'lazy', class: className } = Astro.props;
+
+// 站内字符串地址先尝试换成 src/assets 里的图片元数据，命中后就能走编译期优化。
+const resolved = resolveLocalImage(src);
+// 只在给了 object-position 时才输出 style，装饰图不带空属性。
+const style = position ? `object-position: ${position}` : undefined;
+// 根节点就是图片本身，外部 class 与内部类名合并后一起落到 img 上。
+const classes = ['md3-content-image', className];
+---
+
+{typeof resolved === 'string' ? (
+  <img
+    src={resolved}
+    alt={alt}
+    width={width}
+    height={height}
+    loading={loading}
+    decoding="async"
+    class:list={classes}
+    style={style}
+  />
+) : (
+  <Image
+    src={resolved}
+    alt={alt}
+    width={width}
+    height={height}
+    loading={loading}
+    format={resolved.format === 'svg' ? undefined : 'webp'}
+    quality={82}
+    class:list={classes}
+    style={style}
+  />
+)}

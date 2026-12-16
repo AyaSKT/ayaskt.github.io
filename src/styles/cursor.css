@@ -1,0 +1,83 @@
+/* 磁吸反色指针：仅在精细指针且未开启减弱动效时接管系统指针。 */
+/* 本文件不进入 @layer，裸规则保证 cursor: none 不被分层优先级覆盖。 */
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+html.md3-custom-cursor,
+html.md3-custom-cursor a,
+html.md3-custom-cursor button { cursor: none !important; }
+
+/* 输入类元素始终保留系统指针：可输入框用 text，选择类控件用 auto。 */
+html.md3-custom-cursor input:not([type='checkbox']):not([type='radio']):not([type='range']),
+html.md3-custom-cursor select { cursor: auto !important; }
+html.md3-custom-cursor textarea,
+html.md3-custom-cursor [contenteditable='true'] { cursor: text !important; }
+
+/* 脚本会隐藏自定义指针的目标（内嵌框架、显式声明）同样交还系统指针。 */
+html.md3-custom-cursor iframe,
+html.md3-custom-cursor [data-cursor='hidden'] { cursor: auto !important; }
+}
+
+@media (hover: hover) and (pointer: fine) {
+.md3-cursor {
+  position: fixed;
+  top: -100px;
+  left: 0;
+  width: 24px;
+  height: 24px;
+  border-radius: 420px;
+  background: #ffffff;
+  border: 0;
+  mix-blend-mode: exclusion;
+  pointer-events: none;
+  z-index: 2147483000;
+  transform: translate3d(-50%, -50%, 0);
+  opacity: 0;
+  transition: transform .15s ease-in, width .12s ease-in, height .12s ease-in, border-radius .16s ease-in,
+    opacity .12s ease-in;
+}
+.md3-cursor.is-visible { opacity: 1; }
+
+/* 命中交互目标：放大到 40px 圆点，位移改用 M3 spring 缓动。 */
+.md3-cursor.-active {
+  width: 40px;
+  height: 40px;
+  transition: top .2s cubic-bezier(0, .1, .1, 1), left .25s cubic-bezier(0, .1, .1, 1), width .12s ease-in-out,
+    height .2s ease-in-out, border-radius .18s var(--md-sys-motion-spring-fast-spatial), opacity .2s ease-out;
+}
+
+/* 离开交互目标：26px 圆点回落，位移带一点过冲。 */
+.md3-cursor.-leaving {
+  transition: top .5s cubic-bezier(0, 1, .1, 1), left .35s cubic-bezier(0, 1, .1, 1), width .12s ease-out,
+    height .2s ease-out, border-radius .2s ease-out, opacity .15s ease-out;
+}
+
+.md3-cursor.-pressed { transform: translate3d(-50%, -50%, 0) scale(.86); }
+
+/* 弹窗接管时立刻隐形，并关闭位移过渡，避免关闭弹窗时指针从旧位置滑回。 */
+.md3-cursor.-visually-hidden {
+  opacity: 0 !important;
+  transition: top 0s, left 0s, width .1s ease-out, height .2s ease-out, opacity .15s ease-out;
+}
+
+/* Chip 磁吸态：反色混合保持不变，尺寸与圆角由脚本按目标矩形写入。 */
+.md3-cursor.-chip { mix-blend-mode: exclusion; }
+
+.md3-cursor-label {
+  position: fixed;
+  pointer-events: none;
+  z-index: 2147483000;
+  transform: translate3d(0, -50%, 0);
+  margin-left: 16px;
+  max-width: 200px;
+  font: var(--md-sys-typescale-label-medium);
+  color: #ffffff;
+  mix-blend-mode: exclusion;
+  opacity: 0;
+  user-select: none;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.md3-cursor-label.-active { opacity: 1; margin-left: 10px; }
+.md3-cursor-label.-visually-hidden { opacity: 0 !important; }
+}

@@ -1,0 +1,125 @@
+---
+import { getImage } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+
+import { site } from '../../config/site';
+import { resolveLocalImage } from '../../lib/local-images';
+import {
+  formatWorkTitle,
+  sanitizeHttpUrl,
+  type ContentImageSource,
+  type TitleStyle,
+  type WorkTitleProps,
+} from '../../lib/lyrics';
+import SongCardReact, { type SongCardReactProps } from '../music/SongCardReact';
+import type { AudioLevel } from '../music/netease';
+
+/** 歌曲卡入参：作品标题契约 + 可播放音频 + 歌词文本，全部可 JSON 序列化。 */
+export interface SongCardProps extends WorkTitleProps {
+  artist?: string;
+  album?: string;
+  albumStyle?: TitleStyle;
+  albumPrefix?: string;
+  albumSuffix?: string;
+  cover?: ImageMetadata | string;
+  coverAlt?: string;
+  coverPosition?: string;
+  songId?: string;
+  audioUrl?: string;
+  neteaseUrl?: string;
+  audioLevel?: AudioLevel;
+  lyricPreview?: string;
+  translationPreview?: string;
+  lyrics?: string;
+  translatedLyrics?: string;
+}
+
+interface Props extends SongCardProps {}
+
+const {
+  title,
+  lang,
+  style,
+  artist,
+  album,
+  albumStyle = 'auto',
+  albumPrefix = '',
+  albumSuffix = '',
+  cover,
+  coverAlt,
+  coverPosition,
+  songId,
+  audioUrl,
+  neteaseUrl,
+  audioLevel,
+  lyricPreview,
+  translationPreview,
+  lyrics,
+  translatedLyrics,
+} = Astro.props;
+
+/**
+ * 音频地址比外链宽一档：站内根路径与内联音频直接放行，
+ * 其余（http/https）仍交给 sanitizeHttpUrl，非法协议一律丢弃。
+ */
+function resolveAudioUrl(url?: string): string | undefined {
+  if (typeof url !== 'string') return undefined;
+  const raw = url.trim();
+  if (!raw) return undefined;
+  // 只认单斜杠的站内根路径：`//host` 是协议相对地址，仍按外链处理。
+  if (raw.startsWith('/') && !raw.startsWith('//')) return raw;
+  if (raw.startsWith('data:audio/')) return raw;
+  return sanitizeHttpUrl(raw);
+}
+
+/**
+ * 封面在服务端就收敛成可序列化的 URL：图片元数据走 astro:assets 转 webp，
+ * 字符串原样透出，客户端不必也不该再拿到 ImageMetadata。
+ */
+async function resolveCoverUrl(source?: ContentImageSource): Promise<string | undefined> {
+  if (!source) return undefined;
+  // 站内字符串先尝试换成 src/assets 里的图片元数据，命中后才进编译期优化。
+  const resolved = resolveLocalImage(source);
+  if (typeof resolved === 'string') return resolved.trim() || undefined;
+  // SVG 只做尺寸裁剪：光栅化成 webp 会丢掉矢量特性。
+  const optimized = resolved.format === 'svg'
+    ? await getImage({ src: resolved, width: 256, height: 256 })
+    : await getImage({ src: resolved, width: 256, height: 256, format: 'webp', quality: 82 });
+  return optimized.src;
+}
+
+// 曲名与专辑名都在服务端格式化：岛上不再做字符串运算，中文书名号只可能加一次。
+const formattedTitle = formatWorkTitle({ title, lang, style });
+const albumText = album?.trim()
+  ? `${albumPrefix}${formatWorkTitle({ title: album, style: albumStyle }).text}${albumSuffix}`
+  : undefined;
+
+const playerProps: SongCardReactProps = {
+  title: formattedTitle.text || title.trim(),
+  titleStyle: formattedTitle.style,
+  artist,
+  album: albumText,
+  coverUrl: await resolveCoverUrl(cover),
+  coverAlt,
+  coverPosition,
+  neteaseUrl: sanitizeHttpUrl(neteaseUrl),
+  songId: songId?.trim() || undefined,
+  audioUrl: resolveAudioUrl(audioUrl),
+  audioLevel: audioLevel ?? site.music.defaultAudioLevel,
+  lyricPreview,
+  translationPreview,
+  lyrics,
+  translatedLyrics,
+};
+---
+
+<section class="md3-song-card-shell" data-song-card-shell>
+  <SongCardReact client:visible {...playerProps} />
+  {
+    Astro.slots.has('default') && (
+      <div class="md3-song-card__extra">
+        <slot />
+      </div>
+    )
+  }
+</section>

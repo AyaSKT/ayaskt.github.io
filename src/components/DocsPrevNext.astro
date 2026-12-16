@@ -1,0 +1,17 @@
+---
+import type { getPrevNextDocs } from '../lib/docs';
+import Icon from './Icon.astro';
+
+type Props = ReturnType<typeof getPrevNextDocs>;
+const { prev, next } = Astro.props;
+---
+{(prev || next) && (
+  <nav class="docs-next" aria-label="上一篇与下一篇">
+    {prev && <a class="docs-next-card md3-state-layer" href={prev.href} rel="prev" data-md3-ripple>
+      <Icon name="arrow_back" size={22} /><span><small>上一篇</small><strong>{prev.title}</strong></span>
+    </a>}
+    {next && <a class="docs-next-card docs-next-card--forward md3-state-layer" href={next.href} rel="next" data-md3-ripple>
+      <span><small>下一篇</small><strong>{next.title}</strong></span><Icon name="arrow_forward" size={22} />
+    </a>}
+  </nav>
+)}

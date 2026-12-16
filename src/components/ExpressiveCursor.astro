@@ -1,0 +1,6 @@
+---
+// 磁吸反色指针的两个固定叠层节点：样式见 styles/cursor.css，行为见 scripts/cursor.ts。
+// 节点带 transition:persist，ClientRouter 换页时复用同一元素，不参与页面过渡。
+---
+<div class="md3-cursor" data-md3-cursor aria-hidden="true" transition:persist="md3-cursor"></div>
+<div class="md3-cursor-label" data-md3-cursor-label aria-hidden="true" transition:persist="md3-cursor-label"></div>

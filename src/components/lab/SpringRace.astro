@@ -1,0 +1,134 @@
+---
+import { GlassLabRaceToolbar } from '../md3-glass/GlassLabRaceToolbar';
+import '../../styles/lab/race.css';
+
+interface RaceTrack {
+  key: string;
+  name: string;
+  curve: string;
+  durationToken: string;
+  fallbackMs: number;
+  overshoot: string;
+  ink: string;
+}
+
+const TRACKS: RaceTrack[] = [
+  {
+    key: 'fast-spatial',
+    name: 'Expressive Fast Spatial',
+    curve: '--md-sys-motion-spring-fast-spatial',
+    durationToken: '--md-sys-motion-duration-fast-spatial',
+    fallbackMs: 421,
+    overshoot: '≈9.5%',
+    ink: '--md-sys-color-primary',
+  },
+  {
+    key: 'default-spatial',
+    name: 'Expressive Default Spatial',
+    curve: '--md-sys-motion-spring-default-spatial',
+    durationToken: '--md-sys-motion-duration-default-spatial',
+    fallbackMs: 476,
+    overshoot: '≈1.5%',
+    ink: '--md-sys-color-secondary',
+  },
+  {
+    key: 'slow-spatial',
+    name: 'Expressive Slow Spatial',
+    curve: '--md-sys-motion-spring-slow-spatial',
+    durationToken: '--md-sys-motion-duration-slow-spatial',
+    fallbackMs: 656,
+    overshoot: '≈1.5%',
+    ink: '--md-sys-color-tertiary',
+  },
+  {
+    key: 'emphasized',
+    name: 'M3 Emphasized',
+    curve: '--md-sys-motion-easing-emphasized',
+    durationToken: '--md-sys-motion-duration-default-spatial',
+    fallbackMs: 476,
+    overshoot: '0%',
+    ink: '--md-sys-color-primary-fixed',
+  },
+  {
+    key: 'standard',
+    name: 'M3 Standard',
+    curve: '--md-sys-motion-easing-standard',
+    durationToken: '--md-sys-motion-duration-default-spatial',
+    fallbackMs: 476,
+    overshoot: '0%',
+    ink: '--md-sys-color-tertiary-fixed',
+  },
+];
+---
+
+<section class="lab-section lab-race" id="motion" data-lab-mount="race" aria-labelledby="lab-race-title">
+  <header class="lab-section-head">
+    <span class="lab-section-eyebrow">竞速</span>
+    <h2 class="lab-section-title" id="lab-race-title">5 轨弹簧竞速</h2>
+    <p class="lab-section-lead">曲线与时长直接取自 motion.css，五条动画共享同一 startTime。可切换往返、慢动作与复位。</p>
+  </header>
+
+  <div class="lab-race__toolbar" role="group" aria-label="竞速控制">
+    <GlassLabRaceToolbar client:load />
+  </div>
+
+  <p class="lab-race__hint">
+    <span data-race-mode-readout>同起点竞速（单程）</span>
+    <span class="lab-race__hint-sep" aria-hidden="true">·</span>
+    <span>5 轨共享 startTime</span>
+  </p>
+
+  <p class="lab-race__note" data-race-note hidden>已启用「减少动态效果」：动画不播放，滑块直接停在终点；每条轨道的曲线名、时长与过冲数值以静态文本列出。</p>
+
+  <ol class="lab-race__tracks" aria-label="五条动效轨道" data-race-tracks>
+    {TRACKS.map((track, index) => (
+      <li
+        class="lab-race__track"
+        data-race-track
+        data-race-key={track.key}
+        data-race-curve={track.curve}
+        data-race-duration-token={track.durationToken}
+        data-race-fallback={track.fallbackMs}
+        style={`--lab-race-ink: var(${track.ink})`}
+      >
+        <div class="lab-race__head">
+          <span class="lab-race__index">{String(index + 1).padStart(2, '0')}</span>
+          <span class="lab-race__name">{track.name}</span>
+          <span class="lab-race__phase" data-race-phase>待机</span>
+        </div>
+
+        <div class="lab-race__rail">
+          <span class="lab-race__gate" aria-hidden="true"></span>
+          <div class="lab-race__runway">
+            <span class="lab-race__marker" data-race-marker aria-hidden="true">
+              <span class="lab-race__knob"></span>
+            </span>
+          </div>
+        </div>
+
+        <dl class="lab-race__stats">
+          <div class="lab-race__stat">
+            <dt>曲线</dt>
+            <dd><code>{track.curve}</code></dd>
+          </div>
+          <div class="lab-race__stat">
+            <dt>时长</dt>
+            <dd data-race-duration-value>{track.fallbackMs} ms</dd>
+          </div>
+          <div class="lab-race__stat">
+            <dt>过冲</dt>
+            <dd>{track.overshoot}</dd>
+          </div>
+          <div class="lab-race__stat">
+            <dt>位置</dt>
+            <dd><output data-race-progress>0%</output></dd>
+          </div>
+        </dl>
+      </li>
+    ))}
+  </ol>
+
+  <p class="lab-race__status" role="status" data-race-status>按「重新起跑」或滚动到此处自动开跑。</p>
+
+  <p class="lab-race__caption">轨道两端各留 14% 行程作为过冲缓冲，虚线标出起点与终点；位置百分比含弹簧过冲。</p>
+</section>

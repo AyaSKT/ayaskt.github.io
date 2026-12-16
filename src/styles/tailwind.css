@@ -1,0 +1,15 @@
+@layer theme, base, md3, components, utilities;
+
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities);
+
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+@layer base {
+  button {
+    background-color: transparent;
+    border-width: 0;
+    border-style: solid;
+    padding: 0;
+  }
+}

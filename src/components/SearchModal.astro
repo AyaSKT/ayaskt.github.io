@@ -1,0 +1,35 @@
+---
+import Icon from './Icon.astro';
+import GlassSearchClose from './md3-glass/GlassSearchClose';
+import { sectionOrder, sidebarSections, type DocSection } from '../config/site';
+
+interface Props {
+  /** 实际有内容的分区；缺省时退回全部分区。 */
+  sections?: readonly DocSection[];
+}
+
+const { sections = sectionOrder } = Astro.props;
+// 「全部」永远在，其余只保留有内容的分区，避免点了没有结果的空筛选。
+const filters = [{ id: '', label: '全部' }, ...sections.map((id) => ({ id, label: sidebarSections[id].label }))];
+---
+<dialog class="md3-search-dialog md3-dialog" aria-label="全文搜索" data-md3-search>
+  <div class="md3-search-heading">
+    <Icon name="search" />
+    <input type="text" inputmode="search" placeholder="搜索笔记、公式、标签…" aria-label="搜索文档" role="combobox" aria-autocomplete="list"
+      aria-expanded="false" aria-controls="md3-search-results" autocomplete="off" spellcheck="false" data-md3-search-input />
+    <form method="dialog"><GlassSearchClose client:load /></form>
+  </div>
+  <div class="md3-search-filters" role="group" aria-label="搜索分类">
+    {filters.map(({ id, label }) => (
+      <button type="button" class="md3-filter-chip md3-state-layer md3-shape-morph" data-search-filter={id} aria-pressed={id === ''} data-md3-ripple>
+        <Icon name="check" size={16} />{label}
+      </button>
+    ))}
+  </div>
+  <div class="md3-search-body">
+    <p class="md3-search-status" role="status" aria-atomic="true" data-md3-search-status></p>
+    <div class="md3-search-history" role="group" aria-label="最近搜索" data-md3-search-history hidden></div>
+    <div id="md3-search-results" class="md3-search-results" role="listbox" aria-label="搜索结果" aria-busy="false" hidden></div>
+  </div>
+  <footer class="md3-search-footer"><span><kbd>↑</kbd> <kbd>↓</kbd> 选择</span><span><kbd>Enter</kbd> 打开</span><span><kbd>Esc</kbd> 关闭</span></footer>
+</dialog>
