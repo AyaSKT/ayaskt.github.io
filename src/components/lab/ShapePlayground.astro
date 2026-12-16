@@ -1,0 +1,211 @@
+---
+import { GlassLabShapeSelector } from '../md3-glass/GlassLabShapeSelector';
+import '../../styles/lab/shapes.css';
+
+interface Point {
+  x: number;
+  y: number;
+}
+
+interface ShapeSpec {
+  key: string;
+  label: string;
+  samples: number;
+  profile: (angle: number) => number;
+}
+
+interface ShapeFigure {
+  key: string;
+  label: string;
+  glyph: string;
+  round: string;
+  press: string;
+}
+
+interface CornerStep {
+  label: string;
+  token: string;
+  px: number;
+}
+
+type MorphVariant = 'idle' | 'round' | 'press';
+
+const VIEW_CENTER = 100;
+const VIEW_EXTENT = 78;
+const TAU = Math.PI * 2;
+
+const round1 = (value: number): number => Math.round(value * 10) / 10;
+
+/** 超椭圆半径：exponent 越大越方，aspect 收窄纵向半径。 */
+function superellipse(angle: number, exponent: number, aspect: number): number {
+  const cos = Math.abs(Math.cos(angle));
+  const sin = Math.abs(Math.sin(angle)) / aspect;
+  return 1 / (cos ** exponent + sin ** exponent) ** (1 / exponent);
+}
+
+/** 把闭合采样点转成三次贝塞尔路径。 */
+function catmullRom(points: Point[]): string {
+  const count = points.length;
+  const start = points[0];
+  let path = `M${round1(start.x)} ${round1(start.y)}`;
+  for (let index = 0; index < count; index += 1) {
+    const previous = points[(index - 1 + count) % count];
+    const current = points[index];
+    const next = points[(index + 1) % count];
+    const after = points[(index + 2) % count];
+    const control1x = current.x + (next.x - previous.x) / 6;
+    const control1y = current.y + (next.y - previous.y) / 6;
+    const control2x = next.x - (after.x - current.x) / 6;
+    const control2y = next.y - (after.y - current.y) / 6;
+    path += `C${round1(control1x)} ${round1(control1y)} ${round1(control2x)} ${round1(control2y)} ${round1(next.x)} ${round1(next.y)}`;
+  }
+  return `${path}Z`;
+}
+
+/** 同一极坐标采样点上混合出 静止 / 圆润 / 按下 三种轮廓。 */
+function shapePath(spec: ShapeSpec, variant: MorphVariant): string {
+  const angles: number[] = [];
+  const raw: number[] = [];
+  for (let index = 0; index < spec.samples; index += 1) {
+    const angle = (index / spec.samples) * TAU;
+    angles.push(angle);
+    raw.push(Math.max(spec.profile(angle), 0.04));
+  }
+  const peak = Math.max(...raw);
+  const base = raw.map((value) => value / peak);
+  const squareAspect = Math.max(Math.min(...base), 0.55);
+  const squareRaw = angles.map((angle) => superellipse(angle, 4, squareAspect));
+  const squarePeak = Math.max(...squareRaw);
+  const points = base.map((value, index) => {
+    const square = squareRaw[index] / squarePeak;
+    const target = variant === 'round' ? 0.96 : square;
+    const weight = variant === 'round' ? 0.45 : variant === 'press' ? 0.55 : 0;
+    const radius = value + (target - value) * weight;
+    return {
+      x: VIEW_CENTER + Math.cos(angles[index]) * radius * VIEW_EXTENT,
+      y: VIEW_CENTER + Math.sin(angles[index]) * radius * VIEW_EXTENT,
+    };
+  });
+  return catmullRom(points);
+}
+
+const SHAPE_SPECS: ShapeSpec[] = [
+  { key: 'pill', label: '胶囊 Pill', samples: 32, profile: (angle) => superellipse(angle, 3.1, 0.62) },
+  { key: 'squircle', label: '圆方 Squircle', samples: 32, profile: (angle) => superellipse(angle, 4.2, 1) },
+  { key: 'cookie', label: '八瓣花 Cookie', samples: 56, profile: (angle) => 0.82 + 0.18 * Math.cos(8 * angle) },
+  { key: 'clover', label: '四叶草 Clover', samples: 48, profile: (angle) => 0.66 + 0.34 * Math.abs(Math.cos(2 * angle)) ** 0.7 },
+  { key: 'burst', label: '星芒 Burst', samples: 56, profile: (angle) => 0.5 + 0.5 * Math.abs(Math.cos(4 * angle)) ** 2.4 },
+];
+
+const FIGURES: ShapeFigure[] = SHAPE_SPECS.map((spec) => ({
+  key: spec.key,
+  label: spec.label,
+  glyph: shapePath({ ...spec, samples: 32 }, 'idle'),
+  round: shapePath(spec, 'round'),
+  press: shapePath(spec, 'press'),
+}));
+
+const CORNER_STEPS: CornerStep[] = [
+  { label: 'none', token: '--md-sys-shape-corner-none', px: 0 },
+  { label: 'extra-small', token: '--md-sys-shape-corner-extra-small', px: 4 },
+  { label: 'small', token: '--md-sys-shape-corner-small', px: 8 },
+  { label: 'medium', token: '--md-sys-shape-corner-medium', px: 12 },
+  { label: 'large', token: '--md-sys-shape-corner-large', px: 16 },
+  { label: 'large-increased', token: '--md-sys-shape-corner-large-increased', px: 20 },
+  { label: 'extra-large', token: '--md-sys-shape-corner-extra-large', px: 28 },
+  { label: 'extra-large-increased', token: '--md-sys-shape-corner-extra-large-increased', px: 32 },
+  { label: 'extra-extra-large', token: '--md-sys-shape-corner-extra-extra-large', px: 48 },
+  { label: 'full', token: '--md-sys-shape-corner-full', px: 9999 },
+];
+
+/** 选择器只拿键、标签与静态轮廓；形变几何仍只在本文件里算一次。 */
+const SELECTOR_FIGURES = FIGURES.map(({ key, label, glyph }) => ({ key, label, glyph }));
+
+/** 键值对给 shapes.ts 播报用，免得客户端再复制一份形状数据。 */
+const SHAPE_LABELS: Record<string, string> = Object.fromEntries(
+  FIGURES.map((figure) => [figure.key, figure.label] as const),
+);
+
+const DEFAULT_SHAPE = 'cookie';
+const DEFAULT_CORNER = '--md-sys-shape-corner-extra-large';
+const defaultFigure = FIGURES.find((figure) => figure.key === DEFAULT_SHAPE) ?? FIGURES[0];
+const defaultStep = CORNER_STEPS.find((step) => step.token === DEFAULT_CORNER) ?? CORNER_STEPS[6];
+---
+
+<section
+  class="lab-section lab-shapes"
+  id="shapes"
+  data-lab-mount="shapes"
+  data-shape-labels={JSON.stringify(SHAPE_LABELS)}
+  aria-labelledby="lab-shapes-title"
+>
+  <header class="lab-section-head">
+    <span class="lab-section-eyebrow">形变</span>
+    <h2 class="lab-section-title" id="lab-shapes-title">Shape Morphing 形变展台</h2>
+    <p class="lab-section-lead">十档 Shape Scale 圆角量表加五种有机形。点档位把圆角套到展台，按住形状看按下形，松开切到圆润形。</p>
+  </header>
+
+  <div class="lab-shapes__scale">
+    <h3 class="lab-shapes__subtitle" id="lab-shapes-scale-title">Shape Scale · 10 档</h3>
+    <ul class="lab-shapes__grid" aria-labelledby="lab-shapes-scale-title">
+      {CORNER_STEPS.map((step) => (
+        <li class="lab-shapes__cell">
+          <button
+            class="lab-shapes__card md3-state-layer"
+            type="button"
+            aria-pressed={step.token === DEFAULT_CORNER ? 'true' : 'false'}
+            aria-label={`${step.label}：${step.px}px`}
+            style={`--lab-shapes-card-radius: var(${step.token})`}
+            data-shape-corner={step.token}
+            data-shape-corner-label={step.label}
+            data-shape-corner-px={step.px}
+            data-md3-ripple
+          >
+            <span class="lab-shapes__card-value">{step.px}px</span>
+            <span class="lab-shapes__card-name">{step.label}</span>
+          </button>
+        </li>
+      ))}
+    </ul>
+  </div>
+
+  <div class="lab-shapes__stage" data-shape-stage data-shape-morph="round">
+    <div class="lab-shapes__viewport" data-shape-viewport>
+      <span class="lab-shapes__plate" data-shape-plate aria-hidden="true"></span>
+      <svg class="lab-shapes__figure" viewBox="0 0 200 200" role="img" aria-label="当前选中的有机形状轮廓">
+        {FIGURES.map((figure) => (
+          <g
+            class="lab-shapes__graphic"
+            data-shape-graphic
+            data-shape-key={figure.key}
+            data-shape-active={figure.key === DEFAULT_SHAPE ? '' : undefined}
+          >
+            <path class="lab-shapes__ink" data-shape-geometry="round" d={figure.round} />
+            <path class="lab-shapes__ink" data-shape-geometry="press" d={figure.press} />
+          </g>
+        ))}
+      </svg>
+    </div>
+
+    <div class="lab-shapes__choices">
+      <GlassLabShapeSelector client:load figures={SELECTOR_FIGURES} />
+    </div>
+
+    <dl class="lab-shapes__readout">
+      <div class="lab-shapes__readout-item">
+        <dt>当前形变</dt>
+        <dd data-shape-readout-morph>圆润 · {defaultFigure.label}</dd>
+      </div>
+      <div class="lab-shapes__readout-item">
+        <dt>当前圆角</dt>
+        <dd data-shape-readout-radius>{defaultStep.px}px · {defaultStep.label}</dd>
+      </div>
+      <div class="lab-shapes__readout-item">
+        <dt>弹簧曲线</dt>
+        <dd><code>--md3-fast-spring</code> · <span data-shape-readout-spring>421ms</span></dd>
+      </div>
+    </dl>
+
+    <p class="lab-shapes__status" role="status" data-shape-status>提示：点按形状胶囊切换选中态，按住展台可预览按下形。</p>
+  </div>
+</section>

@@ -1,5 +1,4 @@
 {
-  "recommendations": [
-    "ayaskt.ayaskt-markdown-containers"
-  ]
+  "recommendations": ["astro-build.astro-vscode"],
+  "unwantedRecommendations": []
 }

@@ -1,0 +1,98 @@
+---
+title: 课程索引
+description: 用 CourseIndex 自动聚合某个分区的文档，或按显式分组手工排序；两种模式与封面、摘要、隐藏封面的取舍。
+section: syntax
+category: 原生组件
+order: 6
+badge: CourseIndex
+updatedAt: 2026-12-16
+math: false
+---
+
+import warm from './attachments/demo-cover-warm.png';
+
+## 两种模式，二选一
+
+`CourseIndex` 只有两种用法，而且互斥：自动聚合靠 `section` 与 `category` 现场查文档，显式分组靠 `groups` 写死顺序。两者同时出现没有意义，所以类型上用 `never` 表达了这个约束——写错了在 `npm run check` 阶段就会报错，不会等读者点开页面才发现顺序不对。
+
+自动模式是纯静态的：构建期把文档查出来、排好序、渲染成一组链接，浏览器端零脚本。它永远与侧边栏同源，新增一篇笔记不需要改索引页。
+
+## 自动聚合
+
+默认分区就是 `notes`，所以 `section="notes"` 与省略 `section` 完全等价：
+
+<CourseIndex section="notes" />
+
+排序规则写死在库里：先按 `order` 升序，再按标题的自然顺序（`zh-CN` 加数字感知），最后用 `id` 兜底。这样即使两篇文档的 `order` 相同，顺序也不会随构建机变化。目录落地页与当前页面会被自动排除——索引页不应该把自己列进去。
+
+## 按分类收窄
+
+一个分区通常包含多个分类。传 `category` 就只取该分类，并把它们合并成单独一组：
+
+<CourseIndex section="notes" category="数学基础" />
+
+宽屏下卡片按 `minmax(272px, 1fr)` 自适应成多列，窄屏自动落成一列；卡片悬停时底色抬一级并轻微上浮，按下时圆角收敛——这些都是样式承担的状态，与内容无关。
+
+## 显式分组
+
+需要人工排序、需要给某一组写导语、或者想把不同分区的文档编进同一条学习路径时，改用 `groups`。`id` 就是内容集合里的文档标识，写错会在构建期直接抛错，并指出是哪个分组、哪门课程、缺哪个 `id`：
+
+<CourseIndex
+  groups={[
+    {
+      title: '先修两篇',
+      description: '矩阵与极限是一切推导的地基，按这个顺序读。',
+      items: [
+        { id: 'notes/linear-algebra.md', subtitle: 'Linear Algebra', cover: warm, note: '从线性无关读到谱定理，封面取自示例资源。' },
+        { id: 'notes/calculus.md' },
+      ],
+    },
+    {
+      title: '概率与统计',
+      description: '单列一组，验证分组之间的间距与计数。',
+      items: [{ id: 'notes/probability.md', note: '贝叶斯、多元高斯与信息论收在同一篇里。' }],
+    },
+  ]}
+/>
+
+显式模式下标题与摘要有三个来源，优先级从高到低：`items[].title` 与 `items[].note`、文档自身的 `title` 与 `description`、正文首段摘要。`items[].subtitle` 可选，用来在中文标题下补一行英文范围。封面同理：`items[].cover` 优先，其次才是 frontmatter 里的 `cover`。
+
+## 只留标题，不铺封面
+
+`hideCover` 可以整体关掉封面，也可以只关掉某一项。整组关闭时卡片退化成纯文字条目，信息密度更高，适合放在文档中段当目录用：
+
+<CourseIndex
+  hideCover
+  showPreview={false}
+  groups={[
+    {
+      title: '快速跳转',
+      items: [
+        { id: 'notes/linear-algebra.md' },
+        { id: 'notes/calculus.md' },
+        { id: 'notes/probability.md' },
+      ],
+    },
+  ]}
+/>
+
+`showPreview={false}` 同时关掉摘要，只保留编号与标题。两项信息刚好够读者判断点哪一个，再多的文字反而会拖慢扫读。
+
+## 落地页也可以引用别的分区
+
+`groups` 不限制分区。把 `guide` 的入门文档与 `notes` 的正式笔记编进同一条路径，读者不必先理解站点的分区结构：
+
+<CourseIndex
+  groups={[
+    {
+      title: '从零到第一篇笔记',
+      description: '先读约定，再动手写。',
+      items: [
+        { id: 'getting-started.md', note: '写作约定与最小骨架。' },
+        { id: 'guide/architecture.md', note: '站点为什么这样组织。' },
+      ],
+    },
+  ]}
+/>
+
+索引本身不产生客户端脚本，也不做任何请求：它读的是构建期已经拿到的文档集合。因此无论页面上放几个索引，首屏成本都不会变。

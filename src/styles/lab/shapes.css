@@ -1,0 +1,236 @@
+@layer md3 {
+.lab-shapes {
+  display: grid;
+  gap: clamp(1.1rem, 2vw, 1.6rem);
+}
+
+.lab-shapes__scale,
+.lab-shapes__stage {
+  display: grid;
+  gap: .8rem;
+  min-inline-size: 0;
+}
+
+.lab-shapes__subtitle {
+  margin: 0;
+  color: var(--md-sys-color-on-surface);
+  font: var(--md-sys-typescale-title-medium);
+  font-size: 1.02rem;
+  font-weight: 740;
+}
+
+.lab-shapes__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
+  gap: .55rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  min-inline-size: 0;
+}
+
+.lab-shapes__cell {
+  display: block;
+  min-inline-size: 0;
+}
+
+.lab-shapes__card {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: .15rem;
+  inline-size: 100%;
+  min-inline-size: 0;
+  min-block-size: 86px;
+  padding: .6rem .55rem;
+  border-radius: var(--lab-shapes-card-radius, var(--md-sys-shape-corner-medium));
+  background: var(--md-sys-color-surface-container-lowest);
+  color: var(--md-sys-color-on-surface);
+  text-align: center;
+  transition:
+    border-radius var(--md3-fast-spring),
+    background-color 160ms var(--md-sys-motion-easing-standard),
+    color 160ms var(--md-sys-motion-easing-standard);
+}
+
+.lab-shapes__card-value {
+  font-family: var(--md-sys-typescale-font-mono);
+  font-size: .9rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+}
+
+.lab-shapes__card-name {
+  overflow-wrap: anywhere;
+  color: var(--md-sys-color-on-surface-variant);
+  font-family: var(--md-sys-typescale-font-mono);
+  font-size: .62rem;
+  line-height: 1.25;
+}
+
+.lab-shapes__card[aria-pressed='true'] {
+  background: var(--md-sys-color-secondary-container);
+  color: var(--md-sys-color-on-secondary-container);
+}
+
+.lab-shapes__card[aria-pressed='true'] .lab-shapes__card-name {
+  color: var(--md-sys-color-on-secondary-container);
+}
+
+.lab-shapes__viewport {
+  position: relative;
+  display: grid;
+  place-items: center;
+  justify-self: center;
+  inline-size: 100%;
+  max-inline-size: 560px;
+  min-block-size: clamp(210px, 42vw, 290px);
+  min-inline-size: 0;
+  overflow: clip;
+  touch-action: manipulation;
+  user-select: none;
+}
+
+/* 形变舞台：一块纯净的 surface-container-highest 色板，无描边，让色阶自己立起来。 */
+.lab-shapes__plate {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--lab-shapes-plate-radius, var(--md-sys-shape-corner-extra-large));
+  background: var(--md-sys-color-surface-container-highest);
+  transition: border-radius var(--md3-fast-spring);
+}
+
+.lab-shapes__figure {
+  position: relative;
+  inline-size: min(58%, 184px);
+  block-size: auto;
+  aspect-ratio: 1;
+  overflow: visible;
+  transition: scale var(--md3-fast-spring);
+}
+
+.lab-shapes__stage[data-pressed] .lab-shapes__figure {
+  scale: .92;
+}
+
+.lab-shapes__graphic {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--md3-fast-spring);
+}
+
+.lab-shapes__graphic[data-shape-active] {
+  opacity: 1;
+}
+
+.lab-shapes__ink {
+  fill: var(--md-sys-color-primary);
+  opacity: 0;
+  transition: opacity var(--md3-fast-spring);
+}
+
+.lab-shapes__stage[data-shape-morph='round'] .lab-shapes__graphic[data-shape-active] [data-shape-geometry='round'],
+.lab-shapes__stage[data-shape-morph='press'] .lab-shapes__graphic[data-shape-active] [data-shape-geometry='press'] {
+  opacity: 1;
+}
+
+/* 形状选择轨的外框：与展台同宽居中，滚动交给内部的 .lab-shapes__tabs。 */
+.lab-shapes__choices {
+  justify-self: center;
+  inline-size: 100%;
+  min-inline-size: 0;
+}
+
+/* 玻璃形状胶囊行：≥768px 直接溢出可见，透镜完整不被裁剪；
+   窄屏才变成横向滚动容器，用上下留白撑开裁剪盒（透镜画布会长出选项盒）。 */
+.lab-shapes__tabs {
+  display: flex;
+  justify-content: center;
+  min-inline-size: 0;
+}
+
+@media (max-width: 767px) {
+  .lab-shapes__tabs {
+    justify-content: flex-start;
+    overflow-x: auto;
+    overflow-y: hidden;
+    /* 透镜画布向下溢出约 43px：留白撑开裁剪盒，滚动时不切掉玻璃。 */
+    padding: 14px 14px 42px;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+  }
+
+  .lab-shapes__tabs::-webkit-scrollbar { display: none; }
+}
+
+.lab-shapes__readout {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(168px, 1fr));
+  gap: .55rem 1rem;
+  margin: 0;
+  padding: .8rem 1rem;
+  border-radius: var(--md-sys-shape-corner-large-increased);
+  background: var(--md-sys-color-surface-container-lowest);
+  min-inline-size: 0;
+}
+
+.lab-shapes__readout-item {
+  display: grid;
+  gap: .12rem;
+  min-inline-size: 0;
+}
+
+.lab-shapes__readout dt {
+  color: var(--md-sys-color-on-surface-variant);
+  font: var(--md-sys-typescale-label-small);
+}
+
+.lab-shapes__readout dd {
+  margin: 0;
+  color: var(--md-sys-color-on-surface);
+  font: var(--md-sys-typescale-title-small);
+  overflow-wrap: anywhere;
+}
+
+.lab-shapes__readout code {
+  font-family: var(--md-sys-typescale-font-mono);
+  font-size: .74rem;
+  font-weight: 400;
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+.lab-shapes__status {
+  margin: 0;
+  color: var(--md-sys-color-on-surface-variant);
+  font: var(--md-sys-typescale-body-small);
+}
+
+/* 功能性兜底：高对比与强制色模式下用 outline 代替被移除的描边。 */
+:root[data-contrast='high'] :is(.lab-shapes__card, .lab-shapes__plate) {
+  outline: 2px solid var(--md-sys-color-outline);
+  outline-offset: -2px;
+}
+
+@media (forced-colors: active) {
+  :is(.lab-shapes__card, .lab-shapes__plate, .lab-shapes__readout) {
+    outline: 1px solid CanvasText;
+    outline-offset: -1px;
+  }
+
+  .lab-shapes__card[aria-pressed='true'] {
+    outline-width: 3px;
+  }
+}
+
+@media (max-width: 600px) {
+  .lab-shapes__grid {
+    grid-template-columns: repeat(auto-fit, minmax(84px, 1fr));
+  }
+
+  .lab-shapes__card {
+    min-block-size: 78px;
+    padding: .55rem .45rem;
+  }
+}
+}

@@ -1,0 +1,230 @@
+@layer md3 {
+/* Gallery station styles. Every selector is scoped to the .lab-gallery root.
+   零描边：层级只由 MD3 Tonal Surface 色阶与 elevation 承担。
+   交互物理层（按压、拖拽、融合、弹出、开关与滑块）由官方 liquid-glass 组件绘制，
+   这里只保留静态版面：分节、网格、芯片摘要、控件行与三层卡片。 */
+
+.lab-gallery {
+  --lab-gallery-panel-radius: 24px;
+  --lab-gallery-card-radius: 24px;
+}
+
+/* Layout --------------------------------------------------------------- */
+
+.lab-gallery__body {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+  gap: clamp(.75rem, 2vw, 1.1rem);
+}
+
+.lab-gallery__sector {
+  display: grid;
+  align-content: start;
+  gap: clamp(.6rem, 1.6vw, .9rem);
+  min-inline-size: 0;
+  padding: clamp(.95rem, 2.8vw, 1.4rem);
+  border-radius: var(--lab-gallery-panel-radius);
+  background: var(--md-sys-color-surface-container-lowest);
+}
+
+.lab-gallery__sector--wide { grid-column: 1 / -1; }
+
+.lab-gallery__group {
+  display: grid;
+  gap: .45rem;
+  min-inline-size: 0;
+}
+
+.lab-gallery__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .5rem;
+  min-inline-size: 0;
+}
+
+/* Type ----------------------------------------------------------------- */
+
+.lab-gallery__title {
+  margin: 0;
+  font: var(--md-sys-typescale-title-medium);
+  font-size: 1.02rem;
+  font-weight: 740;
+  color: var(--md-sys-color-on-surface);
+}
+
+.lab-gallery__heading {
+  margin: .15rem 0 0;
+  font: var(--md-sys-typescale-title-small);
+  font-weight: 700;
+  color: var(--md-sys-color-on-surface);
+}
+
+.lab-gallery__note {
+  margin: 0;
+  font: var(--md-sys-typescale-body-medium);
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+.lab-gallery__caption {
+  display: block;
+  font: var(--md-sys-typescale-label-small);
+  letter-spacing: .06em;
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+/* Chips ---------------------------------------------------------------- */
+
+/* 芯片本身是莫奈着色的玻璃胶囊（GlassButton），这里只留筛选摘要。 */
+.lab-gallery__filter-summary {
+  margin: 0;
+  font: var(--md-sys-typescale-body-small);
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+/* Form controls -------------------------------------------------------- */
+
+.lab-gallery__switches {
+  display: grid;
+  gap: .7rem;
+}
+
+.lab-gallery__switch-row {
+  min-inline-size: 0;
+  padding-block: .1rem;
+}
+
+.lab-gallery__checks {
+  display: grid;
+  gap: .8rem;
+}
+
+.lab-gallery__summary {
+  margin: 0;
+  padding: .6rem .8rem;
+  border-radius: var(--md-sys-shape-corner-medium);
+  background: var(--md-sys-color-surface-container-high);
+  color: var(--md-sys-color-on-surface);
+  font: var(--md-sys-typescale-body-medium);
+  overflow-wrap: anywhere;
+}
+
+.lab-gallery__live {
+  margin: 0;
+  font: var(--md-sys-typescale-body-small);
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+/* 滑块独占一行，当前 px 值贴行尾对齐；宽屏不换行，窄屏落到下一行。 */
+.lab-gallery__slider-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .6rem .9rem;
+  min-inline-size: 0;
+}
+
+.lab-gallery__slider-row > :first-child {
+  flex: 1 1 12rem;
+  min-inline-size: 0;
+}
+
+.lab-gallery__value {
+  flex: none;
+  margin-inline-start: auto;
+  font: var(--md-sys-typescale-label-large);
+  font-variant-numeric: tabular-nums;
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+/* 预览卡只由圆角读值：颜色取 surface-container-high，圆角由内联 style 驱动。 */
+.lab-gallery__preview {
+  min-block-size: 4.5rem;
+  padding: .75rem;
+  transition: border-radius var(--md3-fast-spring);
+}
+
+/* Cards ---------------------------------------------------------------- */
+
+.lab-gallery__cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  gap: .65rem;
+}
+
+.lab-gallery__card {
+  display: grid;
+  align-content: start;
+  gap: .3rem;
+  min-inline-size: 0;
+  min-block-size: 7.5rem;
+  padding: 1rem;
+  border-radius: var(--lab-gallery-card-radius);
+  text-align: start;
+  font: var(--md-sys-typescale-body-medium);
+  transition:
+    border-radius var(--md3-fast-spring),
+    background-color 160ms var(--md-sys-motion-easing-standard),
+    box-shadow 160ms var(--md-sys-motion-easing-standard);
+}
+
+/* 三层无描边 Tonal 表面：低档 + elevation / 中深档 / 最高档，由浅到深单调递进。 */
+.lab-gallery .lab-gallery__card--elevated {
+  background: var(--md-sys-color-surface-container-low);
+  color: var(--md-sys-color-on-surface);
+  box-shadow: var(--md-sys-elevation-level-1);
+}
+
+.lab-gallery .lab-gallery__card--surface {
+  background: var(--md-sys-color-surface-container-high);
+  color: var(--md-sys-color-on-surface);
+}
+
+.lab-gallery .lab-gallery__card--filled {
+  background: var(--md-sys-color-surface-container-highest);
+  color: var(--md-sys-color-on-surface);
+}
+
+.lab-gallery .lab-gallery__card:is(:hover, :focus-visible) {
+  border-radius: var(--md-sys-shape-corner-extra-large);
+}
+
+.lab-gallery .lab-gallery__card--elevated:is(:hover, :focus-visible) {
+  box-shadow: var(--md-sys-elevation-level-2);
+}
+
+.lab-gallery__card-head {
+  display: flex;
+  align-items: center;
+  gap: .4rem;
+  color: var(--md-sys-color-primary);
+}
+
+.lab-gallery__card--surface .lab-gallery__card-head,
+.lab-gallery__card--filled .lab-gallery__card-head {
+  color: var(--md-sys-color-secondary);
+}
+
+.lab-gallery__card-title {
+  font: var(--md-sys-typescale-title-small);
+  color: var(--md-sys-color-on-surface);
+}
+
+.lab-gallery__card-body {
+  font: var(--md-sys-typescale-body-small);
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+/* 功能性兜底：高对比 / 强制色模式用 outline 顶替被移除的描边。 */
+:root[data-contrast='high'] :is(.lab-gallery__sector, .lab-gallery__card, .lab-gallery__summary, .lab-gallery__preview) {
+  outline: 2px solid var(--md-sys-color-outline);
+  outline-offset: -2px;
+}
+
+@media (forced-colors: active) {
+  :is(.lab-gallery__sector, .lab-gallery__card, .lab-gallery__summary, .lab-gallery__preview) {
+    outline: 1px solid CanvasText;
+    outline-offset: -1px;
+  }
+}
+}

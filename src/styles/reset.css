@@ -1,0 +1,40 @@
+@layer base {
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+  background: var(--md-sys-color-background);
+  color: var(--md-sys-color-on-background);
+  font-family: var(--md-sys-typescale-font-plain);
+  font-optical-sizing: auto;
+  scrollbar-color: var(--md-sys-color-outline) var(--md-sys-color-surface);
+  scrollbar-width: thin;
+  text-size-adjust: 100%;
+}
+
+body { margin: 0; min-block-size: 100vh; line-height: 1.7; }
+h1, h2, h3, h4, h5, h6 { text-wrap: balance; }
+p, li, blockquote { text-wrap: pretty; overflow-wrap: break-word; line-break: strict; }
+p, ul, ol, blockquote, figure, pre { margin-block: 0 1em; }
+img, video { display: block; max-inline-size: 100%; block-size: auto; }
+svg { vertical-align: middle; flex-shrink: 0; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+button:disabled { cursor: default; }
+code, kbd, pre, samp { font-family: var(--md-sys-typescale-font-mono); }
+pre, .katex-display { max-inline-size: 100%; overflow-x: auto; overflow-y: hidden; }
+a { color: var(--md-sys-color-primary); text-decoration: none; }
+[hidden] { display: none !important; }
+
+:focus-visible {
+  outline: 3px solid var(--md-sys-color-primary);
+  outline-offset: 3px;
+}
+
+::selection {
+  background: var(--md-sys-color-primary-container);
+  color: var(--md-sys-color-on-primary-container);
+}
+
+/* Islands 的宿主元素不参与布局，玻璃控件才能直接成为父容器的 flex/grid 子项。 */
+astro-island, astro-slot { display: contents; }
+}

@@ -1,0 +1,92 @@
+---
+import ContentImage from '../content/ContentImage.astro';
+import LyricCard from './LyricCard.astro';
+import {
+  type ContentImageSource,
+  type FuriganaMode,
+  type TextTone,
+  type TitleStyle,
+} from '../../lib/lyrics';
+
+/**
+ * 封面式歌词卡：一张照片打底，悬停或键盘聚焦时照片退成模糊底片，
+ * 毛玻璃托起完整歌词卡。没有显式按钮、没有底部摘要条，展开完全交给 :hover / :focus-within。
+ * 形状与 LyricCardProps 一致（作品信息 + 注音），另外补上封面自身需要的图源与版式参数。
+ */
+export interface LyricCoverProps {
+  title: string;
+  lang?: string;
+  style?: TitleStyle;
+  artist?: string;
+  qqUrl?: string;
+  neteaseUrl?: string;
+  albumCover?: ContentImageSource;
+  albumCoverAlt?: string;
+  albumCoverPosition?: string;
+  furigana?: FuriganaMode;
+  image: ContentImageSource;
+  imageAlt?: string;
+  imagePosition?: string;
+  aspectRatio?: string;
+  maxWidth?: string;
+  textTone?: TextTone;
+}
+
+interface Props extends LyricCoverProps {}
+
+const {
+  title,
+  lang,
+  style,
+  artist,
+  qqUrl,
+  neteaseUrl,
+  albumCoverAlt,
+  albumCoverPosition,
+  furigana,
+  image,
+  imageAlt,
+  imagePosition,
+  aspectRatio,
+  maxWidth,
+  textTone = 'auto',
+} = Astro.props;
+
+// 封面里的卡片只承担作品信息与歌词，封面图另由 image 提供，albumCover 强制留空。
+const cardProps = { title, lang, style, artist, qqUrl, neteaseUrl, albumCoverAlt, albumCoverPosition, furigana };
+
+// 自定义变量只在有值时才出现，未设置时由 CSS 的默认值兜底。
+const rootStyle = [
+  aspectRatio ? `--lyric-cover-aspect:${aspectRatio}` : '',
+  maxWidth ? `--lyric-cover-max-width:${maxWidth}` : '',
+].filter(Boolean).join('; ');
+---
+
+<md3-lyric-cover class="md3-lyric-cover" data-text-tone={textTone} style={rootStyle || undefined}>
+  <div class="md3-lyric-cover__frame" tabindex="0">
+    <ContentImage
+      src={image}
+      alt={imageAlt ?? ''}
+      position={imagePosition}
+      width={960}
+      height={540}
+      loading="lazy"
+      class="md3-lyric-cover__image"
+    />
+    <div class="md3-lyric-cover__backdrop" aria-hidden="true">
+      <ContentImage
+        src={image}
+        alt=""
+        position={imagePosition}
+        width={480}
+        height={270}
+        loading="lazy"
+        class="md3-lyric-cover__backdrop-image"
+      />
+    </div>
+    <div class="md3-lyric-cover__glass" aria-hidden="true"></div>
+    <div class="md3-lyric-cover__content">
+      <LyricCard {...cardProps} albumCover={undefined}><slot /></LyricCard>
+    </div>
+  </div>
+</md3-lyric-cover>

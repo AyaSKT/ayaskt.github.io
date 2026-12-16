@@ -1,0 +1,73 @@
+---
+/**
+ * MDX 内可直接使用的思维导图卡片：构建期编译成纯数据，浏览器交互交给 src/scripts/mindmap.ts。
+ *
+ * 与 src/plugins/remark-mindmap.ts 保持同步：类名、data 属性、按钮顺序、菜单结构、
+ * hidden span、svg、图标 path 必须逐项一致，改动请两边一起改。
+ */
+import { compileMindMap } from '../../lib/mindmap.server';
+
+interface Props {
+  /** 围栏代码块里的 Markdown 原文。 */
+  source: string;
+  /** 卡片标题；缺省时退回 frontmatter 里的 title。 */
+  title?: string;
+}
+
+const { source, title } = Astro.props;
+const mindmap = compileMindMap({ source, title });
+const heading = mindmap.title || '思维导图';
+---
+
+<md3-mindmap class="md3-mindmap" data-state="idle">
+  <header class="md3-mindmap__header">
+    <span class="md3-mindmap__badge">MINDMAP</span>
+    <span class="md3-mindmap__title" data-mindmap-title="">{heading}</span>
+    <div class="md3-mindmap__actions" role="group" aria-label="思维导图操作">
+      <button type="button" class="md3-mindmap__btn md3-state-layer" data-mindmap-zoom-in="" aria-label="放大">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false">
+          <path d="M10 4a6 6 0 1 0 0 12a6 6 0 1 0 0-12Zm0 1.8a4.2 4.2 0 1 0 0 8.4a4.2 4.2 0 1 0 0-8.4Z" fill-rule="evenodd" />
+          <path d="M15.04 13.76 20.44 19.16 19.16 20.44 13.76 15.04Z M9.1 7h1.8v6h-1.8Z M7 9.1h6v1.8H7Z" />
+        </svg>
+      </button>
+      <button type="button" class="md3-mindmap__btn md3-state-layer" data-mindmap-zoom-out="" aria-label="缩小">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false">
+          <path d="M10 4a6 6 0 1 0 0 12a6 6 0 1 0 0-12Zm0 1.8a4.2 4.2 0 1 0 0 8.4a4.2 4.2 0 1 0 0-8.4Z" fill-rule="evenodd" />
+          <path d="M15.04 13.76 20.44 19.16 19.16 20.44 13.76 15.04Z M7 9.1h6v1.8H7Z" />
+        </svg>
+      </button>
+      <button type="button" class="md3-mindmap__btn md3-state-layer" data-mindmap-fit="" aria-label="适应视口">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false">
+          <path d="M4 4h16v16H4Zm1.7 1.7h12.6v12.6H5.7Z" fill-rule="evenodd" />
+          <path d="M10.2 6.4h3.6l-1.8 2.4Z M10.2 17.6h3.6l-1.8-2.4Z M6.4 10.2v3.6l2.4-1.8Z M17.6 10.2v3.6l-2.4-1.8Z" />
+        </svg>
+      </button>
+      <button type="button" class="md3-mindmap__btn md3-state-layer" data-mindmap-expand="" aria-label="全屏">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false">
+          <path d="M4 9V4h5v1.8H5.8V9Z M14.2 4H20v5h-1.8V5.8H14.2Z M4 15h1.8v3.2H9V20H4Z M18.2 15H20v5h-5v-1.8h3.2Z" />
+        </svg>
+      </button>
+      <button
+        type="button"
+        class="md3-mindmap__btn md3-state-layer"
+        data-mindmap-export=""
+        aria-label="导出"
+        aria-haspopup="menu"
+        aria-expanded="false"
+      >
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false">
+          <path d="M12 15.4 5.4 8.8 6.67 7.53 12 12.86 17.33 7.53 18.6 8.8Z M11.1 3.6h1.8v9.3h-1.8Z M4 16.8h1.8v3.4h12.4v-3.4H20v5.2H4Z" />
+        </svg>
+      </button>
+      <div class="md3-mindmap__menu" role="menu" data-mindmap-menu="" hidden>
+        <button type="button" role="menuitem" class="md3-mindmap__menu-item" data-export-format="svg">导出 SVG</button>
+        <button type="button" role="menuitem" class="md3-mindmap__menu-item" data-export-format="png">导出 PNG</button>
+        <button type="button" role="menuitem" class="md3-mindmap__menu-item" data-export-format="pdf">导出 PDF</button>
+      </div>
+    </div>
+  </header>
+  <div class="md3-mindmap__viewport" data-mindmap-viewport="">
+    <svg class="md3-mindmap__svg" role="img" aria-label={heading}></svg>
+  </div>
+  <span hidden data-mindmap-tree="">{JSON.stringify(mindmap.root)}</span>
+</md3-mindmap>

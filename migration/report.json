@@ -1,0 +1,17 @@
+{
+  "ok": true,
+  "stats": {
+    "docs": 205,
+    "mdx": 74,
+    "math": 19862,
+    "links": 92,
+    "anchors": 10,
+    "assets": 1158,
+    "groups": 23,
+    "notes": 166,
+    "covers": 14,
+    "dateOverrides": 8
+  },
+  "issues": [],
+  "parseErrors": []
+}

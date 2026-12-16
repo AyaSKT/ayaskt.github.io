@@ -1,0 +1,126 @@
+---
+interface Props {
+  /** 单次爆发的粒子数。 */
+  particleCount?: number;
+  /** 扩散角度（度）。 */
+  spread?: number;
+  /** 原点在视口高度上的比例，0 为顶部、1 为底部。 */
+  originY?: number;
+}
+
+const { particleCount = 100, spread = 170, originY = 0.6 } = Astro.props;
+---
+
+<md3-confetti
+  aria-hidden="true"
+  data-particle-count={particleCount}
+  data-spread={spread}
+  data-origin-y={originY}
+></md3-confetti>
+
+<script>
+  const tagName = 'md3-confetti';
+
+  if (!customElements.get(tagName)) {
+    /** canvas-confetti 的模块类型与 create 实例类型，避免任何 any。 */
+    type ConfettiModule = typeof import('canvas-confetti');
+    type ConfettiInstance = ReturnType<ConfettiModule['create']>;
+
+    /** 库不暴露「播放结束」的回调，按一次爆发的观感给一个够用又不拖沓的兜底时长。 */
+    const FADE_OUT_MS = 1600;
+
+    /** data-* 上的数字：缺省或非法时退回默认值，低于下界时夹到下界。 */
+    function readNumber(raw: string | undefined, fallback: number, min: number): number {
+      const parsed = Number(raw);
+      return Number.isFinite(parsed) ? Math.max(min, parsed) : fallback;
+    }
+
+    /** 打包器可能把 CJS 的导出挂在 default 上，两种形态都认。 */
+    function resolveFactory(loaded: unknown): ConfettiModule | null {
+      if (typeof loaded === 'function') return loaded as ConfettiModule;
+      if (typeof loaded === 'object' && loaded !== null && 'default' in loaded) {
+        const candidate = (loaded as { default: unknown }).default;
+        if (typeof candidate === 'function') return candidate as ConfettiModule;
+      }
+      return null;
+    }
+
+    const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    class Md3Confetti extends HTMLElement {
+      #played = false;
+      /** 过期保护：断开或重进时自增，晚到的异步分支据此退出。 */
+      #revision = 0;
+      #canvas: HTMLCanvasElement | null = null;
+      #instance: ConfettiInstance | undefined;
+      #timer = 0;
+
+      connectedCallback() {
+        if (this.#played) return;
+        void this.#play();
+      }
+
+      disconnectedCallback() {
+        this.#revision += 1;
+        window.clearTimeout(this.#timer);
+        this.#timer = 0;
+        this.#instance?.reset();
+        this.#instance = undefined;
+        this.#dropCanvas();
+        // 节点被移回文档时允许重新播放。
+        this.#played = false;
+      }
+
+      #dropCanvas() {
+        this.#canvas?.remove();
+        this.#canvas = null;
+      }
+
+      async #play() {
+        if (this.#played) return;
+        // 减少动效时不加载库，连 canvas 都不建。
+        if (prefersReducedMotion()) return;
+
+        this.#revision += 1;
+        const revision = this.#revision;
+        const loaded: unknown = await import('canvas-confetti');
+        // await 之后复查：节点已断开、序号已变或期间开了减少动效，都直接退出。
+        if (!this.isConnected || revision !== this.#revision || prefersReducedMotion()) return;
+
+        const factory = resolveFactory(loaded);
+        if (!factory) return;
+
+        const canvas = document.createElement('canvas');
+        canvas.setAttribute('aria-hidden', 'true');
+        canvas.style.position = 'fixed';
+        canvas.style.inset = '0';
+        canvas.style.inlineSize = '100%';
+        canvas.style.blockSize = '100%';
+        canvas.style.pointerEvents = 'none';
+        canvas.style.zIndex = '40';
+        this.append(canvas);
+
+        const instance = factory.create(canvas, { resize: true, useWorker: false });
+        this.#canvas = canvas;
+        this.#instance = instance;
+
+        instance({
+          particleCount: readNumber(this.dataset.particleCount, 100, 1),
+          spread: readNumber(this.dataset.spread, 170, 1),
+          origin: { y: readNumber(this.dataset.originY, 0.6, 0) },
+          disableForReducedMotion: true,
+        });
+        this.#played = true;
+
+        this.#timer = window.setTimeout(() => {
+          // 期间可能已被移走或重播，只有同一个 canvas 才需要清理。
+          if (this.#canvas !== canvas) return;
+          this.#dropCanvas();
+          this.#instance = undefined;
+        }, FADE_OUT_MS);
+      }
+    }
+
+    customElements.define(tagName, Md3Confetti);
+  }
+</script>

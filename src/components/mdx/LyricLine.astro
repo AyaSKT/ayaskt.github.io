@@ -1,0 +1,36 @@
+---
+import { parseRubyShorthand } from '../../lib/lyrics';
+
+interface Props {
+  /** 原文一行，支持 `漢字(かな)` 与 `|時間(じかん)` 两种读音写法。 */
+  original?: string;
+  /** 译文；也可改用 `slot="translation"` 传入富文本。 */
+  translation?: string;
+  translationLang?: string;
+}
+
+const { original, translation, translationLang = 'zh-CN' } = Astro.props;
+
+// 读音只走 token 序列，模板里用原生 ruby / rt 渲染，绝不拼接 HTML 字符串。
+const tokens = parseRubyShorthand(original ?? '');
+const hasOriginal = tokens.length > 0 || Astro.slots.has('default');
+const hasTranslation = Boolean(translation) || Astro.slots.has('translation');
+---
+
+{(hasOriginal || hasTranslation) && (
+  <div class="md3-lyric-line">
+    {/* 两行都用 white-space: pre-line：行内不能留排版换行，否则会凭空多出一行。 */}
+    {hasOriginal && (
+      <div class="md3-lyric-line__original">{tokens.map((token) =>
+        token.kind === 'ruby' ? (
+          <ruby>{token.base}<rt>{token.reading}</rt></ruby>
+        ) : (
+          token.value
+        )
+      )}<slot /></div>
+    )}
+    {hasTranslation && (
+      <div class="md3-lyric-line__translation" lang={translationLang}><slot name="translation">{translation}</slot></div>
+    )}
+  </div>
+)}

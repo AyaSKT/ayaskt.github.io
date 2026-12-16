@@ -1,0 +1,394 @@
+@layer md3 {
+/* 课程索引：全出血封面 + 雕塑感序号，层次只由 MD3 五级 Tonal Surface 与形状表达，零描边。
+   悬停与按压全部走 GPU 合成属性（translate / scale / rotate）与 --md3-spring 弹簧。 */
+
+.md3-course-index {
+  margin-block: 1.25rem;
+  display: grid;
+  gap: clamp(1.35rem, 3vw, 2.1rem);
+}
+
+.md3-course-index__group { display: grid; gap: .9rem; min-inline-size: 0; }
+
+/* 分组标题：主色与第三色叠成的柔光圆点，计数是纯文字，不再套一层胶囊。 */
+.md3-course-index__group-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: .25rem .6rem;
+}
+.md3-course-index__group-dot {
+  align-self: center;
+  inline-size: 10px;
+  block-size: 10px;
+  border-radius: var(--md-sys-shape-corner-full);
+  background: radial-gradient(
+    circle at 34% 30%,
+    var(--md-sys-color-tertiary) 0 36%,
+    var(--md-sys-color-primary) 100%
+  );
+  box-shadow:
+    0 0 0 4px color-mix(in srgb, var(--md-sys-color-primary) 10%, transparent),
+    0 0 12px color-mix(in srgb, var(--md-sys-color-tertiary) 42%, transparent);
+}
+.md3-course-index__group-title {
+  margin: 0;
+  font-family: var(--md-sys-typescale-font-editorial);
+  font-size: 1.38rem;
+  font-weight: var(--md-sys-typescale-weight-editorial-headline);
+  line-height: 1.28;
+  letter-spacing: -.018em;
+}
+.md3-course-index__count {
+  color: var(--md-sys-color-on-surface-variant);
+  font: var(--md-sys-typescale-label-medium);
+  font-size: .78rem;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: .01em;
+  opacity: .9;
+}
+.md3-course-index__group-desc {
+  margin: 0;
+  inline-size: 100%;
+  color: var(--md-sys-color-on-surface-variant);
+  font: var(--md-sys-typescale-body-small);
+  line-height: 1.6;
+}
+
+.md3-course-index__grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 244px), 1fr));
+  gap: clamp(.85rem, 1.6vw, 1.1rem);
+}
+.md3-course-index__card-wrap { display: grid; min-inline-size: 0; }
+
+/* 卡片本身是唯一可点区域，内部不再嵌套链接；悬停抬一级 surface，按压时圆角弹性收敛。 */
+.md3-course-index__card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  block-size: 100%;
+  min-inline-size: 0;
+  border-radius: 28px;
+  background: var(--md-sys-color-surface-container-low);
+  color: inherit;
+  text-decoration: none;
+  overflow: hidden;
+  transition:
+    background 170ms var(--md-sys-motion-easing-standard),
+    box-shadow 220ms var(--md-sys-motion-easing-standard),
+    translate var(--md3-fast-spring),
+    scale var(--md3-fast-spring),
+    border-radius var(--md3-fast-spring);
+}
+.md3-course-index__card:is(:hover, :focus-visible) {
+  translate: 0 -4px;
+  background: var(--md-sys-color-surface-container);
+  box-shadow: var(--md-sys-elevation-level-2);
+}
+.md3-course-index__card:active {
+  border-radius: 18px;
+  translate: 0 -1px;
+  scale: .994;
+}
+
+/* 封面：与卡片顶部齐平、零外边距的全出血 16:9，融底遮罩把图压回卡片底色。 */
+.md3-course-index__media {
+  position: relative;
+  display: block;
+  flex: none;
+  margin: 0;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: var(--md-sys-color-surface-container-high);
+}
+.md3-course-index__cover {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+  scale: 1;
+  transition: scale var(--md3-spring), filter var(--md3-spring);
+}
+.md3-course-index__scrim {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: 0;
+  block-size: 58%;
+  pointer-events: none;
+  background: linear-gradient(
+    to top,
+    color-mix(in srgb, var(--md-sys-color-surface-container-low) 94%, transparent),
+    transparent
+  );
+  transition: opacity var(--md3-spring);
+}
+.md3-course-index__card:is(:hover, :focus-visible) .md3-course-index__cover {
+  scale: 1.06;
+  filter: saturate(1.08);
+}
+.md3-course-index__card:is(:hover, :focus-visible) .md3-course-index__scrim { opacity: .88; }
+
+/* 封面左上角的磨砂等宽序号：只读作定位符号，悬停时点亮成主色容器。 */
+.md3-course-index__index {
+  position: absolute;
+  inset-block-start: .7rem;
+  inset-inline-start: .7rem;
+  display: inline-grid;
+  place-items: center;
+  min-inline-size: 2.1rem;
+  block-size: 1.6rem;
+  padding-inline: .45rem;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--md-sys-color-surface) 66%, transparent);
+  color: var(--md-sys-color-on-surface);
+  font-family: var(--md-sys-typescale-font-mono);
+  font-size: .72rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: .06em;
+  white-space: nowrap;
+  backdrop-filter: blur(10px) saturate(1.15);
+  -webkit-backdrop-filter: blur(10px) saturate(1.15);
+  transition:
+    background 170ms var(--md-sys-motion-easing-standard),
+    color 170ms var(--md-sys-motion-easing-standard),
+    border-radius var(--md3-fast-spring),
+    scale var(--md3-fast-spring);
+}
+.md3-course-index__card:is(:hover, :focus-visible) .md3-course-index__index {
+  background: var(--md-sys-color-primary-container);
+  color: var(--md-sys-color-on-primary-container);
+  border-radius: 13px;
+  scale: 1.04;
+}
+/* 暗色下封面多半比芯片亮，提高底的不透明度，墨色始终压在安全的一侧。 */
+:root[data-theme='dark'] .md3-course-index__index {
+  background: color-mix(in srgb, var(--md-sys-color-surface-container-lowest) 80%, transparent);
+  color: var(--md-sys-color-on-surface);
+}
+
+.md3-course-index__body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: .45rem;
+  padding: 1.05rem 1.25rem 1.25rem;
+  min-inline-size: 0;
+}
+
+/* 无封面时的雕塑感序号章：36px 高的圆角方章，内高光来自 surface 自身。
+   宽度自适应而非固定 2.25rem：「Lecture 01」「Ch 3 II」这类长编号在固定宽度里会被挤成两行，
+   min-inline-size 兜住两位数字的方正比例，padding-inline 与 nowrap 让长编号单行舒展。 */
+.md3-course-index__seal {
+  display: inline-grid;
+  place-items: center;
+  align-self: flex-start;
+  inline-size: auto;
+  min-inline-size: 2.25rem;
+  block-size: 2.25rem;
+  padding-inline: .65rem;
+  margin-block-end: .15rem;
+  border-radius: 12px;
+  background: radial-gradient(
+    120% 120% at 28% 22%,
+    var(--md-sys-color-primary-container),
+    color-mix(in srgb, var(--md-sys-color-tertiary-container) 58%, var(--md-sys-color-surface-container-high))
+  );
+  color: var(--md-sys-color-on-primary-container);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--md-sys-color-surface) 44%, transparent);
+  font-family: var(--md-sys-typescale-font-mono);
+  font-size: .82rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: .04em;
+  white-space: nowrap;
+  transition:
+    border-radius var(--md3-fast-spring),
+    scale var(--md3-fast-spring),
+    background 170ms var(--md-sys-motion-easing-standard);
+}
+.md3-course-index__card:is(:hover, :focus-visible) .md3-course-index__seal {
+  border-radius: 16px;
+  scale: 1.04;
+}
+
+/* 标题最多两行、摘要最多三行，卡片高度因此始终可预期。 */
+.md3-course-index__title {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  font-family: var(--md-sys-typescale-font-editorial);
+  font-size: 1.1rem;
+  font-weight: var(--md-sys-typescale-weight-editorial-title);
+  line-height: 1.36;
+  letter-spacing: -.012em;
+}
+.md3-course-index__subtitle {
+  color: var(--md-sys-color-primary);
+  font-family: var(--md-sys-typescale-font-plain);
+  font-size: .76rem;
+  font-weight: 620;
+  line-height: 1.4;
+  letter-spacing: .04em;
+}
+.md3-course-index__preview {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+  color: var(--md-sys-color-on-surface-variant);
+  font: var(--md-sys-typescale-body-small);
+  font-size: .8rem;
+  line-height: 1.62;
+}
+
+/* 操作行：左侧隐约的阅读提示，右下角圆→圆角方形的箭头徽章。 */
+.md3-course-index__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem;
+  margin-block-start: auto;
+  padding-block-start: .5rem;
+}
+.md3-course-index__hint {
+  color: var(--md-sys-color-on-surface-variant);
+  font-size: .72rem;
+  font-weight: 550;
+  letter-spacing: .02em;
+  opacity: .78;
+  transition:
+    color 170ms var(--md-sys-motion-easing-standard),
+    opacity 170ms var(--md-sys-motion-easing-standard);
+}
+.md3-course-index__card:is(:hover, :focus-visible) .md3-course-index__hint {
+  color: var(--md-sys-color-primary);
+  opacity: 1;
+}
+.md3-course-index__arrow {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  inline-size: 2rem;
+  block-size: 2rem;
+  border-radius: var(--md-sys-shape-corner-full);
+  background: var(--md-sys-color-surface-container-high);
+  color: var(--md-sys-color-on-surface-variant);
+  transition:
+    background 170ms var(--md-sys-motion-easing-standard),
+    color 170ms var(--md-sys-motion-easing-standard),
+    border-radius var(--md3-fast-spring),
+    scale var(--md3-fast-spring);
+}
+.md3-course-index__arrow svg {
+  inline-size: 1.05rem;
+  block-size: 1.05rem;
+  transition: translate var(--md3-fast-spring);
+}
+.md3-course-index__card:is(:hover, :focus-visible) .md3-course-index__arrow {
+  background: var(--md-sys-color-primary);
+  color: var(--md-sys-color-on-primary);
+  border-radius: 11px;
+}
+.md3-course-index__card:is(:hover, :focus-visible) .md3-course-index__arrow svg { translate: 3px 0; }
+
+.md3-course-index__empty {
+  margin: 0;
+  color: var(--md-sys-color-on-surface-variant);
+  font: var(--md-sys-typescale-label-large);
+}
+
+/* 组件嵌在 .docs-prose-body 里，正文的 ol / h2 规则比单个类名更具体，
+   这里抬一级选择器把缩进、行距与标题排版拉回组件自己的口径。 */
+.docs-prose-body .md3-course-index__group-title {
+  margin: 0;
+  font-family: var(--md-sys-typescale-font-editorial);
+  font-size: 1.38rem;
+  font-weight: var(--md-sys-typescale-weight-editorial-headline);
+  line-height: 1.28;
+  letter-spacing: -.018em;
+}
+.docs-prose-body :is(.md3-course-index__grid, .md3-course-index__card-wrap) {
+  padding-inline-start: 0;
+  margin-block-start: 0;
+}
+.docs-prose-body .md3-course-index__card-wrap + .md3-course-index__card-wrap { margin-block-start: 0; }
+
+@media (max-width: 639px) {
+  .md3-course-index__card { border-radius: 20px; }
+  .md3-course-index__body { padding: .95rem 1.05rem 1.15rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .md3-course-index__card,
+  .md3-course-index__cover,
+  .md3-course-index__scrim,
+  .md3-course-index__index,
+  .md3-course-index__seal,
+  .md3-course-index__hint,
+  .md3-course-index__arrow,
+  .md3-course-index__arrow svg { transition: none; }
+
+  .md3-course-index__card:is(:hover, :focus-visible) { translate: none; }
+  .md3-course-index__card:is(:hover, :focus-visible) .md3-course-index__cover {
+    scale: none;
+    filter: none;
+  }
+  .md3-course-index__card:is(:hover, :focus-visible) :is(.md3-course-index__index, .md3-course-index__seal) {
+    scale: none;
+  }
+  .md3-course-index__card:is(:hover, :focus-visible) .md3-course-index__arrow svg { translate: none; }
+}
+
+/* 功能性兜底：高对比给芯片一圈自身色描边，强制配色交给系统色。 */
+:root[data-contrast='high']
+  :is(.md3-course-index__index, .md3-course-index__seal, .md3-course-index__arrow, .md3-course-index__group-dot) {
+  outline: 1px solid currentColor;
+  outline-offset: -1px;
+}
+
+@media (forced-colors: active) {
+  .md3-course-index__card {
+    outline: 1px solid CanvasText;
+    outline-offset: -1px;
+    box-shadow: none;
+    translate: none;
+  }
+  .md3-course-index__card:is(:hover, :focus-visible) { translate: none; }
+  .md3-course-index__scrim { display: none; }
+  .md3-course-index__index,
+  .md3-course-index__arrow {
+    background: Canvas;
+    color: CanvasText;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+  .md3-course-index__group-dot { background: Highlight; box-shadow: none; }
+}
+
+/* 打印：单列、去底色与描边，封面退场，卡片不跨页切断。 */
+@media print {
+  .md3-course-index__grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: .6rem;
+  }
+  .md3-course-index__card {
+    outline: 0;
+    background: none;
+    box-shadow: none;
+    break-inside: avoid;
+    translate: none;
+    border-radius: 0;
+  }
+  .md3-course-index__media,
+  .md3-course-index__foot { display: none; }
+  .md3-course-index__count,
+  .md3-course-index__group-desc,
+  .md3-course-index__subtitle { color: inherit; }
+}
+}

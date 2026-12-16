@@ -1,35 +1,24 @@
-# 依赖
+# build output
+dist/
+# generated types
+.astro/
+
+# dependencies
 node_modules/
 
-# VitePress 构建产物（由 GitHub Actions 自动生成，无需提交）
-docs/.vitepress/dist/
+# logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
 
-# VitePress 构建缓存
-docs/.vitepress/cache/
 
-# macOS 系统文件
+# environment variables
+.env
+.env.production
+
+# macOS-specific files
 .DS_Store
-**/.DS_Store
 
-# 本地 VS Code/Cursor 预览扩展
-.vscode/extensions/
-
-# Superpowers 视觉脑暴临时文件
-.superpowers/
-
-# 本地临时文件
-tmp/
-migration/
-output/
-
-# 开发文档 / 工具，不部署到 GitHub Pages
-docs/superpowers/
-docs/public/animation-tuner.html
-docs/public/fonts/
-docs/public/archive-gallery.html
-
-# 本地编辑器仅在 dev 模式启用；以下缓存不入库
-docs/.vitepress/cache/local-editor-drafts/
-
-# 本地配置文件
-.markdownlint.json
+# jetbrains setting folder
+.idea/

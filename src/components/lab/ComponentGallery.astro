@@ -1,0 +1,14 @@
+---
+import GlassLabGallery from '../md3-glass/GlassLabGallery';
+import '../../styles/lab/gallery.css';
+---
+
+<section class="lab-section lab-gallery" id="gallery" aria-labelledby="lab-gallery-title">
+  <header class="lab-section-head">
+    <span class="lab-section-eyebrow">组件</span>
+    <h2 class="lab-section-title" id="lab-gallery-title">组件画廊</h2>
+    <p class="lab-section-lead">按钮、芯片、表单控件、卡片与确认弹窗同屏对比：静态外观是 100% 莫奈 MD3 Expressive 的语义层级，按压、拉伸、融合与弹出全部交给官方 liquid-glass 交互物理层，全程零装饰描边。</p>
+  </header>
+
+  <GlassLabGallery client:load />
+</section>

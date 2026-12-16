@@ -1,0 +1,664 @@
+@layer md3 {
+/* 歌词族：歌词卡片、注音行、封面式歌词卡与 confetti 宿主。
+   卡片本体零底色、零投影、零描边，层级只靠 MD3 的 tonal surface 与 scrim 混色表达；
+   颜色只取 --md-sys-color-*，注音与外链常驻收起，悬停或键盘聚焦时才浮现。 */
+
+/* ---------- 宿主元素 ---------- */
+
+/* 自定义元素默认是行内盒，卡片与封面必须先拿回块级排版。 */
+md3-lyric-card,
+md3-lyric-cover {
+  display: block;
+  min-inline-size: 0;
+}
+
+/* confetti 宿主不占版面：canvas 由脚本挂进来并固定到视口。 */
+md3-confetti { display: contents; }
+
+/* ---------- 歌词卡片 ---------- */
+
+/* 卡片自己只是一块排版网格：底色、圆角与投影全部交给内嵌它的封面负责。 */
+.md3-lyric-card {
+  --lyric-card-top-rail-space: 0px;
+  --lyric-card-top-rail-block-space: 0px;
+  position: relative;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: 14px;
+  min-height: 132px;
+  margin: 1.5rem 0 1.75rem;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  color: var(--md-sys-color-on-surface);
+  break-inside: avoid;
+}
+
+/* 正文给右上角的浮动轨让位：只有按钮时 72px，有封面时按封面宽再加一档间距。 */
+.md3-lyric-card:has(.lyric-card-furigana-toggle:not([hidden])) {
+  --lyric-card-top-rail-space: 72px;
+}
+.md3-lyric-card:has(.lyric-card-album-cover-frame) {
+  --lyric-card-top-rail-space: calc(136px + 12px);
+}
+.md3-lyric-card:has(.lyric-card-album-cover-frame):has(.lyric-card-furigana-toggle:not([hidden])) {
+  --lyric-card-top-rail-space: calc(136px + 82px);
+}
+
+/* 封面比正文高：给正文留出封面高度，底栏永远不会钻到封面底下。 */
+.md3-lyric-card:has(.lyric-card-album-cover-frame) .lyric-card-body {
+  min-block-size: calc(136px + 8px);
+}
+
+.lyric-card-top-rail {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-end: 0;
+  z-index: 2;
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-end;
+  gap: 8px;
+  max-width: min(68%, 360px);
+}
+
+/* 注音开关：只是一行会下划线的假名文字，常态透明，读完再点。 */
+.lyric-card-furigana-toggle {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 32px;
+  padding: 0 2px;
+  border: none;
+  background: transparent;
+  color: var(--md-sys-color-on-surface-variant);
+  font-family: var(--md-sys-typescale-font-plain);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: .04em;
+  white-space: nowrap;
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(-2px);
+  transition:
+    opacity 160ms var(--md-sys-motion-easing-standard),
+    transform 160ms var(--md-sys-motion-easing-standard),
+    color 160ms var(--md-sys-motion-easing-standard);
+}
+.lyric-card-furigana-toggle[hidden] { display: none; }
+
+/* 显现态只补一条下划线，不加底色胶囊；触屏与窄屏另有一条常显分支。 */
+.md3-lyric-card:hover .lyric-card-furigana-toggle:not([hidden]),
+.md3-lyric-card:has(:focus-visible) .lyric-card-furigana-toggle:not([hidden]),
+.md3-lyric-card .lyric-card-furigana-toggle[aria-pressed='true']:not([hidden]),
+.md3-lyric-card[data-furigana-mode='show'] .lyric-card-furigana-toggle:not([hidden]) {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(0);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+@media (hover: hover) {
+  .lyric-card-furigana-toggle:not([hidden]):hover { color: var(--md-sys-color-on-surface); }
+}
+
+.lyric-card-furigana-toggle:focus-visible {
+  outline: 2px solid var(--md-sys-color-primary);
+  outline-offset: 2px;
+}
+
+/* 可选封面：右上角一枚方形缩略图，圆角与投影都克制。 */
+.lyric-card-album-cover-frame {
+  flex: none;
+  inline-size: 136px;
+  block-size: 136px;
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 6px 18px color-mix(in srgb, var(--md-sys-color-shadow) 12%, transparent);
+}
+
+.lyric-card-album-cover-frame .md3-lyric-card__cover {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  border-radius: 0;
+  object-fit: cover;
+}
+
+/* 正文：左上方起始，右边距随轨道宽度一起收放。 */
+.lyric-card-body {
+  min-inline-size: 0;
+  padding-inline-end: var(--lyric-card-top-rail-space);
+  color: inherit;
+  transition: padding-inline-end 200ms var(--md-sys-motion-easing-standard);
+}
+.lyric-card-body > :first-child { margin-block-start: 0; }
+.lyric-card-body > :last-child { margin-block-end: 0; }
+
+/* 底栏：左边只有图标外链，右边是右对齐的曲名与歌手。 */
+.lyric-card-footer {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.45fr);
+  align-items: end;
+  gap: 10px;
+}
+
+.lyric-card-music-links {
+  display: flex;
+  grid-column: 1;
+  align-items: center;
+  gap: 6px;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(2px);
+  transition:
+    opacity 160ms var(--md-sys-motion-easing-standard),
+    transform 160ms var(--md-sys-motion-easing-standard);
+}
+
+.md3-lyric-card:hover .lyric-card-music-links,
+.md3-lyric-card:has(:focus-visible) .lyric-card-music-links {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(0);
+}
+
+/* 外链只有图标：28px 的点击盒，图标 18px，不给文字胶囊的位置。 */
+.lyric-card-music-link {
+  display: grid;
+  place-items: center;
+  inline-size: 28px;
+  block-size: 28px;
+  border-radius: 6px;
+  color: var(--md-sys-color-on-surface-variant);
+  text-decoration: none;
+  transition: background 150ms var(--md-sys-motion-easing-standard);
+}
+
+.lyric-card-music-link img {
+  display: block;
+  inline-size: 18px;
+  block-size: 18px;
+  opacity: .8;
+  transition: opacity 150ms var(--md-sys-motion-easing-standard);
+}
+
+@media (hover: hover) {
+  .md3-lyric-card:hover .lyric-card-music-link:hover {
+    background: color-mix(in srgb, var(--md-sys-color-on-surface) 8%, transparent);
+  }
+  .lyric-card-music-link:hover img { opacity: 1; }
+}
+
+.lyric-card-music-link:focus-visible {
+  outline: 2px solid var(--md-sys-color-primary);
+  outline-offset: 1px;
+}
+
+.lyric-card-header {
+  display: grid;
+  grid-column: 2;
+  justify-items: end;
+  gap: 5px;
+  min-inline-size: 0;
+  text-align: right;
+}
+
+/* 曲名走衬线粗体，是整张卡唯一的声音；italic 只换字面，不加装饰。 */
+.lyric-card-title {
+  font-family: var(--md-sys-typescale-font-editorial);
+  font-size: 1.24rem;
+  font-weight: 700;
+  line-height: 1.38;
+  color: var(--md-sys-color-on-surface);
+  overflow-wrap: anywhere;
+}
+.lyric-card-title[data-title-style='italic'] {
+  font-style: italic;
+  line-height: 1.45;
+}
+
+.lyric-card-artist {
+  font-family: var(--md-sys-typescale-font-plain);
+  font-size: .82rem;
+  font-weight: 500;
+  line-height: 1.45;
+  color: var(--md-sys-color-on-surface-variant);
+  overflow-wrap: anywhere;
+}
+
+/* 窄屏与触屏没有悬停：注音与外链常显，碰得着的目标一律 44px 起。 */
+@media (max-width: 640px), (hover: none) {
+  .lyric-card-furigana-toggle:not([hidden]) {
+    inline-size: 44px;
+    min-block-size: 44px;
+    padding: 0;
+    font-size: 11px;
+    line-height: 1.1;
+    letter-spacing: .02em;
+    white-space: normal;
+    text-align: center;
+    opacity: 1;
+    pointer-events: auto;
+    transform: none;
+  }
+
+  .lyric-card-music-links {
+    opacity: 1;
+    pointer-events: auto;
+    transform: none;
+  }
+
+  .lyric-card-music-link {
+    inline-size: 44px;
+    block-size: 44px;
+  }
+}
+
+/* 窄屏：封面缩到 112px，正文改用上边距避让，右边距整体让出来给长句。 */
+@media (max-width: 640px) {
+  .lyric-card-album-cover-frame {
+    inline-size: 112px;
+    block-size: 112px;
+  }
+
+  .md3-lyric-card:has(.lyric-card-album-cover-frame) {
+    --lyric-card-top-rail-block-space: calc(112px + 10px);
+  }
+  .md3-lyric-card:not(:has(.lyric-card-album-cover-frame)):has(.lyric-card-furigana-toggle:not([hidden])) {
+    --lyric-card-top-rail-block-space: 46px;
+  }
+  .md3-lyric-card:has(.lyric-card-album-cover-frame) .lyric-card-body {
+    min-block-size: 0;
+  }
+
+  .lyric-card-body {
+    padding-inline-end: 0;
+    padding-block-start: var(--lyric-card-top-rail-block-space);
+  }
+
+  .lyric-card-footer { gap: 8px; }
+}
+
+/* ---------- 歌词行 ---------- */
+
+.md3-lyric-line {
+  display: grid;
+  gap: 2px;
+  min-inline-size: 0;
+}
+
+.md3-lyric-line + .md3-lyric-line { margin-top: 14px; }
+
+.md3-lyric-line__original {
+  font-family: var(--md-sys-typescale-font-editorial);
+  font-size: 1.12rem;
+  font-weight: 600;
+  line-height: 1.82;
+  white-space: pre-line;
+  color: var(--lyric-text-1, var(--md-sys-color-on-surface));
+  overflow-wrap: anywhere;
+}
+
+.md3-lyric-line__translation {
+  font-family: var(--md-sys-typescale-font-editorial);
+  font-language-override: 'ZHS';
+  font-size: .96rem;
+  font-weight: 500;
+  line-height: 1.58;
+  white-space: pre-line;
+  color: var(--lyric-text-2, var(--md-sys-color-on-surface-variant));
+  overflow-wrap: anywhere;
+}
+
+/* 读音是一行小字，颜色比正文更淡；关闭注音时整行收拢，不做 display:none。 */
+.md3-lyric-line rt {
+  font-size: .58em;
+  font-weight: 500;
+  line-height: 1.2;
+  text-align: center;
+  color: var(--lyric-text-3, color-mix(in srgb, var(--md-sys-color-on-surface-variant) 82%, transparent));
+  transition:
+    color .2s ease,
+    font-size .2s ease,
+    opacity .2s ease,
+    transform .2s ease;
+}
+
+[data-furigana='off'] .md3-lyric-line rt {
+  color: transparent;
+  font-size: 0;
+  line-height: 0;
+  opacity: 0;
+  transform: translateY(2px);
+}
+
+@media (max-width: 480px) {
+  .md3-lyric-line__original { font-size: 1.05rem; }
+  .md3-lyric-line__translation { font-size: .9rem; }
+}
+
+/* ---------- 封面式歌词卡 ---------- */
+
+/* 三层色调变量：毛玻璃底色与前景墨色成对出现，暗色模式各有一份覆写。 */
+.md3-lyric-cover {
+  --lyric-cover-glass: color-mix(in srgb, var(--md-sys-color-surface) 78%, transparent);
+  --lyric-cover-ink: var(--md-sys-color-on-surface);
+  margin-block: 1.5rem;
+  color: var(--md-sys-color-on-surface);
+  break-inside: avoid;
+}
+
+/* light：深色磨砂配恒亮文字，适合本来就亮的照片。 */
+.md3-lyric-cover[data-text-tone='light'] {
+  --lyric-cover-glass: color-mix(in srgb, var(--md-sys-color-scrim) 58%, transparent);
+  --lyric-cover-ink: var(--md-sys-color-surface);
+}
+
+/* dark：浅色磨砂配恒深文字，适合本来就暗的照片。 */
+.md3-lyric-cover[data-text-tone='dark'] {
+  --lyric-cover-glass: color-mix(in srgb, var(--md-sys-color-surface) 84%, transparent);
+  --lyric-cover-ink: var(--md-sys-color-on-surface);
+}
+
+/* 暗色模式：auto 换成 scrim 磨砂，文字交给本身就变浅的 on-surface。 */
+:root[data-theme='dark'] .md3-lyric-cover {
+  --lyric-cover-glass: color-mix(in srgb, var(--md-sys-color-scrim) 62%, transparent);
+}
+:root[data-theme='dark'] .md3-lyric-cover[data-text-tone='light'] {
+  --lyric-cover-ink: var(--md-sys-color-on-surface);
+}
+:root[data-theme='dark'] .md3-lyric-cover[data-text-tone='dark'] {
+  --lyric-cover-glass: color-mix(in srgb, var(--md-sys-color-inverse-surface) 84%, transparent);
+  --lyric-cover-ink: var(--md-sys-color-inverse-on-surface);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) .md3-lyric-cover {
+    --lyric-cover-glass: color-mix(in srgb, var(--md-sys-color-scrim) 62%, transparent);
+  }
+  :root:not([data-theme]) .md3-lyric-cover[data-text-tone='light'] {
+    --lyric-cover-ink: var(--md-sys-color-on-surface);
+  }
+  :root:not([data-theme]) .md3-lyric-cover[data-text-tone='dark'] {
+    --lyric-cover-glass: color-mix(in srgb, var(--md-sys-color-inverse-surface) 84%, transparent);
+    --lyric-cover-ink: var(--md-sys-color-inverse-on-surface);
+  }
+}
+
+/* 照片本身不带任何框：圆角归零，比例只在作者显式指定时生效。 */
+.md3-lyric-cover__frame {
+  position: relative;
+  display: grid;
+  inline-size: 100%;
+  max-inline-size: var(--lyric-cover-max-width, 100%);
+  margin-inline: auto;
+  aspect-ratio: var(--lyric-cover-aspect, auto);
+  border: 0;
+  border-radius: 0;
+  overflow: hidden;
+  background: var(--md-sys-color-surface-container-low);
+  isolation: isolate;
+  outline: none;
+}
+
+/* 可聚焦的封面让键盘也能展开歌词；焦点环只在键盘路径上出现。 */
+.md3-lyric-cover__frame:focus-visible {
+  outline: 2px solid var(--md-sys-color-primary);
+  outline-offset: 3px;
+}
+
+/* 第 1 层：前景照片，展开时退成一张暗底片。 */
+.md3-lyric-cover__image {
+  grid-area: 1 / 1;
+  z-index: 1;
+  inline-size: 100%;
+  block-size: 100%;
+  border-radius: 0;
+  object-fit: contain;
+  transition:
+    opacity 320ms var(--md-sys-motion-easing-standard),
+    filter 320ms var(--md-sys-motion-easing-standard),
+    transform 320ms var(--md-sys-motion-easing-standard);
+}
+
+/* 第 2 层：同一张照片的模糊副本，铺满并放大一点，避免模糊后露出边缘。
+   后三层都脱离文档流：封面高度只由照片（或显式比例）决定，歌词多少都撑不歪它。 */
+.md3-lyric-cover__backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  opacity: 0;
+  transition: opacity 320ms var(--md-sys-motion-easing-standard);
+}
+
+.md3-lyric-cover__backdrop-image {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+  filter: blur(22px) saturate(1.08);
+  transform: scale(1.08);
+}
+
+/* 第 3 层：毛玻璃，只负责把底片磨平，颜色跟着 data-text-tone 走。 */
+.md3-lyric-cover__glass {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background: var(--lyric-cover-glass);
+  -webkit-backdrop-filter: blur(18px) saturate(1.12);
+  backdrop-filter: blur(18px) saturate(1.12);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 320ms var(--md-sys-motion-easing-standard);
+}
+
+/* 第 4 层：居中歌词，默认透明且不吃指针，展开后从下方 8px 处浮上来。 */
+.md3-lyric-cover__content {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: grid;
+  align-items: center;
+  align-items: safe center;
+  padding: clamp(10px, 2vw, 20px) clamp(18px, 4vw, 38px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  color: var(--lyric-cover-ink);
+  opacity: 0;
+  pointer-events: none;
+  transform: translate3d(0, 8px, 0);
+  transition:
+    opacity 300ms var(--md-sys-motion-easing-standard),
+    transform 300ms var(--md-sys-motion-easing-standard);
+}
+
+/* 悬停与键盘聚焦是同一套展开：照片退、底片与玻璃起、歌词延迟 60ms 浮现。 */
+.md3-lyric-cover__frame:is(:hover, :focus-within) .md3-lyric-cover__image {
+  opacity: .24;
+  filter: blur(3px) saturate(.84);
+  transform: scale(1.012);
+}
+
+.md3-lyric-cover__frame:is(:hover, :focus-within) :is(.md3-lyric-cover__backdrop, .md3-lyric-cover__glass) {
+  opacity: 1;
+}
+
+.md3-lyric-cover__frame:is(:hover, :focus-within) .md3-lyric-cover__content {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translate3d(0, 0, 0);
+  transition-delay: 60ms;
+}
+
+/* 内嵌卡片让出底色，墨色统一继承蒙层，避免卡片自己的 on-surface 压到深底上。 */
+.md3-lyric-cover__content .md3-lyric-card {
+  background: transparent;
+  min-height: 0;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  color: inherit;
+}
+
+.md3-lyric-cover__content .md3-lyric-line + .md3-lyric-line { margin-top: 8px; }
+.md3-lyric-cover__content .md3-lyric-line__original { line-height: 1.66; }
+
+.md3-lyric-cover__content
+  :is(.lyric-card-title, .lyric-card-artist, .lyric-card-furigana-toggle, .lyric-card-music-link) {
+  color: inherit;
+}
+
+.md3-lyric-cover__content :is(.md3-lyric-line__original, .md3-lyric-line__translation) { color: inherit; }
+
+/* 蒙层上的读音跟随正文墨色，主色在深底上对比不足。 */
+.md3-lyric-cover__content rt {
+  color: inherit;
+  opacity: .78;
+}
+
+/* ---------- 降级与无障碍 ---------- */
+
+/* 不支持 backdrop-filter 时把玻璃底调实，文字对比度不打折。 */
+@supports not (backdrop-filter: blur(1px)) {
+  .md3-lyric-cover {
+    --lyric-cover-glass: color-mix(in srgb, var(--md-sys-color-scrim) 78%, var(--md-sys-color-surface));
+  }
+  .md3-lyric-cover[data-text-tone='dark'] {
+    --lyric-cover-glass: color-mix(in srgb, var(--md-sys-color-surface) 88%, var(--md-sys-color-on-surface));
+  }
+  .md3-lyric-cover__glass { backdrop-filter: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .md3-lyric-card,
+  .md3-lyric-card *,
+  .md3-lyric-card *::before,
+  .md3-lyric-card *::after,
+  .md3-lyric-cover,
+  .md3-lyric-cover *,
+  .md3-lyric-cover *::before,
+  .md3-lyric-cover *::after {
+    transition-duration: 0s;
+    transition-delay: 0s;
+    animation: none;
+  }
+
+  /* 动效关掉之后仍然要能展开：照片直接退位，不再做形变。 */
+  .md3-lyric-cover__frame:is(:hover, :focus-within) .md3-lyric-cover__image { transform: none; }
+  .md3-lyric-cover__frame:is(:hover, :focus-within) .md3-lyric-cover__content { transform: none; }
+}
+
+/* 高对比模式：给常驻收起的功能控件补功能轮廓，常态仍然零描边。 */
+:root[data-contrast='high'] .lyric-card-furigana-toggle,
+:root[data-contrast='high'] .lyric-card-music-link {
+  outline: 1px solid currentColor;
+  outline-offset: -1px;
+}
+
+:root[data-contrast='high'] .md3-lyric-card rt {
+  color: var(--md-sys-color-on-surface);
+}
+
+@media (forced-colors: active) {
+  .md3-lyric-card,
+  .md3-lyric-cover__content {
+    outline: 1px solid CanvasText;
+    outline-offset: -1px;
+  }
+
+  .md3-lyric-card rt { color: Highlight; }
+
+  .md3-lyric-cover__glass,
+  .md3-lyric-cover__backdrop {
+    background: Canvas;
+    backdrop-filter: none;
+  }
+
+  .md3-lyric-cover__content {
+    background: Canvas;
+    color: CanvasText;
+  }
+
+  .lyric-card-furigana-toggle,
+  .lyric-card-music-link {
+    border: 0;
+    outline: 1px solid CanvasText;
+    outline-offset: -1px;
+  }
+
+  .lyric-card-furigana-toggle[aria-pressed='true'] {
+    background: Highlight;
+    color: HighlightText;
+    outline-color: Highlight;
+  }
+
+  .lyric-card-music-links { opacity: 1; pointer-events: auto; transform: none; }
+  .lyric-card-furigana-toggle:not([hidden]) { opacity: 1; pointer-events: auto; transform: none; }
+}
+
+/* ---------- 打印 ---------- */
+
+@media print {
+  md3-confetti { display: none; }
+
+  /* 卡片退成纸面：没有浮动轨、没有悬停态，外链图标也不进纸。 */
+  .md3-lyric-card {
+    min-height: 0;
+    gap: 8px;
+    margin-block: .5rem;
+  }
+  .lyric-card-top-rail,
+  .lyric-card-music-links { display: none; }
+  .lyric-card-body { padding-inline-end: 0; padding-block-start: 0; }
+  .lyric-card-header { grid-column: 1 / -1; }
+
+  /* 封面取消比例与叠层，照片在上、歌词全文直接排在纸面上。 */
+  .md3-lyric-cover {
+    margin-block: .5rem;
+    break-inside: avoid;
+  }
+  .md3-lyric-cover__frame {
+    display: block;
+    max-inline-size: none;
+    aspect-ratio: auto;
+    background: none;
+    overflow: visible;
+  }
+  .md3-lyric-cover__image {
+    display: block;
+    block-size: auto;
+    max-block-size: 45mm;
+    opacity: 1;
+    filter: none;
+    transform: none;
+    object-fit: contain;
+  }
+  .md3-lyric-cover__backdrop { display: none; }
+  .md3-lyric-cover__glass { display: none; }
+  .md3-lyric-cover__content {
+    position: static;
+    display: block;
+    opacity: 1;
+    pointer-events: auto;
+    transform: none;
+    overflow: visible;
+    padding: 4mm 0 0;
+    color: var(--md-sys-color-on-surface);
+  }
+  .md3-lyric-cover__content .md3-lyric-card { background: none; }
+  .md3-lyric-cover__content
+    :is(.lyric-card-title, .lyric-card-artist, .md3-lyric-line__original, .md3-lyric-line__translation) {
+    color: var(--md-sys-color-on-surface);
+  }
+  .md3-lyric-cover__content rt { opacity: 1; }
+}
+}

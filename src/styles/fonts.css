@@ -1,0 +1,19 @@
+@import '@fontsource-variable/noto-sans-sc';
+@import '@fontsource-variable/noto-serif-sc';
+@import '@fontsource/noto-sans-mono';
+@import 'katex/dist/katex.min.css';
+
+:root {
+  --md-sys-typescale-font-plain: 'Noto Sans SC Variable', sans-serif;
+  --md-sys-typescale-font-editorial: 'Noto Serif SC Variable', serif;
+  --md-sys-typescale-font-mono: 'Noto Sans Mono', 'Noto Sans SC Variable', monospace;
+}
+
+.katex {
+  --katex-font-family: KaTeX_Main, 'Noto Serif SC Variable', serif;
+  font-family: var(--katex-font-family);
+}
+
+.katex .cjk_fallback {
+  font-family: 'Noto Serif SC Variable', serif;
+}

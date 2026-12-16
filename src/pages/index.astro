@@ -1,0 +1,169 @@
+---
+import Icon from '../components/Icon.astro';
+import MonetSwatches from '../components/MonetSwatches.astro';
+import MonetFlower from '../components/MonetFlower.astro';
+import GlassHomeHeroActions from '../components/md3-glass/GlassHomeHeroActions';
+import GlassHomeLibraryFilter from '../components/md3-glass/GlassHomeLibraryFilter';
+import GlassHomeMonetVariants from '../components/md3-glass/GlassHomeMonetVariants';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { site, sectionOrder } from '../config/site';
+import { courses } from '../data/courses';
+import { estimateReadingStats, getAllDocs, getDocHref } from '../lib/docs';
+import { courseSummary, recentNotes, semesterLabel } from '../lib/home-library';
+import '../styles/home.css';
+
+const docs = await getAllDocs();
+const docById = new Map(docs.map((doc) => [doc.id, doc]));
+// 课程目录是首页的主线；只有课程数据为空时才退回「文档平铺」，保持旧行为。
+const hasCourses = courses.length > 0;
+// 首页只显示真正有内容的分区筛选：有课程按课程归属算，没有课程才按文档算。
+const activeSections = sectionOrder.filter((section) =>
+  hasCourses
+    ? courses.some((course) => course.section === section)
+    : docs.some((doc) => doc.data.section === section));
+// 课程卡：落地页决定链接、副标题与胶囊文案；落地页缺失时退到分区入口，不渲染副标题与统计。
+const libraryCards = courses.map((course) => {
+  const landingDoc = docById.get(course.landingId);
+  return {
+    id: course.id,
+    section: course.section,
+    href: landingDoc ? getDocHref(landingDoc) : `/docs/${course.section}`,
+    semester: semesterLabel(course),
+    pill: landingDoc?.data.courseCode ?? course.shortName,
+    title: course.title,
+    summary: landingDoc ? landingDoc.data.subtitle || landingDoc.data.description : undefined,
+    stats: landingDoc ? courseSummary(course, docs, landingDoc.href).text : undefined,
+  };
+});
+const recent = recentNotes(docs);
+const features = [
+  { title: '莫奈动态色彩', description: '从六幅莫奈主题色取样，用 HCT 计算浅色、深色与三档对比度。', icon: 'palette', href: '/lab', action: '查看色彩 Token' },
+  { title: '把公式写清楚', description: '用 KaTeX 0.19 排版公式，在定理与证明块里保留推导脉络。', icon: 'functions', href: '/docs/year4/adc', action: '浏览课程讲义' },
+  { title: '在笔记里找到答案', description: '浏览三栏目录，或按章节标题、标签和正文搜索。', icon: 'search', action: '打开全文搜索' },
+  { title: '看见交互的反馈', description: '弹簧、圆角形变与水波纹呼应每一次点击。', icon: 'auto_awesome', href: '/lab#motion', action: '体验动效' },
+] as const;
+---
+
+<BaseLayout>
+  <div class="home-content">
+    <section class="home-hero" aria-labelledby="hero-title">
+      <div class="home-hero-copy">
+        <span class="home-hero-label"><Icon name="auto_awesome" size={17} /> Material 3 Expressive</span>
+        <h1 id="hero-title">灵感有颜色<span>，</span><br /><em>知识有脉络。</em></h1>
+        <p>在莫奈色彩中阅读技术笔记。把数学推导、代码示例和图表放在同一个可以随时检索的空间。</p>
+        <GlassHomeHeroActions client:load />
+      </div>
+      <div class="home-art" aria-hidden="true">
+        <svg viewBox="0 0 520 410" fill="none" focusable="false">
+          <defs>
+            <linearGradient id="home-color-orb" x1="0" y1="0" x2="1" y2="1" gradientUnits="objectBoundingBox">
+              <stop stop-color="var(--md-sys-color-tertiary-fixed)" />
+              <stop offset="1" stop-color="var(--md-sys-color-tertiary)" />
+            </linearGradient>
+          </defs>
+          <ellipse class="home-art-orbit" cx="280" cy="211" rx="218" ry="124" transform="rotate(-25 280 211)" />
+          <ellipse class="home-art-orbit" cx="280" cy="211" rx="208" ry="112" transform="rotate(-25 280 211)" />
+          <path class="home-art-wash" d="M155 269C108 224 116 145 166 111s84-34 130-49c76-24 160 15 166 86 5 61-38 141-107 172-84 37-155-7-200-51Z" />
+          <g transform="translate(185 17) scale(2.33)">
+            <path class="home-art-flower" d="M50 9C58 1 71 6 73 17C85 15 93 23 89 35C101 41 101 56 91 62C95 74 86 84 74 82C72 94 58 99 50 90C42 99 28 94 26 82C14 84 5 74 9 62C-1 56-1 41 11 35C7 23 15 15 27 17C29 6 42 1 50 9Z" />
+            <circle cx="50" cy="49" r="5" fill="var(--md-sys-color-on-tertiary-container)" />
+          </g>
+          <g class="home-art-clover">
+            <path d="M163 167C111 111 61 168 104 206c-60 12-53 79 7 76-34 50 21 87 59 38 35 44 93 10 61-37 56 3 65-63 11-77 37-43-16-93-53-47l-13 16Z" />
+          </g>
+          <g class="home-art-formula">
+            <rect x="195" y="185" width="271" height="154" rx="45" transform="rotate(-11 331 263)" />
+            <text x="330" y="280" text-anchor="middle" transform="rotate(-11 331 263)">∫ e<tspan dy="-23" font-size="27">−x²</tspan><tspan dy="23"> dx</tspan></text>
+          </g>
+          <circle class="home-art-ripple" cx="443" cy="113" r="34" />
+          <circle class="home-art-ripple home-art-ripple--second" cx="443" cy="113" r="41" />
+          <circle cx="443" cy="113" r="25" fill="url(#home-color-orb)" />
+          <circle cx="95" cy="145" r="11" fill="var(--md-sys-color-primary)" />
+          <circle cx="386" cy="364" r="13" fill="var(--md-sys-color-tertiary)" />
+          <circle cx="143" cy="348" r="5" fill="var(--md-sys-color-secondary)" />
+        </svg>
+      </div>
+    </section>
+
+    <section class="home-monet" aria-labelledby="home-monet-title">
+      <div class="home-monet-heading">
+        <span class="home-monet-icon"><Icon name="palette" size={21} /></span>
+        <h2 id="home-monet-title">试试莫奈色板</h2>
+      </div>
+      <MonetSwatches compact />
+      <GlassHomeMonetVariants client:load />
+    </section>
+
+    <section class="home-features" aria-labelledby="features-title">
+      <h2 class="home-section-title" id="features-title">为阅读而设计</h2>
+      <div class="home-bento">
+        {features.map((feature) => (
+          <article class="home-feature" data-md3-reveal>
+            <div class="home-feature-copy">
+              <h3>{feature.title}</h3>
+              <p>{feature.description}</p>
+              {'href' in feature ? (
+                <a class="md3-button md3-state-layer md3-shape-morph" href={feature.href} data-md3-ripple>{feature.action}<Icon name="arrow_forward" size={17} /></a>
+              ) : (
+                <button class="md3-button md3-state-layer md3-shape-morph" type="button" data-md3-search-trigger data-md3-ripple>{feature.action}<Icon name="arrow_forward" size={17} /></button>
+              )}
+            </div>
+            <div class="home-feature-shape" aria-hidden="true">
+              {feature.icon === 'palette' && <MonetFlower />}
+              <Icon name={feature.icon} size={45} />
+            </div>
+          </article>
+        ))}
+      </div>
+    </section>
+
+    <section class="home-library" id="library" aria-labelledby="library-title">
+      <header class="home-library-header">
+        <h2 class="home-section-title" id="library-title">精选笔记与文档</h2>
+        <GlassHomeLibraryFilter sections={activeSections} client:load />
+      </header>
+      <div class="home-library-grid">
+        {courses.length > 0
+          ? libraryCards.map((card) => (
+            <a class="home-note md3-state-layer" href={card.href} data-home-note={card.section} data-md3-ripple>
+              <div class="home-note-meta"><span>{card.semester}</span><span>{card.pill}</span><Icon name="arrow_forward" size={20} /></div>
+              <h3>{card.title}</h3>
+              {card.summary && <p>{card.summary}</p>}
+              {card.stats && <div class="home-note-time"><Icon name="schedule" size={17} />{card.stats}</div>}
+            </a>
+          ))
+          : docs.map((doc) => (
+            <a class="home-note md3-state-layer" href={getDocHref(doc)} data-home-note={doc.data.section} data-md3-ripple>
+              <div class="home-note-meta"><span>{doc.data.category}</span>{doc.data.badge && <span>{doc.data.badge}</span>}<Icon name="arrow_forward" size={20} /></div>
+              <h3>{doc.data.title}</h3>
+              <p>{doc.data.description}</p>
+              <div class="home-note-time"><Icon name="schedule" size={17} />约 {estimateReadingStats(doc.body ?? '').minutes} 分钟</div>
+            </a>
+          ))}
+      </div>
+      <p class="home-empty" data-home-empty hidden>这个分类暂无文档。</p>
+    </section>
+
+    {recent.length > 0 && (
+      <section class="home-recent" data-home-recent aria-labelledby="home-recent-title">
+        <h2 class="home-section-title" id="home-recent-title">最近更新</h2>
+        <div class="home-recent-list">
+          {recent.map((note) => (
+            <a class="home-recent__item md3-state-layer" href={note.href} data-md3-ripple>
+              <span class="home-recent__course">{note.category}</span>
+              <span class="home-recent__title">{note.title}</span>
+              <span class="home-recent__meta"><time datetime={note.date}>{note.date}</time><span aria-hidden="true">·</span>{note.minutes} 分钟</span>
+            </a>
+          ))}
+        </div>
+      </section>
+    )}
+
+    <footer class="home-footer">
+      <div><MonetFlower /><span>{site.name}</span></div>
+      <nav aria-label="页脚入口">
+        <a href="/timeline">时间线</a><a href="/docs/year4/mc">第四学年</a><a href="/docs/year3/dsp">第三学年</a><a href="/docs/misc/golden-songs">金曲</a><a href="/lab">实验室</a>
+      </nav>
+    </footer>
+  </div>
+</BaseLayout>

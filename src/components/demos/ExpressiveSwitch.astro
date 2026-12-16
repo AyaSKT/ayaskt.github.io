@@ -1,0 +1,271 @@
+---
+interface Props {
+  label: string;
+  description?: string;
+  checked?: boolean;
+  disabled?: boolean;
+  size?: 'md' | 'lg';
+  name?: string;
+}
+
+const { label, description, checked = false, disabled = false, size = 'md', name } = Astro.props;
+---
+
+<md3-expressive-switch class="md3-expressive-switch" data-size={size} data-name={name}>
+  <button
+    class="md3-switch md3-state-layer"
+    type="button"
+    role="switch"
+    aria-checked={checked ? 'true' : 'false'}
+    aria-label={label}
+    data-size={size}
+    data-md3-ripple
+    disabled={disabled}
+  >
+    <span class="md3-switch__handle" aria-hidden="true">
+      <svg class="md3-switch__check" viewBox="0 0 24 24" fill="none" focusable="false">
+        <path d="M5.2 12.6 9.8 17.2 18.8 7.4" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+      </svg>
+    </span>
+  </button>
+  <span class="md3-switch__text">
+    <span class="md3-switch__label">{label}</span>
+    {description && <span class="md3-switch__description">{description}</span>}
+  </span>
+</md3-expressive-switch>
+
+<style>
+  md3-expressive-switch {
+    display: inline-flex;
+    align-items: center;
+    gap: .8rem;
+    max-inline-size: 100%;
+  }
+
+  /* 零描边开关：关闭态靠 surface-container-highest 轨道 + on-surface-variant 圆点，
+     开启态靠 primary 轨道 + on-primary 圆点与勾选图标，两态都远超 3:1 可辨识度。 */
+  .md3-switch {
+    position: relative;
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    inline-size: 52px;
+    block-size: 32px;
+    padding: 0;
+    border: 0;
+    border-radius: var(--md-sys-shape-corner-full);
+    background: var(--md-sys-color-surface-container-highest);
+    color: var(--md-sys-color-on-surface-variant);
+    cursor: pointer;
+    transition:
+      background-color 180ms var(--md-sys-motion-easing-standard),
+      color 180ms var(--md-sys-motion-easing-standard),
+      border-radius var(--md3-fast-spring);
+  }
+
+  .md3-switch[data-size='lg'] {
+    inline-size: 64px;
+    block-size: 40px;
+  }
+
+  .md3-switch:focus-visible {
+    outline: 3px solid var(--md-sys-color-primary);
+    outline-offset: 3px;
+  }
+
+  .md3-switch:disabled {
+    cursor: default;
+    opacity: .38;
+  }
+
+  .md3-switch[aria-checked='true'] {
+    background: var(--md-sys-color-primary);
+    color: var(--md-sys-color-on-primary);
+  }
+
+  .md3-switch__handle {
+    position: absolute;
+    inset-block-start: 50%;
+    inset-inline-start: 8px;
+    display: grid;
+    place-items: center;
+    inline-size: 16px;
+    block-size: 16px;
+    border-radius: var(--md-sys-shape-corner-full);
+    background: currentColor;
+    color: var(--md-sys-color-on-surface-variant);
+    translate: 0 -50%;
+    transition:
+      inline-size var(--md3-fast-spring),
+      block-size var(--md3-fast-spring),
+      inset-inline-start var(--md3-fast-spring),
+      background-color 180ms var(--md-sys-motion-easing-standard),
+      color 180ms var(--md-sys-motion-easing-standard);
+  }
+
+  .md3-switch[data-size='lg'] .md3-switch__handle {
+    inset-inline-start: 10px;
+  }
+
+  .md3-switch[aria-checked='true'] .md3-switch__handle {
+    inset-inline-start: 24px;
+    inline-size: 24px;
+    block-size: 24px;
+    background: var(--md-sys-color-on-primary);
+    color: var(--md-sys-color-primary);
+  }
+
+  .md3-switch[data-size='lg'][aria-checked='true'] .md3-switch__handle {
+    inset-inline-start: 32px;
+  }
+
+  .md3-switch[data-pressed] .md3-switch__handle {
+    inline-size: 28px;
+    block-size: 28px;
+  }
+
+  .md3-switch[data-size='lg'][data-pressed] .md3-switch__handle {
+    inline-size: 32px;
+    block-size: 32px;
+  }
+
+  .md3-switch[aria-checked='true'][data-pressed] .md3-switch__handle {
+    inset-inline-start: 20px;
+  }
+
+  .md3-switch[data-size='lg'][aria-checked='true'][data-pressed] .md3-switch__handle {
+    inset-inline-start: 24px;
+  }
+
+  .md3-switch__check {
+    inline-size: 16px;
+    block-size: 16px;
+    opacity: 0;
+    scale: .6;
+    transition: opacity 140ms var(--md-sys-motion-easing-standard-decelerate), scale var(--md3-fast-spring);
+  }
+
+  .md3-switch[aria-checked='true'] .md3-switch__check {
+    opacity: 1;
+    scale: 1;
+  }
+
+  .md3-switch__text {
+    display: grid;
+    gap: .12rem;
+    min-inline-size: 0;
+  }
+
+  .md3-switch__label {
+    font: var(--md-sys-typescale-body-large);
+    color: var(--md-sys-color-on-surface);
+  }
+
+  .md3-switch__description {
+    font: var(--md-sys-typescale-body-small);
+    color: var(--md-sys-color-on-surface-variant);
+  }
+
+  /* 功能性兜底：只在系统高对比 / 强制色模式下补轮廓，常态保持零描边。 */
+  :global(:root[data-contrast='high']) .md3-switch {
+    outline: 2px solid var(--md-sys-color-outline);
+    outline-offset: -2px;
+  }
+
+  @media (forced-colors: active) {
+    .md3-switch {
+      outline: 1px solid CanvasText;
+      outline-offset: -1px;
+    }
+
+    .md3-switch[aria-checked='true'] {
+      outline-color: Highlight;
+      background: Highlight;
+    }
+
+    .md3-switch__handle {
+      forced-color-adjust: none;
+      background: CanvasText;
+    }
+
+    .md3-switch[aria-checked='true'] .md3-switch__handle {
+      background: HighlightText;
+      color: Highlight;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .md3-switch .md3-switch__handle,
+    .md3-switch .md3-switch__check {
+      transition-duration: .01ms;
+    }
+  }
+</style>
+
+<script>
+  const tagName = 'md3-expressive-switch';
+
+  if (!customElements.get(tagName)) {
+    class Md3ExpressiveSwitch extends HTMLElement {
+      private button: HTMLButtonElement | null = null;
+
+      private press = () => {
+        if (this.button && !this.button.disabled) this.button.dataset.pressed = '';
+      };
+
+      private release = () => {
+        if (this.button) delete this.button.dataset.pressed;
+      };
+
+      private keyDown = (event: KeyboardEvent) => {
+        if (event.key === ' ' || event.key === 'Enter') this.press();
+      };
+
+      private keyUp = (event: KeyboardEvent) => {
+        if (event.key === ' ' || event.key === 'Enter') this.release();
+      };
+
+      private toggle = () => {
+        const button = this.button;
+        if (!button || button.disabled) return;
+        const checked = button.getAttribute('aria-checked') !== 'true';
+        button.setAttribute('aria-checked', String(checked));
+        this.dispatchEvent(new CustomEvent('md3-switch-change', {
+          detail: { checked, name: this.dataset.name || button.name || undefined },
+          bubbles: true,
+          composed: true,
+        }));
+      };
+
+      connectedCallback() {
+        if (this.button) return;
+        const button = this.querySelector<HTMLButtonElement>('button[role="switch"]');
+        if (!button) return;
+        this.button = button;
+        button.addEventListener('pointerdown', this.press);
+        button.addEventListener('keydown', this.keyDown);
+        button.addEventListener('keyup', this.keyUp);
+        button.addEventListener('blur', this.release);
+        button.addEventListener('click', this.toggle);
+        window.addEventListener('pointerup', this.release);
+        window.addEventListener('pointercancel', this.release);
+      }
+
+      disconnectedCallback() {
+        const button = this.button;
+        if (!button) return;
+        button.removeEventListener('pointerdown', this.press);
+        button.removeEventListener('keydown', this.keyDown);
+        button.removeEventListener('keyup', this.keyUp);
+        button.removeEventListener('blur', this.release);
+        button.removeEventListener('click', this.toggle);
+        window.removeEventListener('pointerup', this.release);
+        window.removeEventListener('pointercancel', this.release);
+        delete button.dataset.pressed;
+        this.button = null;
+      }
+    }
+
+    customElements.define(tagName, Md3ExpressiveSwitch);
+  }
+</script>

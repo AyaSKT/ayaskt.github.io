@@ -1,0 +1,30 @@
+---
+import { CURATED_PALETTES, DEFAULT_THEME, MONET_PRESETS } from '../lib/theme-presets';
+import Icon from './Icon.astro';
+
+interface Props { compact?: boolean }
+const { compact = false } = Astro.props;
+---
+<div class:list={['monet-swatches', { 'monet-swatches--compact': compact }]} role="group" aria-label="莫奈种子色">
+  {MONET_PRESETS.map(({ label, subtitle, seed, swatch: [a, b, c] }) => (
+    <button class="monet-swatch md3-state-layer" type="button" data-monet-seed={seed}
+      aria-label={compact ? label : undefined} title={compact ? label : undefined}
+      aria-pressed={!DEFAULT_THEME.curated && seed === DEFAULT_THEME.seed} data-md3-ripple>
+      <span class="monet-swatch-disc" aria-hidden="true" style={`--swatch-a:${a};--swatch-b:${b};--swatch-c:${c}`}>
+        <span class="monet-swatch-check"><Icon name="check" size={compact ? 13 : 16} /></span>
+      </span>
+      {!compact && <span class="monet-swatch-label">{label}<small>{subtitle}</small></span>}
+    </button>
+  ))}
+  <span class="monet-swatches-divider" aria-hidden="true"></span>
+  {CURATED_PALETTES.map(({ id, label, subtitle, swatch: [a, b, c] }) => (
+    <button class="monet-swatch md3-state-layer" type="button" data-monet-curated={id}
+      aria-label={`${label} · ${subtitle}`} title={`${label} · ${subtitle}`}
+      aria-pressed={id === DEFAULT_THEME.curated} data-md3-ripple>
+      <span class="monet-swatch-disc" aria-hidden="true" style={`--swatch-a:${a};--swatch-b:${b};--swatch-c:${c}`}>
+        <span class="monet-swatch-check"><Icon name="check" size={compact ? 13 : 16} /></span>
+      </span>
+      {!compact && <span class="monet-swatch-label">{label}<small>{subtitle}</small></span>}
+    </button>
+  ))}
+</div>

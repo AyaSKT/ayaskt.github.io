@@ -1,0 +1,103 @@
+---
+import type { MarkdownHeading } from 'astro';
+import BaseLayout from './BaseLayout.astro';
+import DocsSidebar from '../components/DocsSidebar.astro';
+import DocsToc from '../components/DocsToc.astro';
+import DocsPrevNext from '../components/DocsPrevNext.astro';
+import DocMeta from '../components/content/DocMeta.astro';
+import Icon from '../components/Icon.astro';
+import {
+  estimateReadingStats,
+  getEditUrl,
+  getTreePath,
+  type DocNeighbours,
+  type DocTreeNode,
+  type DocWithRoute,
+} from '../lib/docs';
+import '../styles/docs.css';
+import '../styles/academic.css';
+import '../styles/lyrics.css';
+import '../styles/music.css';
+import '../styles/mindmap.css';
+import '../styles/course-index.css';
+import '../styles/print.css';
+
+interface Props extends DocNeighbours {
+  doc: DocWithRoute;
+  tree: DocTreeNode[];
+  headings: MarkdownHeading[];
+  /** 外部传入的完整面包屑（含当前页且当前页无 href）；缺省时按树路径推导。 */
+  breadcrumb?: { label: string; href?: string }[];
+}
+
+const { doc, tree, headings, prev, next, breadcrumb: passedBreadcrumb } = Astro.props;
+// docMeta 关闭时整条元信息都不渲染；pdf 关闭时文档头部不出现打印入口。
+const { title, description, subtitle, category, courseCode, badge, updatedAt, docMeta, author, pdf, tocMaxDepth, tocExclude } = doc.data;
+
+// 面包屑：外部传入就整份采用，缺省时仍由树路径推导（分区根节点 → 中间目录 → 当前文档）。
+const trail = getTreePath(tree, doc.id);
+const treeCrumbs: { label: string; href?: string }[] = trail.map((node, index) => (
+  index === trail.length - 1 || !node.href ? { label: node.label } : { label: node.label, href: node.href }
+));
+// 两处面包屑（顶栏与页头）共用这一份结果，避免两套规则各说各话。
+const breadcrumb = passedBreadcrumb?.length ? passedBreadcrumb : treeCrumbs;
+const currentLabel = breadcrumb.at(-1)?.label ?? title;
+const ancestors = breadcrumb.slice(0, -1);
+
+const { words, minutes } = estimateReadingStats(doc.body ?? '', doc.filePath ?? doc.id);
+const date = updatedAt && new Intl.DateTimeFormat('zh-CN', { dateStyle: 'long', timeZone: 'Asia/Shanghai' }).format(updatedAt);
+const editUrl = getEditUrl(doc);
+---
+<BaseLayout {title} {description} {breadcrumb} documentPage>
+  <div class="docs-layout" data-md3-docs>
+    <aside class="docs-sidebar">
+      <DocsSidebar {tree} currentId={doc.id} />
+    </aside>
+    <dialog class="docs-drawer md3-dialog" id="md3-doc-drawer" aria-labelledby="docs-drawer-title" data-md3-drawer>
+      <header>
+        <h2 id="docs-drawer-title">文档目录</h2>
+        <form method="dialog"><button class="md3-icon-button md3-state-layer" aria-label="关闭文档目录" data-md3-ripple><Icon name="close" /></button></form>
+      </header>
+      <DocsSidebar {tree} currentId={doc.id} />
+    </dialog>
+    <div class="docs-reading">
+      <article class="md3-prose" data-md3-article>
+        <header class="md3-article-header">
+          <nav class="docs-breadcrumb" aria-label="文档路径">
+            <a href="/">首页</a>
+            {ancestors.map((node) => (
+              <Fragment>
+                <Icon name="chevron_right" size={16} />
+                {node.href ? <a href={node.href}>{node.label}</a> : <span>{node.label}</span>}
+              </Fragment>
+            ))}
+            <Icon name="chevron_right" size={16} /><span>{currentLabel}</span>
+          </nav>
+          <div class="docs-metadata-pills">
+            <span>{category}</span>
+            {courseCode && <span>{courseCode}</span>}
+            {badge && <span>{badge}</span>}
+          </div>
+          <h1>{title}</h1>
+          {subtitle && <p class="docs-subtitle">{subtitle}</p>}
+          <p>{description}</p>
+          {docMeta !== false && (
+            <DocMeta words={words} minutes={minutes} updatedAt={updatedAt} updatedLabel={date} author={author} pdf={pdf} />
+          )}
+        </header>
+        <div class="docs-prose-body">
+          <slot />
+        </div>
+      </article>
+      <footer class="docs-article-footer">
+        {date && <p>最后更新于 <time datetime={updatedAt?.toISOString()}>{date}</time></p>}
+        {editUrl && <a href={editUrl}>编辑此页 <Icon name="open_in_new" size={16} /></a>}
+        <DocsPrevNext {prev} {next} />
+      </footer>
+    </div>
+    <DocsToc {headings} maxDepth={tocMaxDepth} exclude={tocExclude} />
+  </div>
+  <script>
+    import '../scripts/docs-content';
+  </script>
+</BaseLayout>

@@ -1,0 +1,818 @@
+[
+  {
+    "from": "/Y3S1/AIML/AIML-README",
+    "to": "/docs/year3/aiml"
+  },
+  {
+    "from": "/Y3S1/AIML/EC Lecture 1",
+    "to": "/docs/year3/aiml/ec-lecture-1"
+  },
+  {
+    "from": "/Y3S1/AIML/EC Lecture 2",
+    "to": "/docs/year3/aiml/ec-lecture-2"
+  },
+  {
+    "from": "/Y3S1/AIML/EC Lecture 3",
+    "to": "/docs/year3/aiml/ec-lecture-3"
+  },
+  {
+    "from": "/Y3S1/AIML/EC Lecture 4",
+    "to": "/docs/year3/aiml/ec-lecture-4"
+  },
+  {
+    "from": "/Y3S1/AIML/ML Lecture 2",
+    "to": "/docs/year3/aiml/ml-lecture-2"
+  },
+  {
+    "from": "/Y3S1/AIML/ML Lecture 3 Part I",
+    "to": "/docs/year3/aiml/ml-lecture-3-part-i"
+  },
+  {
+    "from": "/Y3S1/AIML/ML Lecture 3 Part II",
+    "to": "/docs/year3/aiml/ml-lecture-3-part-ii"
+  },
+  {
+    "from": "/Y3S1/AIML/ML Lecture 4 Part I",
+    "to": "/docs/year3/aiml/ml-lecture-4-part-i"
+  },
+  {
+    "from": "/Y3S1/AIML/ML Lecture 4 Part II",
+    "to": "/docs/year3/aiml/ml-lecture-4-part-ii"
+  },
+  {
+    "from": "/Y3S1/AIML/ML Lecture 5",
+    "to": "/docs/year3/aiml/ml-lecture-5"
+  },
+  {
+    "from": "/Y3S1/AIML/ML Lecture 6",
+    "to": "/docs/year3/aiml/ml-lecture-6"
+  },
+  {
+    "from": "/Y3S1/AIML/特征选择vs降维区别",
+    "to": "/docs/year3/aiml/特征选择vs降维区别"
+  },
+  {
+    "from": "/Y3S1/AIML/特征选择方法对比表",
+    "to": "/docs/year3/aiml/特征选择方法对比表"
+  },
+  {
+    "from": "/Y3S1/CPS/CPS Lecture 11 FM and PM",
+    "to": "/docs/year3/cps/legacy/cps-lecture-11-fm-and-pm"
+  },
+  {
+    "from": "/Y3S1/CPS/CPS Lecture 12 FM Bandwidth Analysis",
+    "to": "/docs/year3/cps/legacy/cps-lecture-12-fm-bandwidth-analysis"
+  },
+  {
+    "from": "/Y3S1/CPS/CPS Lecture 13 FM Demodulation",
+    "to": "/docs/year3/cps/legacy/cps-lecture-13-fm-demodulation"
+  },
+  {
+    "from": "/Y3S1/CPS/CPS Lecture 14 FM Generation",
+    "to": "/docs/year3/cps/legacy/cps-lecture-14-fm-generation"
+  },
+  {
+    "from": "/Y3S1/CPS/CPS Lecture 16 & 17 Analog to Digital Conversion",
+    "to": "/docs/year3/cps/legacy/cps-lecture-16--17-analog-to-digital-conversion"
+  },
+  {
+    "from": "/Y3S1/CPS/CPS Lecture 18 Digital Modulation in AWGN Channel",
+    "to": "/docs/year3/cps/legacy/cps-lecture-18-digital-modulation-in-awgn-channel"
+  },
+  {
+    "from": "/Y3S1/CPS/CPS Lecture 19 Noise in Digital Modulation",
+    "to": "/docs/year3/cps/legacy/cps-lecture-19-noise-in-digital-modulation"
+  },
+  {
+    "from": "/Y3S1/CPS/CPS Lecture 6 Amplitude Modulation DSB-SC",
+    "to": "/docs/year3/cps/legacy/cps-lecture-6-amplitude-modulation-dsb-sc"
+  },
+  {
+    "from": "/Y3S1/CPS/CPS Lecture 7 Amplitude Modulation DSB-WC",
+    "to": "/docs/year3/cps/legacy/cps-lecture-7-amplitude-modulation-dsb-wc"
+  },
+  {
+    "from": "/Y3S1/CPS/CPS Lecture 8 Amplitude Modulation SSB",
+    "to": "/docs/year3/cps/legacy/cps-lecture-8-amplitude-modulation-ssb"
+  },
+  {
+    "from": "/Y3S1/CPS/CPS Lecture 9 Amplitude Modulation VSB",
+    "to": "/docs/year3/cps/legacy/cps-lecture-9-amplitude-modulation-vsb"
+  },
+  {
+    "from": "/Y3S1/CPS/CPS-README",
+    "to": "/docs/year3/cps/legacy"
+  },
+  {
+    "from": "/Y3S1/CPS/未命名思维导图",
+    "to": "/docs/year3/cps/legacy/mindmap"
+  },
+  {
+    "from": "/Y3S1/CPS_N/CPS-README",
+    "to": "/docs/year3/cps"
+  },
+  {
+    "from": "/Y3S1/CPS_N/Part 1/CPS Lecture 1 Introduction",
+    "to": "/docs/year3/cps/part-1/cps-lecture-1-introduction"
+  },
+  {
+    "from": "/Y3S1/CPS_N/Part 1/CPS Lecture 2 Review of Signals and Systems",
+    "to": "/docs/year3/cps/part-1/cps-lecture-2-review-of-signals-and-systems"
+  },
+  {
+    "from": "/Y3S1/CPS_N/Part 1/CPS Lecture 3 LTI Systems and Fourier Transform",
+    "to": "/docs/year3/cps/part-1/cps-lecture-3-lti-systems-and-fourier-transform"
+  },
+  {
+    "from": "/Y3S1/CPS_N/Part 1/CPS Lecture 4 Baseband and Passband Signals",
+    "to": "/docs/year3/cps/part-1/cps-lecture-4-baseband-and-passband-signals"
+  },
+  {
+    "from": "/Y3S1/CPS_N/Part 2/CPS Lecture 6 DSB-SC Amplitude Modulation",
+    "to": "/docs/year3/cps/part-2/cps-lecture-6-dsb-sc-amplitude-modulation"
+  },
+  {
+    "from": "/Y3S1/CPS_N/Part 2/CPS Lecture 7 Conventional AM",
+    "to": "/docs/year3/cps/part-2/cps-lecture-7-conventional-am"
+  },
+  {
+    "from": "/Y3S1/CPS_N/Part 2/CPS Lecture 8 Single Sideband Modulation",
+    "to": "/docs/year3/cps/part-2/cps-lecture-8-single-sideband-modulation"
+  },
+  {
+    "from": "/Y3S1/CPS_N/Part 2/CPS Lecture 9 Vestigial Sideband Modulation",
+    "to": "/docs/year3/cps/part-2/cps-lecture-9-vestigial-sideband-modulation"
+  },
+  {
+    "from": "/Y3S1/CPS_N/Part 3/CPS Lecture 11 FM and PM",
+    "to": "/docs/year3/cps/part-3/cps-lecture-11-fm-and-pm"
+  },
+  {
+    "from": "/Y3S1/CPS_N/Part 3/CPS Lecture 12 FM Bandwidth Analysis",
+    "to": "/docs/year3/cps/part-3/cps-lecture-12-fm-bandwidth-analysis"
+  },
+  {
+    "from": "/Y3S1/CPS_N/Part 3/CPS Lecture 13 FM Demodulation",
+    "to": "/docs/year3/cps/part-3/cps-lecture-13-fm-demodulation"
+  },
+  {
+    "from": "/Y3S1/CPS_N/Part 3/CPS Lecture 14 FM Generation",
+    "to": "/docs/year3/cps/part-3/cps-lecture-14-fm-generation"
+  },
+  {
+    "from": "/Y3S1/CPS_N/Part 3/CPS Lecture 15 Practice Problems",
+    "to": "/docs/year3/cps/part-3/cps-lecture-15-practice-problems"
+  },
+  {
+    "from": "/Y3S1/CPS_N/Part 4/CPS Lecture 16-17 Analogue to Digital Conversion",
+    "to": "/docs/year3/cps/part-4/cps-lecture-16-17-analogue-to-digital-conversion"
+  },
+  {
+    "from": "/Y3S1/CPS_N/Part 4/CPS Lecture 18 Digital Modulation",
+    "to": "/docs/year3/cps/part-4/cps-lecture-18-digital-modulation"
+  },
+  {
+    "from": "/Y3S1/CPS_N/Part 4/CPS Lecture 19 Noise in Digital Modulation",
+    "to": "/docs/year3/cps/part-4/cps-lecture-19-noise-in-digital-modulation"
+  },
+  {
+    "from": "/Y3S1/IT/IT-Lecture-10",
+    "to": "/docs/year3/it/it-lecture-10"
+  },
+  {
+    "from": "/Y3S1/IT/IT-Lecture-11",
+    "to": "/docs/year3/it/it-lecture-11"
+  },
+  {
+    "from": "/Y3S1/IT/IT-Lecture-2",
+    "to": "/docs/year3/it/it-lecture-2"
+  },
+  {
+    "from": "/Y3S1/IT/IT-Lecture-3",
+    "to": "/docs/year3/it/it-lecture-3"
+  },
+  {
+    "from": "/Y3S1/IT/IT-Lecture-4",
+    "to": "/docs/year3/it/it-lecture-4"
+  },
+  {
+    "from": "/Y3S1/IT/IT-Lecture-5",
+    "to": "/docs/year3/it/it-lecture-5"
+  },
+  {
+    "from": "/Y3S1/IT/IT-Lecture-6",
+    "to": "/docs/year3/it/it-lecture-6"
+  },
+  {
+    "from": "/Y3S1/IT/IT-Lecture-7",
+    "to": "/docs/year3/it/it-lecture-7"
+  },
+  {
+    "from": "/Y3S1/IT/IT-Lecture-8",
+    "to": "/docs/year3/it/it-lecture-8"
+  },
+  {
+    "from": "/Y3S1/IT/IT-Lecture-9",
+    "to": "/docs/year3/it/it-lecture-9"
+  },
+  {
+    "from": "/Y3S1/IT/IT-README",
+    "to": "/docs/year3/it"
+  },
+  {
+    "from": "/Y3S2/CCD/CCD-README",
+    "to": "/docs/year3/ccd"
+  },
+  {
+    "from": "/Y3S2/CCD/Part 1/CCD Lecture 1 Introduction",
+    "to": "/docs/year3/ccd/part-1/ccd-lecture-1-introduction"
+  },
+  {
+    "from": "/Y3S2/CCD/Part 1/CCD Lecture 2 Electronic Communications",
+    "to": "/docs/year3/ccd/part-1/ccd-lecture-2-electronic-communications"
+  },
+  {
+    "from": "/Y3S2/CCD/Part 1/CCD Lecture 2b Semiconductors Basics",
+    "to": "/docs/year3/ccd/part-1/ccd-lecture-2b-semiconductors-basics"
+  },
+  {
+    "from": "/Y3S2/CCD/Part 1/CCD Lecture 3-4 Transistors",
+    "to": "/docs/year3/ccd/part-1/ccd-lecture-3-4-transistors"
+  },
+  {
+    "from": "/Y3S2/CCD/Part 1/CCD Lecture 5-6 Amplifiers",
+    "to": "/docs/year3/ccd/part-1/ccd-lecture-5-6-amplifiers"
+  },
+  {
+    "from": "/Y3S2/CCD/Part 2/CCD Lecture 10 Revision",
+    "to": "/docs/year3/ccd/part-2/ccd-lecture-10-revision"
+  },
+  {
+    "from": "/Y3S2/CCD/Part 2/CCD Lecture 7 Mixers",
+    "to": "/docs/year3/ccd/part-2/ccd-lecture-7-mixers"
+  },
+  {
+    "from": "/Y3S2/CCD/Part 2/CCD Lecture 8 LC Circuits and Matching Networks",
+    "to": "/docs/year3/ccd/part-2/ccd-lecture-8-lc-circuits-and-matching-networks"
+  },
+  {
+    "from": "/Y3S2/CCD/Part 2/CCD Lecture 9 Oscillators",
+    "to": "/docs/year3/ccd/part-2/ccd-lecture-9-oscillators"
+  },
+  {
+    "from": "/Y3S2/CCD/Part 3/CCD Lecture 11-12 Amplitude Modulation",
+    "to": "/docs/year3/ccd/part-3/ccd-lecture-11-12-amplitude-modulation"
+  },
+  {
+    "from": "/Y3S2/CCD/Part 3/CCD Lecture 13 Single-Sideband Communication SSB",
+    "to": "/docs/year3/ccd/part-3/ccd-lecture-13-single-sideband-communication-ssb"
+  },
+  {
+    "from": "/Y3S2/CCD/Part 3/CCD Lecture 14 Frequency Modulation and Phase Modulation",
+    "to": "/docs/year3/ccd/part-3/ccd-lecture-14-frequency-modulation-and-phase-modulation"
+  },
+  {
+    "from": "/Y3S2/CCD/Part 3/CCD Lecture 15 Antennas in a Circuit",
+    "to": "/docs/year3/ccd/part-3/ccd-lecture-15-antennas-in-a-circuit"
+  },
+  {
+    "from": "/Y3S2/CCD/Part 4/CCD Lecture 16 Phase-Locked Loop PLL",
+    "to": "/docs/year3/ccd/part-4/ccd-lecture-16-phase-locked-loop-pll"
+  },
+  {
+    "from": "/Y3S2/CCD/Part 4/CCD Lecture 17 RF Receivers",
+    "to": "/docs/year3/ccd/part-4/ccd-lecture-17-rf-receivers"
+  },
+  {
+    "from": "/Y3S2/CCD/Part 4/CCD Lecture 18 Digital to Analog Conversion",
+    "to": "/docs/year3/ccd/part-4/ccd-lecture-18-digital-to-analog-conversion"
+  },
+  {
+    "from": "/Y3S2/CCD/Part 4/CCD Lecture 19-20 ADC and Converter Errors",
+    "to": "/docs/year3/ccd/part-4/ccd-lecture-19-20-adc-and-converter-errors"
+  },
+  {
+    "from": "/Y3S2/CCD/Review/Review 1",
+    "to": "/docs/year3/ccd/review/review-1"
+  },
+  {
+    "from": "/Y3S2/CCD/Review/Review 2",
+    "to": "/docs/year3/ccd/review/review-2"
+  },
+  {
+    "from": "/Y3S2/CCD/Review/Review 3",
+    "to": "/docs/year3/ccd/review/review-3"
+  },
+  {
+    "from": "/Y3S2/CCD/Review/Review 4",
+    "to": "/docs/year3/ccd/review/review-4"
+  },
+  {
+    "from": "/Y3S2/DSP/DSP Chapter 10",
+    "to": "/docs/year3/dsp/dsp-chapter-10"
+  },
+  {
+    "from": "/Y3S2/DSP/DSP Chapter 11",
+    "to": "/docs/year3/dsp/dsp-chapter-11"
+  },
+  {
+    "from": "/Y3S2/DSP/DSP Chapter 2",
+    "to": "/docs/year3/dsp/dsp-chapter-2"
+  },
+  {
+    "from": "/Y3S2/DSP/DSP Chapter 3 I",
+    "to": "/docs/year3/dsp/dsp-chapter-3-i"
+  },
+  {
+    "from": "/Y3S2/DSP/DSP Chapter 3 II",
+    "to": "/docs/year3/dsp/dsp-chapter-3-ii"
+  },
+  {
+    "from": "/Y3S2/DSP/DSP Chapter 4",
+    "to": "/docs/year3/dsp/dsp-chapter-4"
+  },
+  {
+    "from": "/Y3S2/DSP/DSP Chapter 5",
+    "to": "/docs/year3/dsp/dsp-chapter-5"
+  },
+  {
+    "from": "/Y3S2/DSP/DSP Chapter 6",
+    "to": "/docs/year3/dsp/dsp-chapter-6"
+  },
+  {
+    "from": "/Y3S2/DSP/DSP Chapter 7",
+    "to": "/docs/year3/dsp/dsp-chapter-7"
+  },
+  {
+    "from": "/Y3S2/DSP/DSP Chapter 8",
+    "to": "/docs/year3/dsp/dsp-chapter-8"
+  },
+  {
+    "from": "/Y3S2/DSP/DSP Chapter 9",
+    "to": "/docs/year3/dsp/dsp-chapter-9"
+  },
+  {
+    "from": "/Y3S2/DSP/DSP-README",
+    "to": "/docs/year3/dsp"
+  },
+  {
+    "from": "/Y3S2/EMFT/EFMT Extra 1",
+    "to": "/docs/year3/emft/efmt-extra-1"
+  },
+  {
+    "from": "/Y3S2/EMFT/EFMT Extra 2",
+    "to": "/docs/year3/emft/efmt-extra-2"
+  },
+  {
+    "from": "/Y3S2/EMFT/EMFT Chapter 2",
+    "to": "/docs/year3/emft/emft-chapter-2"
+  },
+  {
+    "from": "/Y3S2/EMFT/EMFT Chapter 3 P I",
+    "to": "/docs/year3/emft/emft-chapter-3-p-i"
+  },
+  {
+    "from": "/Y3S2/EMFT/EMFT Chapter 3 P II",
+    "to": "/docs/year3/emft/emft-chapter-3-p-ii"
+  },
+  {
+    "from": "/Y3S2/EMFT/EMFT Chapter 4",
+    "to": "/docs/year3/emft/emft-chapter-4"
+  },
+  {
+    "from": "/Y3S2/EMFT/EMFT Chapter 5",
+    "to": "/docs/year3/emft/emft-chapter-5"
+  },
+  {
+    "from": "/Y3S2/EMFT/EMFT Chapter 6",
+    "to": "/docs/year3/emft/emft-chapter-6"
+  },
+  {
+    "from": "/Y3S2/EMFT/EMFT Chapter 7",
+    "to": "/docs/year3/emft/emft-chapter-7"
+  },
+  {
+    "from": "/Y3S2/EMFT/EMFT Chapter 8 P I",
+    "to": "/docs/year3/emft/emft-chapter-8-p-i"
+  },
+  {
+    "from": "/Y3S2/EMFT/EMFT Chapter 8 P II",
+    "to": "/docs/year3/emft/emft-chapter-8-p-ii"
+  },
+  {
+    "from": "/Y3S2/EMFT/EMFT-README",
+    "to": "/docs/year3/emft"
+  },
+  {
+    "from": "/Y3S2/EPMF/Block 1/Block 1 Examples",
+    "to": "/docs/year3/epmf/block-1/block-1-examples"
+  },
+  {
+    "from": "/Y3S2/EPMF/Block 1/Lecture 1",
+    "to": "/docs/year3/epmf/block-1/lecture-1"
+  },
+  {
+    "from": "/Y3S2/EPMF/Block 1/Lecture 2",
+    "to": "/docs/year3/epmf/block-1/lecture-2"
+  },
+  {
+    "from": "/Y3S2/EPMF/Block 1/Lecture 3",
+    "to": "/docs/year3/epmf/block-1/lecture-3"
+  },
+  {
+    "from": "/Y3S2/EPMF/Block 1/Lecture 4",
+    "to": "/docs/year3/epmf/block-1/lecture-4"
+  },
+  {
+    "from": "/Y3S2/EPMF/Block 1/Mindmap",
+    "to": "/docs/year3/epmf/block-1/mindmap"
+  },
+  {
+    "from": "/Y3S2/EPMF/Block 2/Block 2 Examples",
+    "to": "/docs/year3/epmf/block-2/block-2-examples"
+  },
+  {
+    "from": "/Y3S2/EPMF/Block 2/Lecture 5",
+    "to": "/docs/year3/epmf/block-2/lecture-5"
+  },
+  {
+    "from": "/Y3S2/EPMF/Block 2/Lecture 6",
+    "to": "/docs/year3/epmf/block-2/lecture-6"
+  },
+  {
+    "from": "/Y3S2/EPMF/Block 2/Lecture 7",
+    "to": "/docs/year3/epmf/block-2/lecture-7"
+  },
+  {
+    "from": "/Y3S2/EPMF/Block 2/Lecture 8",
+    "to": "/docs/year3/epmf/block-2/lecture-8"
+  },
+  {
+    "from": "/Y3S2/EPMF/Block 2/Mindmap",
+    "to": "/docs/year3/epmf/block-2/mindmap"
+  },
+  {
+    "from": "/Y3S2/EPMF/Block 3/Block 3 Additional Reading",
+    "to": "/docs/year3/epmf/block-3/block-3-additional-reading"
+  },
+  {
+    "from": "/Y3S2/EPMF/Block 3/Course Revisit",
+    "to": "/docs/year3/epmf/block-3/course-revisit"
+  },
+  {
+    "from": "/Y3S2/EPMF/Block 3/Lecture 10",
+    "to": "/docs/year3/epmf/block-3/lecture-10"
+  },
+  {
+    "from": "/Y3S2/EPMF/Block 3/Lecture 11",
+    "to": "/docs/year3/epmf/block-3/lecture-11"
+  },
+  {
+    "from": "/Y3S2/EPMF/Block 3/Lecture 12",
+    "to": "/docs/year3/epmf/block-3/lecture-12"
+  },
+  {
+    "from": "/Y3S2/EPMF/Block 3/Lecture 13 Part 1",
+    "to": "/docs/year3/epmf/block-3/lecture-13-part-1"
+  },
+  {
+    "from": "/Y3S2/EPMF/Block 3/Lecture 13 Part 2",
+    "to": "/docs/year3/epmf/block-3/lecture-13-part-2"
+  },
+  {
+    "from": "/Y3S2/EPMF/Block 3/Lecture 13-2 Extended Version",
+    "to": "/docs/year3/epmf/block-3/lecture-13-2-extended-version"
+  },
+  {
+    "from": "/Y3S2/EPMF/Block 3/Lecture 9",
+    "to": "/docs/year3/epmf/block-3/lecture-9"
+  },
+  {
+    "from": "/Y3S2/EPMF/Block 3/Mindmap",
+    "to": "/docs/year3/epmf/block-3/mindmap"
+  },
+  {
+    "from": "/Y3S2/EPMF/Block 4/Lecture 14",
+    "to": "/docs/year3/epmf/block-4/lecture-14"
+  },
+  {
+    "from": "/Y3S2/EPMF/Block 4/Lecture 15",
+    "to": "/docs/year3/epmf/block-4/lecture-15"
+  },
+  {
+    "from": "/Y3S2/EPMF/Block 4/Lecture 16",
+    "to": "/docs/year3/epmf/block-4/lecture-16"
+  },
+  {
+    "from": "/Y3S2/EPMF/Block 4/Mindmap",
+    "to": "/docs/year3/epmf/block-4/mindmap"
+  },
+  {
+    "from": "/Y3S2/EPMF/EPMF-README",
+    "to": "/docs/year3/epmf"
+  },
+  {
+    "from": "/Y4S1/ADC/ADC-README",
+    "to": "/docs/year4/adc"
+  },
+  {
+    "from": "/Y4S1/ADC/Lecture 1",
+    "to": "/docs/year4/adc/lecture-1"
+  },
+  {
+    "from": "/Y4S1/ADC/Lecture 11",
+    "to": "/docs/year4/adc/lecture-11"
+  },
+  {
+    "from": "/Y4S1/ADC/Lecture 12",
+    "to": "/docs/year4/adc/lecture-12"
+  },
+  {
+    "from": "/Y4S1/ADC/Lecture 13",
+    "to": "/docs/year4/adc/lecture-13"
+  },
+  {
+    "from": "/Y4S1/ADC/Lecture 14",
+    "to": "/docs/year4/adc/lecture-14"
+  },
+  {
+    "from": "/Y4S1/ADC/Lecture 15",
+    "to": "/docs/year4/adc/lecture-15"
+  },
+  {
+    "from": "/Y4S1/ADC/Lecture 2",
+    "to": "/docs/year4/adc/lecture-2"
+  },
+  {
+    "from": "/Y4S1/ADC/Lecture 3",
+    "to": "/docs/year4/adc/lecture-3"
+  },
+  {
+    "from": "/Y4S1/ADC/Lecture 4-5",
+    "to": "/docs/year4/adc/lecture-4-5"
+  },
+  {
+    "from": "/Y4S1/ADC/Lecture 6-7",
+    "to": "/docs/year4/adc/lecture-6-7"
+  },
+  {
+    "from": "/Y4S1/ADC/Lecture 8",
+    "to": "/docs/year4/adc/lecture-8"
+  },
+  {
+    "from": "/Y4S1/ADC/Lecture 9",
+    "to": "/docs/year4/adc/lecture-9"
+  },
+  {
+    "from": "/Y4S1/CC/CC-README",
+    "to": "/docs/year4/cc"
+  },
+  {
+    "from": "/Y4S1/CC/Lecture 1",
+    "to": "/docs/year4/cc/lecture-1"
+  },
+  {
+    "from": "/Y4S1/CC/Lecture 2",
+    "to": "/docs/year4/cc/lecture-2"
+  },
+  {
+    "from": "/Y4S1/CC/Lecture 3",
+    "to": "/docs/year4/cc/lecture-3"
+  },
+  {
+    "from": "/Y4S1/CC/Lecture 4-1",
+    "to": "/docs/year4/cc/lecture-4-1"
+  },
+  {
+    "from": "/Y4S1/CC/Lecture 4-2",
+    "to": "/docs/year4/cc/lecture-4-2"
+  },
+  {
+    "from": "/Y4S1/CC/Lecture 4-3",
+    "to": "/docs/year4/cc/lecture-4-3"
+  },
+  {
+    "from": "/Y4S1/CC/Lecture 5-1",
+    "to": "/docs/year4/cc/lecture-5-1"
+  },
+  {
+    "from": "/Y4S1/CC/Lecture 5-2",
+    "to": "/docs/year4/cc/lecture-5-2"
+  },
+  {
+    "from": "/Y4S1/CC/Lecture 6",
+    "to": "/docs/year4/cc/lecture-6"
+  },
+  {
+    "from": "/Y4S1/MC/Lecture 1",
+    "to": "/docs/year4/mc/lecture-1"
+  },
+  {
+    "from": "/Y4S1/MC/Lecture 2 I",
+    "to": "/docs/year4/mc/lecture-2-i"
+  },
+  {
+    "from": "/Y4S1/MC/Lecture 2 II",
+    "to": "/docs/year4/mc/lecture-2-ii"
+  },
+  {
+    "from": "/Y4S1/MC/Lecture 3 I",
+    "to": "/docs/year4/mc/lecture-3-i"
+  },
+  {
+    "from": "/Y4S1/MC/Lecture 3 II",
+    "to": "/docs/year4/mc/lecture-3-ii"
+  },
+  {
+    "from": "/Y4S1/MC/Lecture 4 I",
+    "to": "/docs/year4/mc/lecture-4-i"
+  },
+  {
+    "from": "/Y4S1/MC/Lecture 4 II",
+    "to": "/docs/year4/mc/lecture-4-ii"
+  },
+  {
+    "from": "/Y4S1/MC/Lecture 5 I",
+    "to": "/docs/year4/mc/lecture-5-i"
+  },
+  {
+    "from": "/Y4S1/MC/Lecture 5 II",
+    "to": "/docs/year4/mc/lecture-5-ii"
+  },
+  {
+    "from": "/Y4S1/MC/MC-README",
+    "to": "/docs/year4/mc"
+  },
+  {
+    "from": "/changelog",
+    "to": "/docs/misc/changelog"
+  },
+  {
+    "from": "/early/CAD",
+    "to": "/docs/early/cad"
+  },
+  {
+    "from": "/early/CAD/Lecture10",
+    "to": "/docs/early/cad/lecture10"
+  },
+  {
+    "from": "/early/CAD/Lecture11",
+    "to": "/docs/early/cad/lecture11"
+  },
+  {
+    "from": "/early/CAD/Lecture12",
+    "to": "/docs/early/cad/lecture12"
+  },
+  {
+    "from": "/early/CAD/Lecture13",
+    "to": "/docs/early/cad/lecture13"
+  },
+  {
+    "from": "/early/CAD/Lecture14",
+    "to": "/docs/early/cad/lecture14"
+  },
+  {
+    "from": "/early/CAD/Lecture15",
+    "to": "/docs/early/cad/lecture15"
+  },
+  {
+    "from": "/early/CAD/Lecture16",
+    "to": "/docs/early/cad/lecture16"
+  },
+  {
+    "from": "/early/CAD/Lecture17",
+    "to": "/docs/early/cad/lecture17"
+  },
+  {
+    "from": "/early/CAD/Lecture18",
+    "to": "/docs/early/cad/lecture18"
+  },
+  {
+    "from": "/early/CAD/Lecture2",
+    "to": "/docs/early/cad/lecture2"
+  },
+  {
+    "from": "/early/CAD/Lecture5",
+    "to": "/docs/early/cad/lecture5"
+  },
+  {
+    "from": "/early/CAD/Lecture6",
+    "to": "/docs/early/cad/lecture6"
+  },
+  {
+    "from": "/early/CAD/Lecture7",
+    "to": "/docs/early/cad/lecture7"
+  },
+  {
+    "from": "/early/CAD/Lecture8",
+    "to": "/docs/early/cad/lecture8"
+  },
+  {
+    "from": "/early/CAD/Lecture9",
+    "to": "/docs/early/cad/lecture9"
+  },
+  {
+    "from": "/early/EP",
+    "to": "/docs/early/ep"
+  },
+  {
+    "from": "/early/EP/Lecture1",
+    "to": "/docs/early/ep/lecture1"
+  },
+  {
+    "from": "/early/EP/Lecture10",
+    "to": "/docs/early/ep/lecture10"
+  },
+  {
+    "from": "/early/EP/Lecture11",
+    "to": "/docs/early/ep/lecture11"
+  },
+  {
+    "from": "/early/EP/Lecture12",
+    "to": "/docs/early/ep/lecture12"
+  },
+  {
+    "from": "/early/EP/Lecture2",
+    "to": "/docs/early/ep/lecture2"
+  },
+  {
+    "from": "/early/EP/Lecture3",
+    "to": "/docs/early/ep/lecture3"
+  },
+  {
+    "from": "/early/EP/Lecture4",
+    "to": "/docs/early/ep/lecture4"
+  },
+  {
+    "from": "/early/EP/Lecture5",
+    "to": "/docs/early/ep/lecture5"
+  },
+  {
+    "from": "/early/EP/Lecture6",
+    "to": "/docs/early/ep/lecture6"
+  },
+  {
+    "from": "/early/EP/Lecture7",
+    "to": "/docs/early/ep/lecture7"
+  },
+  {
+    "from": "/early/EP/Lecture7_Fix",
+    "to": "/docs/early/ep/lecture7_fix"
+  },
+  {
+    "from": "/early/EP/Lecture8",
+    "to": "/docs/early/ep/lecture8"
+  },
+  {
+    "from": "/early/EP/Lecture9",
+    "to": "/docs/early/ep/lecture9"
+  },
+  {
+    "from": "/early/EP/MS_Review_Notes/B4P1",
+    "to": "/docs/early/ms/b4p1"
+  },
+  {
+    "from": "/early/EP/MS_Review_Notes/B4P2",
+    "to": "/docs/early/ms/b4p2"
+  },
+  {
+    "from": "/early/EP/MS_Review_Notes/B4P3",
+    "to": "/docs/early/ms/b4p3"
+  },
+  {
+    "from": "/early/EP/MS_Review_Notes/B4P4",
+    "to": "/docs/early/ms/b4p4"
+  },
+  {
+    "from": "/others/songs",
+    "to": "/docs/misc/golden-songs"
+  },
+  {
+    "from": "/others/songs/guitar-loneliness-blue-planet",
+    "to": "/docs/misc/golden-songs/guitar-loneliness-blue-planet"
+  },
+  {
+    "from": "/others/songs/hitchcock",
+    "to": "/docs/misc/golden-songs/hitchcock"
+  },
+  {
+    "from": "/others/songs/non-breath-oblige",
+    "to": "/docs/misc/golden-songs/non-breath-oblige"
+  },
+  {
+    "from": "/others/songs/shuki",
+    "to": "/docs/misc/golden-songs/shuki"
+  },
+  {
+    "from": "/others/songs/string-theocracy",
+    "to": "/docs/misc/golden-songs/string-theocracy"
+  },
+  {
+    "from": "/others/songs/toubou",
+    "to": "/docs/misc/golden-songs/toubou"
+  },
+  {
+    "from": "/others/songs/yume-taiyou",
+    "to": "/docs/misc/golden-songs/yume-taiyou"
+  }
+]

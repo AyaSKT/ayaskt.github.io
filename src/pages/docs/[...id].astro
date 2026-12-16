@@ -1,0 +1,32 @@
+---
+import type { GetStaticPaths } from 'astro';
+import { render } from 'astro:content';
+import { mdxComponents } from '../../components/mdx';
+import { courses } from '../../data/courses';
+import DocsLayout from '../../layouts/DocsLayout.astro';
+import { buildCourseNavigation } from '../../lib/course-navigation';
+import { getAllDocs, getPrevNextDocs, getSidebarTree } from '../../lib/docs';
+
+export const getStaticPaths = (async () => {
+  const docs = await getAllDocs();
+  // 导航只算一次：课程切片树、完整面包屑与课程内前后篇都在这一份结果里。
+  const navigation = buildCourseNavigation(docs, courses);
+  // 兜底树同样只建一次：课程导航缺项时用它补齐 tree，前后篇退回分区树的既有算法。
+  const fallbackTree = getSidebarTree(docs);
+  return docs.map((doc) => {
+    const page = navigation.pages.get(doc.id);
+    const { prev, next } = page ?? getPrevNextDocs(docs, doc.id, fallbackTree);
+    return {
+      // 根文档（route 为空串）落到 /docs，因此 params.id 必须省略而不是写成空串。
+      params: { id: doc.route || undefined },
+      props: { doc, tree: page?.tree ?? fallbackTree, breadcrumb: page?.breadcrumb, prev, next },
+    };
+  });
+}) satisfies GetStaticPaths;
+
+const { doc, tree, breadcrumb, prev, next } = Astro.props;
+const { Content, headings } = await render(doc);
+---
+<DocsLayout {doc} {tree} {breadcrumb} {headings} {prev} {next}>
+  <Content components={mdxComponents} />
+</DocsLayout>

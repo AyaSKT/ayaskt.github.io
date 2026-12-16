@@ -1,0 +1,66 @@
+---
+// 课程索引：纯静态渲染，所有数据在构建期解析完毕，页面不带任何客户端脚本。
+import ContentImage from '../content/ContentImage.astro';
+import Icon from '../Icon.astro';
+import { getAllDocs } from '../../lib/docs';
+import { resolveCourseGroups, type CourseIndexProps } from '../../lib/course-index';
+import '../../styles/course-index.css';
+
+type Props = CourseIndexProps;
+
+const props: CourseIndexProps = Astro.props;
+const groups = resolveCourseGroups(await getAllDocs(), props, Astro.url.pathname);
+// 补零只做一次，01 / 02 的等宽对齐交给样式里的 tabular-nums。
+const pad = (value: number): string => String(value).padStart(2, '0');
+---
+<nav class="md3-course-index" aria-label="课程索引">
+  {groups.length === 0 ? (
+    <p class="md3-course-index__empty">这个分区还没有可索引的课程，补上 frontmatter 后会自动出现。</p>
+  ) : (
+    groups.map((group) => (
+      <section class="md3-course-index__group">
+        <header class="md3-course-index__group-head">
+          <span class="md3-course-index__group-dot" aria-hidden="true"></span>
+          <h2 class="md3-course-index__group-title">{group.title}</h2>
+          <span class="md3-course-index__count">{group.items.length} 篇</span>
+          {group.description && <p class="md3-course-index__group-desc">{group.description}</p>}
+        </header>
+        <ol class="md3-course-index__grid">
+          {group.items.map((item) => (
+            <li class="md3-course-index__card-wrap">
+              <a class="md3-course-index__card md3-state-layer" href={item.href} data-md3-ripple>
+                {item.cover && (
+                  <span class="md3-course-index__media">
+                    <ContentImage
+                      src={item.cover}
+                      alt=""
+                      width={640}
+                      height={360}
+                      class="md3-course-index__cover"
+                    />
+                    <span class="md3-course-index__scrim" aria-hidden="true"></span>
+                    <span class="md3-course-index__index" aria-hidden="true">{item.code ?? pad(item.number)}</span>
+                  </span>
+                )}
+                <span class="md3-course-index__body">
+                  {!item.cover && (
+                    <span class="md3-course-index__seal" aria-hidden="true">{item.code ?? pad(item.number)}</span>
+                  )}
+                  <span class="md3-course-index__title">{item.title}</span>
+                  {item.subtitle && <span class="md3-course-index__subtitle">{item.subtitle}</span>}
+                  {item.preview && <span class="md3-course-index__preview">{item.preview}</span>}
+                  <span class="md3-course-index__foot">
+                    <span class="md3-course-index__hint" aria-hidden="true">阅读笔记</span>
+                    <span class="md3-course-index__arrow" aria-hidden="true">
+                      <Icon name="arrow_forward" size={18} />
+                    </span>
+                  </span>
+                </span>
+              </a>
+            </li>
+          ))}
+        </ol>
+      </section>
+    ))
+  )}
+</nav>

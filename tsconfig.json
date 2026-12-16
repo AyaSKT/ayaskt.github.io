@@ -1,13 +1,13 @@
 {
+  "extends": "astro/tsconfigs/strict",
   "compilerOptions": {
-    "paths": {
-      "@/*": ["./docs/.vitepress/theme/*"]
-    },
-    "module": "ESNext",
-    "moduleResolution": "Bundler",
     "jsx": "react-jsx",
-    "skipLibCheck": true,
-    "noEmit": true
+    "jsxImportSource": "react",
+    "baseUrl": ".",
+    "paths": {
+      "@/*": ["./src/*"]
+    }
   },
-  "include": ["vite-env.d.ts", "docs/.vitepress/theme/react/**/*.tsx"]
+  "include": [".astro/types.d.ts", "**/*"],
+  "exclude": ["dist"]
 }

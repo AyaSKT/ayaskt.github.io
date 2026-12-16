@@ -1,0 +1,15 @@
+---
+import GlassNavRail from './md3-glass/GlassNavRail';
+import type { NavRailMenuData } from '../lib/nav-rail';
+
+interface Props {
+  /** 一级 7 项与二级飞出菜单，由 BaseLayout 在构建期算好传入。 */
+  menu: NavRailMenuData;
+}
+
+const { menu } = Astro.props;
+const pathname = Astro.url.pathname;
+---
+<div class="md3-rail" transition:persist="md3-rail" data-md3-rail>
+  <GlassNavRail pathname={pathname} menu={menu} client:load />
+</div>

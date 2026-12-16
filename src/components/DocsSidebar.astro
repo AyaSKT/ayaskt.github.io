@@ -1,0 +1,15 @@
+---
+import GlassDocsSidebar from './md3-glass/GlassDocsSidebar';
+import type { DocTreeNode } from '../lib/docs';
+
+interface Props {
+  /** 顶层分区树：只由布局传入一次，交给 React 岛。 */
+  tree: DocTreeNode[];
+  /** 当前文档 id：React 侧的 SSR 首帧选中项。 */
+  currentId: string;
+}
+
+// 折叠、乐观换选、透镜测量全部在 GlassDocsSidebar 里：这里只留一层薄壳。
+const { tree, currentId } = Astro.props;
+---
+<GlassDocsSidebar client:load tree={tree} currentId={currentId} />
