@@ -14,7 +14,9 @@ let pendingPrefs: ThemePreferences | undefined;
 function syncControls() {
   const prefs = readMd3Theme();
   const seed = pendingPrefs?.seed ?? prefs.seed;
-  for (const button of document.querySelectorAll<HTMLElement>('[data-monet-seed], [data-monet-setting], [data-monet-curated]')) {
+  // React 岛自己同步选中态和明暗按钮标签，提前写入会让首次水合与服务端 HTML 不一致。
+  for (const button of document.querySelectorAll<HTMLButtonElement>('button[data-monet-seed], button[data-monet-setting], button[data-monet-curated]')) {
+    if (button.closest('astro-island')) continue;
     const key = button.dataset.monetSetting as 'variant' | 'mode' | 'contrast' | undefined;
     // 候选方案命中时普通种子按钮一律不亮；从候选方案切回自由选色才算按下。
     const pressed = key
@@ -31,12 +33,6 @@ function syncControls() {
   if (color && !editing) color.value = prefs.seed;
   if (hex) hex.textContent = seed;
   document.documentElement.style.setProperty('--md3-monet-seed', seed);
-
-  const label = getTargetThemeMode() === 'dark' ? '切换到浅色' : '切换到深色';
-  for (const button of document.querySelectorAll<HTMLElement>('[data-md3-theme-toggle]')) {
-    button.setAttribute('aria-label', label);
-    button.title = label;
-  }
 }
 
 function syncPage() {

@@ -35,6 +35,17 @@ export default defineConfig({
   },
   vite: {
     plugins: [tailwindcss()],
+    // 这些依赖来自 Astro 页面脚本，首次访问才发现会让 Vite 重载并使已请求的模块过期。
+    optimizeDeps: {
+      include: [
+        '@material/material-color-utilities',
+        'mermaid',
+        'astro/virtual-modules/transitions-router.js',
+        'astro/virtual-modules/transitions-types.js',
+        'astro/virtual-modules/transitions-events.js',
+        'astro/virtual-modules/transitions-swap-functions.js',
+      ],
+    },
     ssr: {
       noExternal: ['@material/material-color-utilities'],
     },
