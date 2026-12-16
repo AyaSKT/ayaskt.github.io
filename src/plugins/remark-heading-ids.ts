@@ -9,8 +9,9 @@
  * 末尾 `{...}` 也可能是普通文本节点（例如 `.mdx` 里被别的插件改写过），
  * 因此额外保留一条基于尾部文本的正则兜底，两条路径都不会把 `{#...}` 留在标题里。
  */
-import type { Properties } from 'hast';
 import type { Heading, Root } from 'mdast';
+// 显式加载 mdast 的 HTML 属性类型扩展，避免依赖 Astro 间接导入。
+import type {} from 'mdast-util-to-hast';
 import { visit } from 'unist-util-visit';
 import { headingIdValue } from './remark-vitepress-syntax';
 
@@ -26,12 +27,7 @@ export default function remarkHeadingIds() {
       }
 
       const data = node.data ?? (node.data = {});
-      const current = data.hProperties;
-      const properties: Properties = current && typeof current === 'object'
-        ? { ...(current as Properties) }
-        : {};
-      properties.id = id;
-      data.hProperties = properties;
+      data.hProperties = { ...data.hProperties, id };
     });
   };
 }
