@@ -38,9 +38,23 @@ function countMatches(text: string, pattern: RegExp): number {
   return text.match(pattern)?.length ?? 0;
 }
 
+/** 优先读取内容同步的结果，独立脚本或未带统计的条目才现场计算。 */
+export function getReadingStats(doc: {
+  id: string;
+  filePath?: string;
+  body?: string;
+  data: { readingStats?: ReadingStats };
+}): ReadingStats {
+  return doc.data.readingStats ?? estimateReadingStats(doc.body ?? '', doc.filePath ?? doc.id);
+}
+
 /** 正文 → 字数与分钟数；清洗口径完全复用 doc-text，与搜索索引看到的是同一份文本。 */
 export function estimateReadingStats(rawBody: string, sourcePath = ''): ReadingStats {
-  const text = extractDocPlainText(rawBody, sourcePath).normalize('NFC');
+  return readingStatsFromText(extractDocPlainText(rawBody, sourcePath));
+}
+
+export function readingStatsFromText(plainText: string): ReadingStats {
+  const text = plainText.normalize('NFC');
   const han = countMatches(text, HAN);
   const kana = countMatches(text, KANA);
   // 先整段取走拉丁词，剩下的数字才按独立数字词计，`H2O` 只算一个词。

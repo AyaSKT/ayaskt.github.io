@@ -89,13 +89,12 @@ const DIM = 0.3
  * The pane's own glass, tuned over a page of text, and the glass of every surface that opens
  * over the page (GlassPopup's surfaces have the same values): Card's saturation with a 60% tint
  * (white, or black on a dark page), a 10.25 px frost that lets 11% of the sharp page through
- * and is a little heavier at the rim, a bend that stays close to the edge, and a 0.3 px line:
- * black at 8% on light glass, white at 79% on dark.
+ * and is a little heavier at the rim, and a bend that stays close to the edge.
  */
 const TINT = 0.6
 const BLUR = 10.25
-const PANE: GlassOptics = { borderColor: '#000000', borderAlpha: 0.08, borderWidth: 0.3, frostMix: 0.89, frostEdge: 1.15, bendDepth: 0.7, bendCurve: 12 }
-const PANE_DARK = { tintColor: '#000000', borderColor: '#ffffff', borderAlpha: 0.79 }
+const PANE: GlassOptics = { frostMix: 0.89, frostEdge: 1.15, bendDepth: 0.7, bendCurve: 12 }
+const PANE_DARK = { tintColor: '#000000' }
 /**
  * The pane's way in and out. It only fades and grows about its own middle, so the page the glass
  * pictured behind it is the page behind it at every size. In: up from 92% on a spring
@@ -211,8 +210,6 @@ export function GlassDialogContent({ children, className = '', dim = DIM, tint =
         }
         {...rest}
       >
-        {/* A deeper shadow than a card's, under it: the pane stands off the page. */}
-        <span aria-hidden className="pointer-events-none absolute inset-0 -z-[3] rounded-[inherit] shadow-[0_28px_70px_rgb(0_0_0/0.16)]" />
         {children}
       </DialogContent>
     </>

@@ -161,7 +161,7 @@
     },
     {
       "path": "src/content/docs/misc/changelog.md",
-      "sha256": "6c60752bf0daf1b3d918e369364e9b2a10a62bb8ca78f5a0c6e5ed5b6a65043a"
+      "sha256": "97313bb343f7ee28f0d8f8c8f9a34896db060fdce4c624718a52d3bafb9bf0e5"
     },
     {
       "path": "src/content/docs/misc/golden-songs/guitar-loneliness-blue-planet.mdx",
@@ -253,7 +253,7 @@
     },
     {
       "path": "src/content/docs/year3/ccd/index.mdx",
-      "sha256": "2dca1184de7fc6d0a5bac196dd0ee9fe718f42b38c0953bbe808ca84ec95a19b"
+      "sha256": "2f5a5444b50ca0704c17707f3392341a1ee44e946378f66fc4b05fe2122674dc"
     },
     {
       "path": "src/content/docs/year3/ccd/part-1/ccd-lecture-1-introduction.mdx",
@@ -505,7 +505,7 @@
     },
     {
       "path": "src/content/docs/year3/dsp/index.mdx",
-      "sha256": "cc8a438bc63b8457aae41a867f848ef4821ef4ec9469de40fef6b25b5ba8bd66"
+      "sha256": "b54925943634fe64642fa11f97813eccaf5636309212471b7390a855bc99387a"
     },
     {
       "path": "src/content/docs/year3/emft/efmt-extra-1.mdx",
@@ -553,7 +553,7 @@
     },
     {
       "path": "src/content/docs/year3/emft/index.mdx",
-      "sha256": "ffd3f71b530e27433435e4d84f8c2ac0a159a299c47869a4e5d56b652fab0255"
+      "sha256": "84d162511fd934333726d0257c60af2d1527d602950d8b4fdd57b2a0232c6a26"
     },
     {
       "path": "src/content/docs/year3/epmf/block-1/block-1-examples.md",
@@ -661,11 +661,11 @@
     },
     {
       "path": "src/content/docs/year3/epmf/index.mdx",
-      "sha256": "ae13a9779e43f8c499ea239a2927bd5d15978b27cd65542425be2edc3110573d"
+      "sha256": "b5a3b3f645216a885b5b8a4e06549d861434d408fd6c72da40bf76a283db62a3"
     },
     {
       "path": "src/content/docs/year3/it/index.mdx",
-      "sha256": "c8439a7ca0fd0c4198ba61ef71ab66fe75a81a8c54cb2d53f63ba267021bc543"
+      "sha256": "f3a3b5589be334af2230f34ca2458fc00e136e8cff2459020ce5d7acd3ab6ca7"
     },
     {
       "path": "src/content/docs/year3/it/it-lecture-10.mdx",
@@ -709,7 +709,7 @@
     },
     {
       "path": "src/content/docs/year4/adc/index.mdx",
-      "sha256": "949ff5caf9b71bf1820cac7bb057c6027e760aa1a6811fac10b9a0569a363881"
+      "sha256": "94170bf41397a751436f3a97c8bb0225a38c0ac806698f5c7073fcae759214f6"
     },
     {
       "path": "src/content/docs/year4/adc/lecture-1.mdx",
@@ -761,7 +761,7 @@
     },
     {
       "path": "src/content/docs/year4/cc/index.mdx",
-      "sha256": "e97afa7623a05c1bff52db3ae5d2ebb724dcef9e0178b9ae29dfce3135d77ebf"
+      "sha256": "121b6ca2a0d7fe15537939aae23032a431efd98d052111d45dc699c675a1f30e"
     },
     {
       "path": "src/content/docs/year4/cc/lecture-1.md",
@@ -801,7 +801,7 @@
     },
     {
       "path": "src/content/docs/year4/mc/index.mdx",
-      "sha256": "014e8227bd56f5dee673277e704d8ac9e5ebb939dd8f81283e99a36e55b09d36"
+      "sha256": "cb327abec40b327f72b528bf3616a0d274cdd173d4ca644e21061e0eeebddd1a"
     },
     {
       "path": "src/content/docs/year4/mc/lecture-1.md",
@@ -5801,7 +5801,7 @@
     },
     {
       "path": "src/data/courses.ts",
-      "sha256": "0a97f9fd96b58272318ed6ec71781c07a7d42308b808774cb664a3b0727d0e31"
+      "sha256": "9b872124189e06d5bc63315a137f7288e2b915f5dd6e0a6cc5f0018375596905"
     },
     {
       "path": "src/data/timeline.ts",

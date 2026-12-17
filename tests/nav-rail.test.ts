@@ -70,14 +70,14 @@ test('一级菜单固定 7 项，直达与分组判别、顺序与文案都确�
   // 没有内容时分组面板仍然存在：各组给出占位文案，杂项保留两个固定入口。
   const year3 = panel(menu, 'year3');
   assert.deepEqual(year3.sections.map((section) => section.label), ['第三学年秋', '第三学年春']);
-  assert.deepEqual(year3.sections.map((section) => section.prompt), ['CPS · IT · AIML', '其余课程笔记']);
+  assert.ok(year3.sections.every((section) => !('prompt' in section)));
   assert.deepEqual(year3.sections.map((section) => section.links.length), [0, 0]);
   assert.ok(year3.sections.every((section) => section.emptyText === '暂无已迁移笔记'));
   assert.equal(year3.count, 0);
 
   const early = panel(menu, 'early');
   assert.deepEqual(early.sections.map((section) => section.label), ['第一学年春', '第二学年秋', '第二学年春']);
-  assert.deepEqual(early.sections.map((section) => section.prompt), ['MS', 'CAD', 'EP']);
+  assert.ok(early.sections.every((section) => !('prompt' in section)));
 
   const misc = panel(menu, 'misc');
   assert.deepEqual(misc.links.map((link) => link.title), ['金曲', '更新日志']);

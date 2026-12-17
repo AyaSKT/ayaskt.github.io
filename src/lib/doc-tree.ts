@@ -46,6 +46,7 @@ export interface DocTreeSource {
     section: string;
     order?: number;
     draft?: boolean;
+    stub?: boolean;
   };
 }
 
@@ -160,7 +161,7 @@ export function getTreePath(tree: readonly DocTreeNode[], id: string): DocTreeNo
 }
 
 /** 深度优先展开：分区根节点本身（落地页）也是序列中的一篇。 */
-function flattenTree(tree: readonly DocTreeNode[]): DocTreeNode[] {
+export function flattenTree(tree: readonly DocTreeNode[]): DocTreeNode[] {
   const nodes: DocTreeNode[] = [];
   const walk = (items: readonly DocTreeNode[]): void => {
     for (const node of items) {

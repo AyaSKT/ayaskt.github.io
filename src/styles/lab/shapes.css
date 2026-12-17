@@ -14,9 +14,8 @@
 .lab-shapes__subtitle {
   margin: 0;
   color: var(--md-sys-color-on-surface);
-  font: var(--md-sys-typescale-title-medium);
-  font-size: 1.02rem;
-  font-weight: 740;
+  font: var(--md-sys-typescale-title-medium-emphasized);
+  letter-spacing: normal;
 }
 
 .lab-shapes__grid {
@@ -35,27 +34,30 @@
 }
 
 .lab-shapes__card {
+  /* 量表仍展示 full 的原始值，动画按卡片实际半高插值。 */
+  --lab-shapes-card-height: 86px;
+  --md-sys-shape-corner-full: calc(var(--lab-shapes-card-height) / 2);
   display: grid;
   align-content: center;
   justify-items: center;
   gap: .15rem;
   inline-size: 100%;
   min-inline-size: 0;
-  min-block-size: 86px;
+  min-block-size: var(--lab-shapes-card-height);
   padding: .6rem .55rem;
   border-radius: var(--lab-shapes-card-radius, var(--md-sys-shape-corner-medium));
-  background: var(--md-sys-color-surface-container-lowest);
+  background: var(--md-sys-color-surface-container-high);
   color: var(--md-sys-color-on-surface);
   text-align: center;
   transition:
-    border-radius var(--md3-fast-spring),
+    var(--aw-press-transition),
     background-color 160ms var(--md-sys-motion-easing-standard),
     color 160ms var(--md-sys-motion-easing-standard);
 }
 
 .lab-shapes__card-value {
   font-family: var(--md-sys-typescale-font-mono);
-  font-size: .9rem;
+  font-size: var(--aw-size-body);
   font-weight: 500;
   font-variant-numeric: tabular-nums;
   line-height: 1.2;
@@ -65,7 +67,7 @@
   overflow-wrap: anywhere;
   color: var(--md-sys-color-on-surface-variant);
   font-family: var(--md-sys-typescale-font-mono);
-  font-size: .62rem;
+  font-size: var(--aw-size-caption);
   line-height: 1.25;
 }
 
@@ -79,13 +81,14 @@
 }
 
 .lab-shapes__viewport {
+  --lab-shapes-stage-height: clamp(210px, 42vw, 290px);
   position: relative;
   display: grid;
   place-items: center;
   justify-self: center;
   inline-size: 100%;
   max-inline-size: 560px;
-  min-block-size: clamp(210px, 42vw, 290px);
+  min-block-size: var(--lab-shapes-stage-height);
   min-inline-size: 0;
   overflow: clip;
   touch-action: manipulation;
@@ -94,11 +97,13 @@
 
 /* 形变舞台：一块纯净的 surface-container-highest 色板，无描边，让色阶自己立起来。 */
 .lab-shapes__plate {
+  --md-sys-shape-corner-full: calc(var(--lab-shapes-stage-height) / 2);
   position: absolute;
   inset: 0;
   border-radius: var(--lab-shapes-plate-radius, var(--md-sys-shape-corner-extra-large));
   background: var(--md-sys-color-surface-container-highest);
-  transition: border-radius var(--md3-fast-spring);
+  /* 从 full 切到 4px 等小半径仍可能过冲，圆角单独使用无过冲曲线。 */
+  transition: border-radius var(--md-sys-motion-duration-fast-spatial) var(--md-sys-motion-spring-default-effects);
 }
 
 .lab-shapes__figure {
@@ -158,10 +163,8 @@
     /* 透镜画布向下溢出约 43px：留白撑开裁剪盒，滚动时不切掉玻璃。 */
     padding: 14px 14px 42px;
     overscroll-behavior-x: contain;
-    scrollbar-width: none;
   }
 
-  .lab-shapes__tabs::-webkit-scrollbar { display: none; }
 }
 
 .lab-shapes__readout {
@@ -171,7 +174,7 @@
   margin: 0;
   padding: .8rem 1rem;
   border-radius: var(--md-sys-shape-corner-large-increased);
-  background: var(--md-sys-color-surface-container-lowest);
+  background: var(--md-sys-color-surface-container-high);
   min-inline-size: 0;
 }
 
@@ -195,7 +198,7 @@
 
 .lab-shapes__readout code {
   font-family: var(--md-sys-typescale-font-mono);
-  font-size: .74rem;
+  font-size: var(--aw-size-label);
   font-weight: 400;
   color: var(--md-sys-color-on-surface-variant);
 }
@@ -206,21 +209,8 @@
   font: var(--md-sys-typescale-body-small);
 }
 
-/* 功能性兜底：高对比与强制色模式下用 outline 代替被移除的描边。 */
-:root[data-contrast='high'] :is(.lab-shapes__card, .lab-shapes__plate) {
-  outline: 2px solid var(--md-sys-color-outline);
-  outline-offset: -2px;
-}
-
 @media (forced-colors: active) {
-  :is(.lab-shapes__card, .lab-shapes__plate, .lab-shapes__readout) {
-    outline: 1px solid CanvasText;
-    outline-offset: -1px;
-  }
-
-  .lab-shapes__card[aria-pressed='true'] {
-    outline-width: 3px;
-  }
+  .lab-shapes__card[aria-pressed='true'] { text-decoration: underline; }
 }
 
 @media (max-width: 600px) {
@@ -229,7 +219,7 @@
   }
 
   .lab-shapes__card {
-    min-block-size: 78px;
+    --lab-shapes-card-height: 78px;
     padding: .55rem .45rem;
   }
 }

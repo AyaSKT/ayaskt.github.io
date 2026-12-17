@@ -1,0 +1,80 @@
+---
+import { getImage } from 'astro:assets';
+import ContentImage from '../content/ContentImage.astro';
+import Icon from '../Icon.astro';
+import { formatDay, splitCourse } from '../../lib/home-library';
+import type { TimelineEntry } from '../../lib/timeline';
+
+interface Props {
+  entry: TimelineEntry;
+  accent: string;
+  eager: boolean;
+}
+
+const { entry, accent, eager } = Astro.props;
+const { cover, items } = entry;
+const { name, code } = splitCourse(entry.course);
+const width = 720;
+const height = cover && typeof cover !== 'string' ? Math.round(width * cover.height / cover.width) : 405;
+// ContentImage 只接收单个尺寸。在 picture 上补充本地图片的候选宽度，保留原图比例供 CSS 取景。
+const source = cover && typeof cover !== 'string' && cover.format !== 'svg'
+  ? await getImage({ src: cover, width, height, widths: [360, 540, 720], format: 'webp', quality: 82 })
+  : undefined;
+---
+
+<article
+  class="timeline-card"
+  data-period={entry.period}
+  data-timeline-reveal
+  style={{ '--tl-accent': accent }}
+>
+  {cover ? (
+    <picture class="timeline-card__media">
+      {source && (
+        <source
+          type="image/webp"
+          srcset={source.srcSet.attribute}
+          sizes="(max-width: 720px) min(60vw, 336px, 100vw - 128px), (max-width: 1023px) min(28vw, 234px), min(23.5vw, 336px)"
+        />
+      )}
+      <ContentImage
+        src={cover} alt={entry.coverAlt ?? ''} position={entry.imagePosition}
+        {width} {height} loading={eager ? 'eager' : 'lazy'} class="timeline-card__cover"
+      />
+    </picture>
+  ) : (
+    <div class="timeline-card__media timeline-card__mark" aria-hidden="true">
+      {code || entry.courseId?.toUpperCase() || Array.from(name)[0]}
+    </div>
+  )}
+  <div class="timeline-card__body">
+    <div class="timeline-card__head">
+      {entry.title && <span class="timeline-card__stage">{entry.title}</span>}
+      <span class="timeline-card__count">{items.length} 篇</span>
+    </div>
+    <h4 class="timeline-card__title">{name}{code && <span lang="en" class="timeline-card__code"> {code}</span>}</h4>
+    {entry.note && (
+      <p class="timeline-card__note">
+        <svg width="8" height="8" viewBox="-1 -1 2 2" aria-hidden="true"><use href="#timeline-cookie" /></svg>
+        <span>{entry.note}</span>
+      </p>
+    )}
+    <details class="timeline-details" name="timeline-accordion">
+      <summary class="md3-state-layer">
+        查看 {items.length} 篇笔记
+        <Icon class="timeline-details__arrow" name="expand_more" size={18} />
+      </summary>
+      <ul class="timeline-notes">
+        {items.map((note) => (
+          <li>
+            <a class="timeline-notes__item" href={note.href}>
+              <span class="timeline-notes__title">{note.title}</span>
+              <time datetime={note.updatedAt.toISOString()}>{formatDay(note.updatedAt).slice(5).replace('-', '.')}</time>
+              <Icon name="chevron_right" size={16} />
+            </a>
+          </li>
+        ))}
+      </ul>
+    </details>
+  </div>
+</article>

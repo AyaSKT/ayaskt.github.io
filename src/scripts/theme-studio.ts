@@ -73,10 +73,6 @@ function buttonOrigin(button: HTMLElement, event: MouseEvent) {
 document.addEventListener('click', (event) => {
   if (!(event.target instanceof Element)) return;
   const studio = document.querySelector<HTMLDialogElement>('[data-md3-studio]');
-  if (studio?.open && event.target.closest('a') && studio.contains(event.target)) {
-    studio.close();
-    return;
-  }
   const button = event.target.closest<HTMLButtonElement>('button');
   if (!button) {
     if (studio?.open && event.target === studio) {
@@ -152,8 +148,13 @@ systemMode.addEventListener('change', () => {
 });
 window.addEventListener('md3:theme-change', syncControls);
 document.addEventListener('astro:after-swap', syncPage);
-document.addEventListener('astro:page-load', syncPage);
 syncPage();
+
+// 中、高对比度首帧仍走缓存，首次加载后按默认色表重算，切页沿用内存快照。
+const initialPrefs = readMd3Theme();
+if (initialPrefs.curated === DEFAULT_THEME.curated && initialPrefs.contrast !== 'standard') {
+  void applyMd3Theme(initialPrefs);
+}
 
 // React 岛只经这份桥调用引擎：页面里只有这一份主题状态。
 window.md3Theme = {

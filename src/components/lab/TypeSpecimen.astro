@@ -1,6 +1,5 @@
 ---
 import katex from 'katex';
-import '../../styles/lab/type.css';
 
 type TypeRole = 'display' | 'headline' | 'title' | 'body' | 'label';
 type TypeSize = 'large' | 'medium' | 'small';
@@ -236,7 +235,7 @@ const blockMatrix = renderMath(
 ---
 
 <section class="lab-section lab-type" id="type" aria-labelledby="lab-type-title">
-  <header class="lab-section-head">
+  <header class="lab-section-head" data-md3-reveal>
     <span class="lab-section-eyebrow">排版</span>
     <h2 class="lab-section-title" id="lab-type-title">Noto CJK · Editorial M3E 双轨排版标尺</h2>
     <p class="lab-section-lead">

@@ -37,11 +37,12 @@ export function GlassTopAppBarActions() {
         {...searchTrigger}
         size="md"
         aria-label="搜索笔记、公式、标签"
+        data-tooltip="搜索文档 ⌘K"
         className="max-[600px]:w-10 max-[600px]:!px-0 bg-[var(--md-sys-color-surface-container-high)] text-[var(--md-sys-color-on-surface-variant)]"
       >
         <Md3Icon name="search" />
         <span className="max-[600px]:hidden">搜索笔记、公式、标签…</span>
-        <kbd className="ml-3 rounded-md bg-[var(--md-sys-color-surface-container-highest)] px-1.5 py-0.5 text-[0.76rem] max-[600px]:hidden">
+        <kbd className="ml-3 rounded-md bg-[var(--md-sys-color-surface-container-highest)] px-1.5 py-0.5 max-[600px]:hidden">
           ⌘K
         </kbd>
       </Md3GlassButton>
@@ -49,20 +50,20 @@ export function GlassTopAppBarActions() {
         {...studioTrigger}
         size="md"
         aria-label="打开莫奈调色盘"
-        title="莫奈调色盘"
+        data-tooltip="莫奈调色盘"
         className="relative w-10 !px-0 bg-[var(--md-sys-color-surface-container-high)] text-[var(--md-sys-color-on-surface-variant)]"
       >
         <Md3Icon name="palette" />
         <span
           aria-hidden
-          className="absolute right-0.5 top-0.5 size-2.5 rounded-full bg-[var(--md3-monet-seed,#D97757)]"
+          className="absolute right-0.5 top-0.5 size-2.5 rounded-full bg-[var(--md3-monet-seed)]"
         />
       </Md3GlassButton>
       <Md3GlassButton
         {...themeToggle}
         size="md"
         aria-label={themeLabel}
-        title={themeLabel}
+        data-tooltip={themeLabel}
         className="relative w-10 !px-0 bg-[var(--md-sys-color-surface-container-high)] text-[var(--md-sys-color-on-surface-variant)]"
       >
         {mode === 'dark' ? <Md3Icon name="light_mode" /> : <Md3Icon name="dark_mode" />}

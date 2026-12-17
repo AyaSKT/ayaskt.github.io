@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { load } from 'cheerio';
 import { readdir, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -37,6 +38,14 @@ async function page(relative) {
   return readDist(join(relative, 'index.html'));
 }
 
+test('文档元信息只显示 frontmatter 明确填写的作者', async () => {
+  const lecture = await page('docs/year4/mc/lecture-1');
+  assert.match(lecture, /class="docs-meta"/);
+  assert.doesNotMatch(lecture, /class="docs-meta-author"/);
+  const example = await page('docs/syntax/academic-containers');
+  assert.match(example, /class="docs-meta-author">作者：Ayaskt Workspace<\/span>/);
+});
+
 test('.md 的学术容器在产物里是真实 HTML，不是指令源码', async () => {
   const html = await page('docs/syntax/academic-containers');
   assert.match(html, /class="md3-academic"/);
@@ -58,6 +67,15 @@ test('.md 的学术容器在产物里是真实 HTML，不是指令源码', async
   // 代码围栏里演示 `:::` 骨架是合法的；段落里直接出现才是没解析。
   assert.equal(/<p>:::(definition|stem|solution)/.test(html), false, '指令标记泄漏成段落正文');
   assert.ok(!html.includes('<div class="md3-academic"></div>'), '空学术容器');
+  const $ = load(html);
+  const answers = $('[data-academic="stem"] > .md3-academic__body > details[data-academic="solution"]');
+  assert.ok(answers.length > 0, '缺少嵌入题干的解答');
+  for (const answer of answers) {
+    assert.deepEqual($(answer).children().map((_, child) => child.tagName).get(), ['summary', 'div']);
+    assert.equal($(answer).children('.md3-academic__body').length, 1);
+  }
+  assert.ok(answers.find('.md3-academic__body > [data-academic="definition"]').length, '缺少解答内的定义');
+  assert.ok(answers.find('.md3-mermaid-card').length, '缺少解答内的图表');
 });
 
 test('.mdx 里没有未解析的组件标签', async () => {
@@ -123,22 +141,67 @@ test('全站标题 id 唯一', async () => {
   }
 });
 
-test('时间线页面产物正常', async () => {
-  const html = await page('timeline');
-  assert.ok(html.includes('data-timeline'), '时间线缺少容器标记');
-  assert.ok(html.includes('timeline-entry'), '时间线没有渲染任何条目');
-  assert.ok(html.includes('timeline-card'), '时间线条目缺少卡片结构');
-  assert.ok(html.includes('timeline-eyebrow-time'), '缺少等宽时间眉标');
-  assert.ok(html.includes('timeline-details'), '缺少底部手风琴');
-  assert.ok(html.includes('timeline-notes'), '缺少月份笔记列表');
-  assert.ok(html.includes('data-timeline-reveal'), '缺少错峰进场标记');
+test('时间线使用年份锚点、月份标题与原生笔记手风琴', async () => {
+  const $ = load(await page('timeline'));
+  const timeline = $('[data-timeline]');
+  assert.equal(timeline.length, 1);
+  assert.equal(timeline.find('.timeline-rail, .timeline-marker').length, 0);
+  assert.equal(timeline.is('[data-ready]'), false, '无脚本时内容必须可见');
+  const links = timeline.find('nav a');
+  assert.deepEqual(links.map((_, a) => $(a).attr('href')).get(), ['#year-2026', '#year-2025', '#year-2024']);
+  assert.equal(links.filter('[aria-current="true"]').length, 1);
+  for (const link of links) {
+    const section = $($(link).attr('href'));
+    assert.ok(section.is('section'));
+    assert.equal(section.find('h2').attr('id'), section.attr('aria-labelledby'));
+    assert.equal(section.find('.timeline-notes__item').length, Number($(link).find('small').text()));
+  }
+  const months = timeline.find('.timeline-month');
+  assert.equal(months.length, 14);
+  for (const month of months) {
+    const period = $(month).find('h3 time').attr('datetime');
+    assert.match(period, /^\d{4}-\d{2}$/);
+    const cards = $(month).find('article.timeline-card[data-timeline-reveal]');
+    assert.ok(cards.length);
+    for (const card of cards) {
+      assert.equal($(card).attr('data-period'), period);
+      const details = $(card).find('details[name="timeline-accordion"]');
+      assert.equal(details.length, 1);
+      const count = details.find('.timeline-notes a').length;
+      assert.ok(count > 0);
+      assert.equal(details.children('summary').text().trim(), `查看 ${count} 篇笔记`);
+    }
+  }
+  const images = timeline.find('img.timeline-card__cover');
+  assert.equal(images.first().attr('loading'), 'eager');
+  assert.equal(images.slice(1).not('[loading="lazy"]').length, 0);
+  assert.equal(images.not('[width="720"]').length, 0);
+  assert.equal(timeline.find('picture source[sizes][srcset]').length, images.length);
+});
+
+test('时间线产物无轨道与描边字，卡片和封面始终保持静止', async () => {
+  const $ = load(await page('timeline'));
+  const styles = $('link[rel="stylesheet"]').toArray().map((link) => readDist($(link).attr('href')));
+  const css = [(await Promise.all(styles)).join('\n'), $('style').text()].join('\n');
+  const rules = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].filter(([, selector]) => /\.timeline-|\.display-title/.test(selector));
+  for (const [, selector, declarations] of rules) {
+    assert.doesNotMatch(selector, /timeline-rail/);
+    assert.doesNotMatch(declarations, /text-stroke/);
+    if (/\.timeline-card/.test(selector)) {
+      assert.doesNotMatch(declarations, /(?:^|;)\s*(?:zoom\s*:|(?:scale|translate|transform)\s*:(?!\s*none\b))|\bscale[XYZ3d]*\(/i, selector);
+    }
+  }
+  const guard = css.match(/\.timeline-page :is\([^{}]*\.timeline-card[^{}]*\)\s*\{[^}]+/g)?.join(' ') ?? '';
+  for (const part of ['.timeline-card,', '.timeline-card__media', '.timeline-card__cover', 'transform:none', 'scale:none', 'translate:none']) {
+    assert.ok(guard.includes(part), `时间线静止规则缺少 ${part}`);
+  }
 });
 
 test('课程索引卡片没有 tag 胶囊，封面与箭头齐备', async () => {
   const html = await page('docs/syntax/course-index');
   assert.ok(html.includes('md3-course-index__card'), '缺少课程卡');
   assert.ok(html.includes('md3-course-index__media'), '缺少全出血封面');
-  assert.ok(html.includes('md3-course-index__arrow'), '缺少形变箭头徽章');
+  assert.ok(html.includes('md3-course-index__arrow'), '缺少课程卡操作箭头');
   assert.ok(!html.includes('md3-course-index__badge'), '课程卡仍在渲染标签胶囊');
 });
 
@@ -160,6 +223,194 @@ test('既有 Mermaid / Shiki / code-group / callout 无回归', async () => {
   assert.ok(gettingStarted.includes('md3-code-group'), 'code-group 丢失');
   assert.ok(gettingStarted.includes('md3-callout'), 'callout 丢失');
   assert.match(gettingStarted, /class="astro-code/, 'Shiki 高亮产物丢失');
+  const $ = load(gettingStarted);
+  assert.equal($('.md3-code-group__indicator').length, 0, '代码组选中项不再附加横线');
+  for (const list of ['.md3-code-group__tabs', '.docs-toc-list', '.docs-sidebar-nav']) {
+    const tabs = $(list).first().find('[role="tab"]');
+    assert.ok(tabs.length, `${list} 缺少可选项`);
+    assert.equal(tabs.filter('[aria-selected="true"]').length, 1, list);
+    assert.equal(tabs.not('.md3-state-layer').length, 0, `${list} 缺少交互状态层`);
+  }
+});
+
+test('调色室与紧凑色板共用八种配色，保留默认重置和两个独立的固定方案', async () => {
+  const labels = ['花间雾蓝', '陶土北境', '吉维尼睡莲', '睡莲池绿', '晨雾海蓝', '日出印象', '暮光蔷薇', '日本桥青'];
+  for (const html of [await readDist('index.html'), await page('lab'), await page('docs/year4/mc/lecture-5-ii')]) {
+    const $ = load(html);
+    const studio = $('[data-md3-studio]');
+    assert.equal(studio.find('.monet-swatches').length, 1);
+    assert.doesNotMatch(studio.text(), /精选配色|查看 Token|暖标/);
+    assert.equal(studio.find('[data-monet-reset]').text().trim(), '重置为默认');
+    assert.equal(studio.find('[role="radiogroup"]').length, 3);
+    $('.monet-swatches').each((_, group) => {
+      const swatches = $(group).find('button.monet-swatch');
+      assert.deepEqual(swatches.toArray().map(el => $(el).attr('aria-label') ?? $(el).text().trim()), labels);
+      assert.deepEqual(swatches.filter('[data-monet-curated]').toArray().map(el => $(el).attr('data-monet-curated')),
+        ['meadow-mist', 'terracotta-nord']);
+      assert.equal(swatches.filter('[data-monet-seed]').length, 6);
+      assert.equal(swatches.filter('[aria-pressed="true"]').length, 1);
+      assert.equal(swatches.first().attr('aria-pressed'), 'true');
+    });
+  }
+});
+
+test('首页唯一主标题、区块名与页头都提供完整可访问名称，装饰层不重复朗读', async () => {
+  const home = load(await readDist('index.html'));
+  assert.equal(home('title').text(), 'Ayaskt Workspace');
+  assert.equal(home('h1').length, 1);
+  const hero = home('.home-hero');
+  const wordmark = hero.find('h1');
+  assert.equal(wordmark.attr('id'), hero.attr('aria-labelledby'));
+  assert.equal(wordmark.attr('aria-label'), 'Ayaskt 工作站');
+  assert.equal(hero.find('.home-hero__author').text().trim(), 'Ayaskt');
+  assert.equal(hero.find('.display-title--hero .display-title__latin[aria-hidden="true"]').text(), 'Workspace');
+  assert.equal(wordmark.find('.display-title__char').text(), '工作站');
+  assert.equal(hero.find('.home-hero__description').text(), 'Daphne, Ficus, Iris, Maackia.');
+  assert.equal(hero.find('.home-hero__art figcaption').length, 0);
+  assert.equal(hero.find('a[href="#recent"]').length, 1);
+  assert.equal(home('#recent .home-section__header[data-md3-reveal]').length, 1);
+  assert.equal(hero.find('svg:not([aria-hidden="true"])').length, 0);
+  const titles = [
+    [home('.home-recent .display-title'), 'Recent', '近期更新'],
+    [home('.home-friends .display-title'), 'Links', '友情链接'],
+    [home('.home-library .display-title'), 'Library', '课程书架'],
+    [home('.home-monet .display-title'), 'Monet', '莫奈色彩'],
+    [load(await page('lab'))('.display-title--page'), 'Lab', '看见色彩、形变与弹簧。'],
+    [load(await page('timeline'))('.display-title--page'), 'Chronicle', '学习时间线'],
+    [load(await readDist('404.html'))('.display-title--page'), '404', '找不到页面'],
+    [load(await page('docs/year3/dsp'))('.display-title--page'), 'DSP', '数字信号处理', 'Digital Signal Processing'],
+    [load(await page('docs/year3/aiml'))('.display-title--page'), 'AIML', '人工智能与机器学习', 'AI&ML Lecture Notes'],
+  ];
+  for (const [group, latin, title, subtitle] of titles) {
+    assert.equal(group.find('.display-title__eyebrow').length, 0);
+    const heading = group.find(group.is('.display-title--section') ? 'h2' : 'h1');
+    assert.equal(heading.attr('aria-label'), [title, subtitle].filter(Boolean).join(' '));
+    assert.equal(group.find('.display-title__latin[aria-hidden="true"]').text(), latin);
+    const chars = heading.find('.display-title__char[aria-hidden="true"]');
+    assert.equal(chars.length, Array.from(title).length);
+    assert.equal(chars.text(), title);
+    assert.equal(heading.find('.display-title__subtitle[aria-hidden="true"]').text(), subtitle ?? '');
+  }
+  for (const relative of ['docs/year4/adc/lecture-11', 'docs/year3/cps/legacy']) {
+    assert.equal(load(await page(relative))('.display-title').length, 0, relative);
+  }
+});
+
+test('扩展的草地长虹玻璃使用配套主体遮罩和独立的图片与棱纹渐隐，保留首屏三个入口', async () => {
+  const hero = load(await readDist('index.html'))('.home-hero');
+  assert.equal(hero.find('time, [data-glass-host], input, [data-setting]').length, 0);
+  const glass = hero.find('[data-fluted-glass]');
+  assert.equal(glass.length, 1);
+  for (const [name, value] of Object.entries({
+    'pointer-scope': '.home-hero', finish: 'crystal', 'source-pixels': 'true', 'focus-x': '0.5',
+    'stripe-width': '48', refraction: '100', frost: '33', soften: 'true', parallax: 'true',
+  })) assert.equal(glass.attr('data-' + name), value, name);
+  assert.match(glass.attr('data-contour'), /^(?:data:image\/svg\+xml,.*fluted-meadow-wide|\/_astro\/fluted-meadow-mask-wide\..*\.svg)/);
+  assert.deepEqual(JSON.parse(glass.attr('data-crystal')), {
+    highlights: 61, dispersion: 69, photoFade: 61, glassFade: 75, protection: 96,
+  });
+  assert.match(glass.find('img[loading="eager"]').attr('src'), /^\/_astro\/fluted-meadow-wide\..*\.webp$/);
+  assert.equal(glass.find('img').attr('alt'), '花丛中牵手的两人');
+  assert.equal(hero.find('a.md3-button--tonal[href="#library"]').text(), '开始阅读');
+  assert.equal(hero.find('a[href="/lab"]').text(), '实验室');
+  assert.equal(hero.find('button[data-md3-search-trigger]').length, 1);
+});
+
+test('友链按原名单与顺序展示，无跟踪参数，图片为双倍 WebP，学汇以首字占位', async () => {
+  const $ = load(await readDist('index.html'));
+  const links = $('.home-friends a.home-friend');
+  const friends = [
+    ['Glasgow College, UESTC', 'https://www.gla.uestc.edu.cn/', 'Click to get CW(s)', '毋庸置疑，世界上最伟大的学院。在格院，你只需要学会享受生活。'],
+    ['Neuro Sama', 'https://space.bilibili.com/3546729368520811', 'Bilibili 主页', '来看看世界第一的AI主播！"爱，死亡与机器人。"'],
+    ['Study-hub 学汇', 'https://study-hub.store/', '立刻弯道超车', '一个流淌着知识与蜜的地方。很适合查找各类复习资料。'],
+    ['Cateds', 'https://cateds.github.io/', '点击以膜拜', '前端的神 & 后端的神 & Rust的神！电子信息专业直接去看🌟✌️笔记就可以考99！'],
+  ];
+  assert.equal(links.length, friends.length);
+  for (const [i, [name, href, action, description]] of friends.entries()) {
+    const link = links.eq(i);
+    assert.equal(link.attr('target'), '_blank');
+    assert.equal(link.attr('rel'), 'noopener');
+    assert.equal(link.attr('href'), href);
+    assert.equal(link.find('h3').text(), name);
+    assert.equal(link.find('p').text(), description);
+    assert.equal(link.find('.home-friend__action').text(), action + ' ↗');
+    const image = link.find('img');
+    if (i === 2) {
+      assert.equal(image.length, 0);
+      assert.equal(link.find('.home-friend__avatar').text(), '学');
+    } else {
+      assert.equal(image.attr('alt'), '');
+      assert.match(image.attr('src'), /^\/_astro\/.+\.webp$/);
+      assert.equal(image.attr('height'), i === 0 ? '48' : '72');
+      assert.equal(image.hasClass('home-friend__logo'), i === 0);
+    }
+  }
+});
+
+test('首页区块顺序正确，书架和莫奈色彩标题旁不显示统计或说明', async () => {
+  const home = await readDist('index.html');
+  const main = home.match(/<main\b[\s\S]*?<\/main>/)?.[0] ?? '';
+  assert.doesNotMatch(main, /home-stats|home-footer__wordmark|home-features|features-title/);
+  assert.match(main, /data-home-recent[\s\S]*id="friends-title"[\s\S]*id="library"[\s\S]*id="home-monet-title"[\s\S]*<footer/);
+  const $ = load(main);
+  assert.equal($('.home-library header p, .home-monet header p').length, 0);
+  assert.equal($('.home-monet__toolbar .monet-swatches').length, 1);
+  assert.equal($('.home-monet__toolbar .home-monet-variants').length, 1);
+});
+
+test('近期更新只渲染真实封面，纠错编码直接显示正文且不占用封面空间', async () => {
+  const $ = load(await readDist('index.html'));
+  const cards = $('[data-home-recent] .home-update');
+  const plain = cards.filter(':has(.home-update__code:contains("CC"))');
+  assert.equal(plain.length, 1);
+  assert.match(plain.find('h3').text(), /纠错编码/);
+  assert.equal(plain.children().length, 1);
+  assert.ok(plain.children().is('.home-update__body'));
+  assert.equal(plain.find('.media-card__cover, img, svg').length, 0);
+  const covers = cards.children('.media-card__cover:first-child');
+  assert.equal(covers.length, 3);
+  assert.equal(covers.filter('[aria-hidden="true"]').length, 3);
+  assert.equal(covers.find('img').length, 3);
+  for (const image of covers.find('img')) {
+    const src = $(image).attr('src');
+    assert.match(src, /^\/_astro\/.+\.webp$/);
+    const bytes = await readFile(join(DIST, src));
+    assert.equal(bytes.subarray(8, 12).toString('latin1'), 'WEBP');
+    assert.match($(image).attr('style'), /object-position: center/);
+  }
+});
+
+test('首页一言在花名与操作按钮之间，仅显示可阅读的文字，不提供点击入口', async () => {
+  const $ = load(await readDist('index.html'));
+  const quote = $('aw-hitokoto');
+  assert.equal(quote.length, 1);
+  assert.equal(quote.closest('.home-hero__copy').length, 1);
+  assert.ok(quote.prev().hasClass('home-hero__description'));
+  assert.ok(quote.nextAll(':not(script)').first().hasClass('home-actions'));
+  const line = quote.find('p[aria-live="polite"]');
+  assert.equal(line.length, 1);
+  const fallback = line.find('noscript').remove();
+  assert.equal(line.text().trim(), '', '接口返回前不应先显示另一句诗');
+  assert.ok(fallback.text().trim(), '禁用脚本时仍有静态诗句');
+  assert.equal(quote.attr('data-fallback'), fallback.text().trim(), '站内切页移除 noscript 后仍有备用诗句');
+  assert.equal(quote.find('a, button, svg, [role="button"], [tabindex]').length, 0);
+});
+
+test('首页卡片与图板禁用缩放，滚动入场只有透明度变化', async () => {
+  const home = await readDist('index.html');
+  const styles = [...home.matchAll(/<link\b[^>]*href="(\/_astro\/[^"]+\.css)"/g)];
+  const css = (await Promise.all(styles.map(([, href]) => readDist(href)))).join('\n');
+  const selectors = /\.(?:home-(?:card|update|recent-list|friend|note)|media-card)(?:\b|__)/;
+  const rules = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].filter(([, selector]) => selectors.test(selector));
+  for (const [, selector, declarations] of rules) {
+    assert.doesNotMatch(declarations, /(?:^|;)\s*(?:zoom\s*:|(?:scale|translate|transform)\s*:(?!\s*none\b))|\bscale[XYZ3d]*\(/i, selector);
+  }
+  const guard = css.match(/\.home-content :is\([^{}]*\.home-card[^{}]*\)\s*\{[^}]+/g)?.join(' ') ?? '';
+  for (const part of ['.home-recent-list', '.media-card__cover', '.media-card__cover img', 'transform:none', 'scale:none', 'translate:none']) {
+    assert.ok(guard.includes(part), `首页静止规则缺少 ${part}`);
+  }
+  assert.match(css, /\.home-content \[data-md3-reveal=["']?visible["']?\]\s*\{[^}]*animation:home-fade-in/);
+  assert.match(css, /@keyframes home-fade-in\s*\{(?:0%|from)\{opacity:0;?\}\}/);
 });
 
 test('导航轨 7 项在首页与文档页按顺序齐全', async () => {
@@ -173,6 +424,7 @@ test('导航轨 7 项在首页与文档页按顺序齐全', async () => {
     const start = html.indexOf('data-md3-rail');
     const end = html.indexOf('</astro-island>', start);
     const rail = html.slice(start, end === -1 ? undefined : end);
+    assert.match(rail, /<a\b[^>]*href="\/"[^>]*aria-label="Ayaskt Workspace 首页"/);
     let cursor = -1;
     for (const label of labels) {
       const index = rail.indexOf(label, cursor + 1);
@@ -194,4 +446,29 @@ test('杂项的金曲与更新日志生成静态页面', async () => {
     assert.ok(html.includes(title), `${relative} 没有渲染「${title}」`);
     assert.ok(html.includes('data-md3-rail'), `${relative} 缺少导航轨`);
   }
+});
+
+test('首屏内联可变字体子集，长虹玻璃使用独立的预计算磨砂纹理', async () => {
+  const home = load(await readDist('index.html'));
+  const css = home('head style').text();
+  for (const name of ['Hero Flex', 'Hero Serif']) assert.ok(css.includes(name));
+  const embedded = [...css.matchAll(/url\(data:font\/woff2;base64,([^)]*)\)/g)];
+  assert.ok(embedded.length >= 2);
+  for (const [, data] of embedded) assert.equal(Buffer.from(data, 'base64').subarray(0, 4).toString(), 'wOF2');
+  const glass = home('[data-fluted-glass][data-glint]');
+  const texture = new URL(glass.attr('data-frost-src'), 'https://localhost');
+  const bytes = await readFile(join(DIST, texture.pathname));
+  assert.equal(bytes.subarray(8, 12).toString(), 'WEBP');
+  assert.ok(bytes.length > 1000);
+  assert.ok(!(await readDist('lab/index.html')).includes('Hero Flex'));
+});
+
+test('实际构建在 KaTeX 之后生成复制按钮、公式占位和课内前后顺序', async () => {
+  const page = load(await readDist('docs/year3/ccd/review/review-3/index.html'));
+  assert.equal(page('[data-md3-docs]').attr('data-course-id'), 'ccd');
+  assert.ok(Number(page('[data-md3-docs]').attr('data-doc-order')) > 0);
+  const displays = page('.katex-display');
+  assert.ok(displays.length > 100);
+  assert.equal(displays.children('[data-math-copy]').length, displays.length);
+  assert.ok(displays.filter('.md3-math-sized[style*="contain-intrinsic-block-size"]').length > 0);
 });

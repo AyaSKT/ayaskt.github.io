@@ -22,12 +22,25 @@ import remarkMindmap from './src/plugins/remark-mindmap.ts';
 import remarkVitepressLinks from './src/plugins/remark-vitepress-links.ts';
 import remarkVitepressSyntax from './src/plugins/remark-vitepress-syntax.ts';
 import shikiVitepress from './src/plugins/shiki-vitepress.ts';
+import { tsImport } from 'tsx/esm/api';
+
+// Material 依赖包含无扩展名的 ESM 路径，配置加载早于 Vite 的 ssr.noExternal。
+const { buildPalettes } = await tsImport('./src/plugins/build-palettes.ts', import.meta.url);
 
 export default defineConfig({
   output: 'static',
+  // 开发时悬停预取会触发 MDX 编译，挤占真正的切页请求。静态站仍使用默认预取。
+  prefetch: process.env.NODE_ENV === 'development' ? false : undefined,
   // 启用 MDX 静态子树折叠（optimize: true）：把 KaTeX 公式等纯静态 HTML 折为 Fragment set:html，
   // 避免 70+ 篇含海量公式的 .mdx 展开成百万级 JSX AST 节点导致 Rollup 构建期 OOM。
-  integrations: [mdx({ optimize: true }), react()],
+  integrations: [mdx({ optimize: true }), react(), {
+    name: 'lab-controls',
+    hooks: {
+      'astro:config:setup'({ addClientDirective }) {
+        addClientDirective({ name: 'lab', entrypoint: new URL('./src/scripts/lab/hydrate.ts', import.meta.url) });
+      },
+    },
+  }],
   // 图片服务显式锁定为 Sharp：service 只接受 `entrypoint` 与自由表单 `config`（见 astro 的
   // core/config/schemas/base.js），这里只写 entrypoint，编码参数全部沿用 Sharp 默认值。
   image: {
@@ -35,10 +48,13 @@ export default defineConfig({
   },
   vite: {
     plugins: [tailwindcss()],
+    // 构建时生成所有预设配色。常规切换无需加载 Material 色彩计算库。
+    define: { __MD3_PRESETS__: JSON.stringify(buildPalettes()) },
     // 这些依赖来自 Astro 页面脚本，首次访问才发现会让 Vite 重载并使已请求的模块过期。
     optimizeDeps: {
       include: [
         '@material/material-color-utilities',
+        '@paper-design/shaders',
         'mermaid',
         'astro/virtual-modules/transitions-router.js',
         'astro/virtual-modules/transitions-types.js',
@@ -88,12 +104,12 @@ export default defineConfig({
         remarkLocalImages,
       ],
       // Heading ids are collected from the raw heading text before KaTeX renders inline math;
-      // prose wrappers and code figures land before KaTeX so only math markup is rewritten last.
+      // rehypeProse reads KaTeX struts and annotations to produce intrinsic sizes and copy buttons.
       rehypePlugins: [
         rehypeHeadingIds,
         rehypeMd3Code,
-        rehypeProse,
         [rehypeKatex, katexOptions],
+        rehypeProse,
         rehypeHeadingAnchors,
       ],
     }),

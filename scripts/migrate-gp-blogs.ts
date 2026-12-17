@@ -483,6 +483,8 @@ interface DocPipelineContext {
   readonly gitTimes: Map<string, string | undefined>;
   /** `CourseIndex` 交出的封面挂载任务：目标文档 → 源图绝对路径。 */
   readonly coverRequests: Map<string, string>;
+  /** 课程首页提供的中文短标题，按目标文档路径匹配。 */
+  readonly indexTitles: Map<string, string>;
 }
 
 /** 文档的处理结果：渲染结果 + 资产计划。 */
@@ -599,6 +601,11 @@ function processDoc(doc: MigrationDoc, context: DocPipelineContext): ProcessedDo
   const components = transformComponents({
     body,
     doc,
+    onIndexTitle: (id, title) => {
+      if (doc.isLanding && /\p{Script=Han}/u.test(title)) {
+        context.indexTitles.set(id.replace(/\.mdx?$/i, ''), title);
+      }
+    },
     docHeading: landingHeading?.title ?? removedHeading?.heading,
     resolveImage: (reference) => {
       const plan = planAsset({
@@ -676,6 +683,7 @@ function processDoc(doc: MigrationDoc, context: DocPipelineContext): ProcessedDo
 
   const frontmatter: DocFrontmatter = {
     title,
+    ...(landingHeading?.titleEn === undefined ? {} : { titleEn: landingHeading.titleEn }),
     description,
     section: (course?.section ?? 'misc') as SectionId,
     category: course?.section === 'misc' ? course.category : course?.title ?? title,
@@ -749,7 +757,7 @@ function renderDocText(doc: RenderedDoc): string {
   return `${serializeFrontmatter(doc.frontmatter)}${renderImports(doc.imports)}${doc.body.replace(/\s+$/u, '')}\n`;
 }
 
-/** 读取既有 changelog 的顶部迁站记录（`## 2026 年 12 月` / `## 2026-12`），展开 include 时保留。 */
+/** 保留新站版本记录和下方的迁站记录，展开旧站 include 时不覆盖新版本。 */
 function extractTopRecord(targetRoot: string, rootChangelog = ''): string {
   const changelog = readTextIfExists(path.join(targetRoot, DOCS_CONTENT_DIR, 'misc', 'changelog.md'));
   if (!changelog) return '';
@@ -758,12 +766,13 @@ function extractTopRecord(targetRoot: string, rootChangelog = ''): string {
     .map((line) => line.trim())
     .find((line) => line.length > 0);
   const lines = changelog.split('\n');
-  const start = lines.findIndex((line) => /^##\s*(?:2026-12|2026\s*年\s*12\s*月)/u.test(line));
-  if (start === -1) return '';
+  const migration = lines.findIndex((line) => /^##\s*(?:2026-12|2026\s*年\s*12\s*月)/u.test(line));
+  if (migration === -1) return '';
+  const start = lines.findIndex((line) => /^##\s+/.test(line));
   const collected: string[] = [];
   for (let index = start; index < lines.length; index += 1) {
     const line = lines[index] ?? '';
-    if (index > start && /^##\s+/.test(line)) break;
+    if (index > migration && /^##\s+/.test(line)) break;
     // 已经合并过根 CHANGELOG.md 时，到旧日志首行前截断，避免二次 --write 重复拼接导语。
     if (index > start && rootFirstLine && line.trim() === rootFirstLine) break;
     collected.push(line);
@@ -1119,6 +1128,7 @@ export async function runMigration(options: MigrationOptions): Promise<Migration
     issues,
     gitTimes: new Map(),
     coverRequests: new Map(),
+    indexTitles: new Map(),
   };
 
   const processed: ProcessedDoc[] = [];
@@ -1213,6 +1223,7 @@ export async function runMigration(options: MigrationOptions): Promise<Migration
     courses: COURSE_DEFINITIONS,
     docs: discovery.docs,
     sidebars,
+    indexTitles: context.indexTitles,
     formats: Object.fromEntries(formats),
     onWarning: (message) => warnings.push(message),
   });

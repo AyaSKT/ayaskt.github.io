@@ -1,26 +1,24 @@
 ---
 import type { MarkdownHeading } from 'astro';
+import { createHash } from 'node:crypto';
 import BaseLayout from './BaseLayout.astro';
+import DisplayTitle from '../components/DisplayTitle.astro';
+import { splitCourse } from '../lib/home-library';
+import { flattenTree } from '../lib/doc-tree';
+import { courses } from '../data/courses';
 import DocsSidebar from '../components/DocsSidebar.astro';
 import DocsToc from '../components/DocsToc.astro';
 import DocsPrevNext from '../components/DocsPrevNext.astro';
 import DocMeta from '../components/content/DocMeta.astro';
 import Icon from '../components/Icon.astro';
 import {
-  estimateReadingStats,
+  getReadingStats,
   getEditUrl,
   getTreePath,
   type DocNeighbours,
   type DocTreeNode,
   type DocWithRoute,
 } from '../lib/docs';
-import '../styles/docs.css';
-import '../styles/academic.css';
-import '../styles/lyrics.css';
-import '../styles/music.css';
-import '../styles/mindmap.css';
-import '../styles/course-index.css';
-import '../styles/print.css';
 
 interface Props extends DocNeighbours {
   doc: DocWithRoute;
@@ -31,11 +29,20 @@ interface Props extends DocNeighbours {
 }
 
 const { doc, tree, headings, prev, next, breadcrumb: passedBreadcrumb } = Astro.props;
+// 只在目录完全相同时复用桌面滚动容器、展开状态和 GlassLens。跨课程或目录改版自动重建。
+const sidebarKey = 'docs-sidebar-' + createHash('sha256').update(JSON.stringify(tree)).digest('hex').slice(0, 16);
+// 课程 README（包括旧版课程入口）以 index.md(x) 发布。杂项的金曲索引仍使用普通文档布局。
+const courseLanding = doc.data.courseId && doc.data.section !== 'misc' && /\/index\.mdx?$/.test(doc.id);
 // docMeta 关闭时整条元信息都不渲染；pdf 关闭时文档头部不出现打印入口。
-const { title, description, subtitle, category, courseCode, badge, updatedAt, docMeta, author, pdf, tocMaxDepth, tocExclude } = doc.data;
+const { title, titleEn, description, subtitle, category, courseCode, badge, updatedAt, docMeta, author, pdf, tocMaxDepth, tocExclude } = doc.data;
+// 只有学年下一级的课程首页使用叠印标题。旧版索引也隐藏右栏，但仍保留普通标题。
+const course = courseLanding && /^year\d+\/[^/]+\/index\.mdx$/.test(doc.id) ? splitCourse(category) : undefined;
+const chineseTitle = course && /\p{Script=Han}/u.test(title) ? splitCourse(title) : undefined;
 
 // 面包屑：外部传入就整份采用，缺省时仍由树路径推导（分区根节点 → 中间目录 → 当前文档）。
 const trail = getTreePath(tree, doc.id);
+const docOrder = flattenTree(tree).findIndex(node => node.id === doc.id);
+const courseOrder = courses.findIndex(item => item.id === doc.data.courseId);
 const treeCrumbs: { label: string; href?: string }[] = trail.map((node, index) => (
   index === trail.length - 1 || !node.href ? { label: node.label } : { label: node.label, href: node.href }
 ));
@@ -44,13 +51,15 @@ const breadcrumb = passedBreadcrumb?.length ? passedBreadcrumb : treeCrumbs;
 const currentLabel = breadcrumb.at(-1)?.label ?? title;
 const ancestors = breadcrumb.slice(0, -1);
 
-const { words, minutes } = estimateReadingStats(doc.body ?? '', doc.filePath ?? doc.id);
+const { words, minutes } = getReadingStats(doc);
 const date = updatedAt && new Intl.DateTimeFormat('zh-CN', { dateStyle: 'long', timeZone: 'Asia/Shanghai' }).format(updatedAt);
 const editUrl = getEditUrl(doc);
 ---
-<BaseLayout {title} {description} {breadcrumb} documentPage>
-  <div class="docs-layout" data-md3-docs>
-    <aside class="docs-sidebar">
+<BaseLayout {title} {description} {breadcrumb} documentPage section={doc.data.section}>
+  <div class="docs-layout" data-md3-docs data-doc-id={doc.id} data-doc-section={doc.data.section}
+    data-doc-order={docOrder} data-course-id={doc.data.courseId} data-course-order={courseOrder}
+    data-course-landing={courseLanding ? '' : undefined}>
+    <aside class="docs-sidebar" transition:persist={sidebarKey}>
       <DocsSidebar {tree} currentId={doc.id} />
     </aside>
     <dialog class="docs-drawer md3-dialog" id="md3-doc-drawer" aria-labelledby="docs-drawer-title" data-md3-drawer>
@@ -66,21 +75,24 @@ const editUrl = getEditUrl(doc);
           <nav class="docs-breadcrumb" aria-label="文档路径">
             <a href="/">首页</a>
             {ancestors.map((node) => (
-              <Fragment>
-                <Icon name="chevron_right" size={16} />
-                {node.href ? <a href={node.href}>{node.label}</a> : <span>{node.label}</span>}
-              </Fragment>
+              node.href ? <a href={node.href}>{node.label}</a> : <span>{node.label}</span>
             ))}
-            <Icon name="chevron_right" size={16} /><span>{currentLabel}</span>
+            <span aria-current="page">{currentLabel}</span>
           </nav>
-          <div class="docs-metadata-pills">
-            <span>{category}</span>
-            {courseCode && <span>{courseCode}</span>}
-            {badge && <span>{badge}</span>}
-          </div>
-          <h1>{title}</h1>
+          {(!course || badge) && (
+            <div class="docs-metadata-pills">
+              {!course && <span>{category}</span>}
+              {!course && courseCode && <span>{courseCode}</span>}
+              {badge && <span>{badge}</span>}
+            </div>
+          )}
+          {course ? (
+            <DisplayTitle size="page" latin={courseCode?.replace(/_N$/, '') || course.code || chineseTitle?.code}
+              title={chineseTitle?.name ?? course.name} subtitle={titleEn || (!chineseTitle ? title : undefined)} />
+          ) : (
+            <h1>{title}{titleEn && <span class="docs-title-en" lang="en">{titleEn}</span>}</h1>
+          )}
           {subtitle && <p class="docs-subtitle">{subtitle}</p>}
-          <p>{description}</p>
           {docMeta !== false && (
             <DocMeta words={words} minutes={minutes} updatedAt={updatedAt} updatedLabel={date} author={author} pdf={pdf} />
           )}
@@ -95,7 +107,7 @@ const editUrl = getEditUrl(doc);
         <DocsPrevNext {prev} {next} />
       </footer>
     </div>
-    <DocsToc {headings} maxDepth={tocMaxDepth} exclude={tocExclude} />
+    {!courseLanding && <DocsToc {headings} courseId={doc.data.courseId} maxDepth={tocMaxDepth} exclude={tocExclude} />}
   </div>
   <script>
     import '../scripts/docs-content';

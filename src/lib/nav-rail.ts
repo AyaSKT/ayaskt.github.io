@@ -59,8 +59,6 @@ export interface NavRailMenuLink {
 export interface NavRailMenuSection {
   id: string;
   label: string;
-  /** 课程提示，例如 `CPS · IT · AIML`、`MS`。 */
-  prompt?: string;
   links: NavRailMenuLink[];
   /** 空组占位文案，避免出现空白区块或死链。 */
   emptyText?: string;
@@ -295,14 +293,12 @@ function buildYear3Panel(docs: readonly NavRailDocLike[], meta: GroupMeta): NavR
     {
       id: 'year3-fall',
       label: '第三学年秋',
-      prompt: 'CPS · IT · AIML',
       links: sortLinks(fall),
       emptyText: EMPTY_SECTION_TEXT,
     },
     {
       id: 'year3-spring',
       label: '第三学年春',
-      prompt: '其余课程笔记',
       links: sortLinks(spring),
       emptyText: EMPTY_SECTION_TEXT,
     },
@@ -330,7 +326,6 @@ function buildEarlyPanel(docs: readonly NavRailDocLike[], meta: GroupMeta): NavR
   const sections: NavRailMenuSection[] = EARLY_SEMESTERS.map((semester) => ({
     id: semester,
     label: EARLY_LABELS[semester],
-    prompt: EARLY_KEYWORDS[semester].join(' · '),
     links: sortLinks(buckets.get(semester) ?? []),
     emptyText: EMPTY_SECTION_TEXT,
   }));
@@ -439,11 +434,9 @@ function buildCourseSection(
       links.push(toExternalLink(course, external, index));
     }
   }
-  const prompt = courses.map((course) => course.shortName).join(' · ');
   return {
     id: semester,
     label: SEMESTER_LABELS[semester],
-    prompt: prompt || undefined,
     links: dedupeLinks(links),
     emptyText: COURSE_EMPTY_TEXT,
   };

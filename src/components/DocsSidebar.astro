@@ -12,4 +12,5 @@ interface Props {
 // 折叠、乐观换选、透镜测量全部在 GlassDocsSidebar 里：这里只留一层薄壳。
 const { tree, currentId } = Astro.props;
 ---
-<GlassDocsSidebar client:load tree={tree} currentId={currentId} />
+<!-- 桌面侧栏和移动抽屉共用这份模板，只为显示出来的那一份挂载交互。 -->
+<GlassDocsSidebar client:visible tree={tree} currentId={currentId} />

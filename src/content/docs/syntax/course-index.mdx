@@ -55,7 +55,7 @@ import warm from './attachments/demo-cover-warm.png';
   ]}
 />
 
-显式模式下标题与摘要有三个来源，优先级从高到低：`items[].title` 与 `items[].note`、文档自身的 `title` 与 `description`、正文首段摘要。`items[].subtitle` 可选，用来在中文标题下补一行英文范围。封面同理：`items[].cover` 优先，其次才是 frontmatter 里的 `cover`。
+卡片默认显示文档标题，可用 `items[].title` 覆盖。`items[].subtitle` 可以补一行英文副标题，`items[].note` 用来手写摘要。只有显式设置 `showPreview={true}` 时，未填写 `note` 的卡片才会从文档的 `description` 或正文提取摘要。封面优先使用 `items[].cover`，其次使用 frontmatter 里的 `cover`。
 
 ## 只留标题，不铺封面
 

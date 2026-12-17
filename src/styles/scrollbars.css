@@ -1,0 +1,22 @@
+/* 保持滚动条宽度不变，只改变滑块颜色。每层单独设置，避免继承外层滚动状态。 */
+@media screen and (forced-colors: none) {
+  @supports selector(::-webkit-scrollbar) {
+    /* 视口滚动条归根元素。WebKit 还会认领 body 上的伪元素，
+       导航替换 body 时丢掉这 6px，直到弹窗解除锁滚动才再次出现。 */
+    :not(body)::-webkit-scrollbar { width: 6px; height: 6px; }
+    :not(body)::-webkit-scrollbar-thumb, :not(body)::-webkit-scrollbar-track, :not(body)::-webkit-scrollbar-corner {
+      background-color: transparent;
+    }
+    :not(body)::-webkit-scrollbar-thumb { border-radius: 999px; }
+    :is(.astro-code, .md3-table-wrap, .md3-mermaid-viewport, .md3-code-group__tabs)::-webkit-scrollbar-track:horizontal {
+      margin-inline: var(--md-sys-shape-corner-large);
+    }
+    [data-md3-scrolling]::-webkit-scrollbar-thumb {
+      background-color: var(--md-sys-color-outline);
+    }
+  }
+  @supports not selector(::-webkit-scrollbar) {
+    * { scrollbar-width: thin; scrollbar-color: transparent transparent; }
+    [data-md3-scrolling] { scrollbar-color: var(--md-sys-color-outline) transparent; }
+  }
+}

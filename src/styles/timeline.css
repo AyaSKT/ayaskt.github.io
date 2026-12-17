@@ -1,493 +1,434 @@
+@layer theme, base, md3, components, utilities;
+
 @layer md3 {
-/* 时间线：左侧一条只靠 transform 填充的进度轨，右侧每段「课程 + 月份」落成一张
-   无 tag 堆叠的编辑风卡片。层次只由 Tonal Surface 与形状表达，动效统一走 M3 spring。 */
-
 .timeline-page {
-  display: grid;
-  gap: clamp(1.35rem, 3vw, 2.25rem);
-  max-inline-size: 1080px;
-  min-inline-size: 0;
+  --tl-margin: clamp(20px, 4vw, 48px);
+  --tl-top: var(--layout-topbar-height);
+  --tl-offset: calc(var(--tl-top) + 56px + 24px);
+  --tl-card-size: min(23.5vw, 336px);
+  inline-size: min(1120px, 100% - 2 * var(--tl-margin));
   margin-inline: auto;
-  padding: clamp(1.25rem, 3vw, 2.5rem) clamp(.875rem, 2.6vw, 2rem) clamp(2.5rem, 6vw, 4rem);
+  padding-block-end: 72px;
+}
+@media (max-width: 959px) {
+  /* shell.css 的移动悬浮按钮层在正文上方预留了 64px。 */
+  .timeline-page { --tl-top: calc(64px + env(safe-area-inset-top)); }
 }
 
-.timeline-page__head { display: grid; gap: .55rem; }
-
-/* 追踪微标：纯文字，不再是粗厚胶囊。 */
-.timeline-kicker {
-  display: inline-flex;
+.timeline-page__head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 472px);
   align-items: center;
-  gap: .5rem;
-  color: var(--md-sys-color-primary);
-  font-family: var(--md-sys-typescale-font-mono);
-  font-size: .72rem;
-  font-weight: 700;
-  letter-spacing: .16em;
-}
-.timeline-page__head h1 {
-  margin: 0;
-  font-family: var(--md-sys-typescale-font-editorial);
-  font-size: clamp(2.2rem, 5vw, 3.25rem);
-  font-weight: var(--md-sys-typescale-weight-editorial-display);
-  line-height: 1.12;
-  letter-spacing: -.025em;
-}
-.timeline-page__lead {
-  margin: 0;
-  max-inline-size: 34em;
-  color: var(--md-sys-color-on-surface-variant);
-  font: var(--md-sys-typescale-body-medium);
-  line-height: 1.72;
+  gap: 28px;
+  padding-block: var(--tl-margin) clamp(32px, 4vw, 56px);
 }
 .timeline-page__stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
+  max-inline-size: 472px;
+}
+.timeline-page__stats > div {
   display: flex;
-  align-items: baseline;
-  flex-wrap: wrap;
-  gap: .4rem;
-  margin: .15rem 0 0;
-  color: var(--md-sys-color-on-surface-variant);
-  font-size: .8rem;
+  flex-direction: column-reverse;
+  justify-content: center;
+  align-items: center;
+  gap: 4px;
+  min-block-size: 88px;
+  font: 500 12px/16px var(--md-sys-typescale-font-plain);
+}
+.timeline-page__stats dd {
+  margin: 0;
+  font: 600 36px/40px var(--aw-font-expressive);
+  font-variation-settings: 'ROND' 100;
   font-variant-numeric: tabular-nums;
 }
-.timeline-page__stats strong {
-  color: var(--md-sys-color-on-surface);
-  font-weight: 720;
+.timeline-page__stats > :nth-child(1) {
+  background: var(--md-sys-color-primary-container);
+  color: var(--md-sys-color-on-primary-container);
+  border-radius: 24px 24px 24px 6px;
 }
-
+.timeline-page__stats > :nth-child(2) {
+  background: var(--md-sys-color-secondary-container);
+  color: var(--md-sys-color-on-secondary-container);
+  border-radius: 6px 24px 24px 24px;
+}
+.timeline-page__stats > :nth-child(3) {
+  background: var(--md-sys-color-tertiary-container);
+  color: var(--md-sys-color-on-tertiary-container);
+  border-radius: 24px 6px 24px 24px;
+}
+.timeline-page__stats > :nth-child(4) {
+  background: var(--md-sys-color-surface-container-high);
+  color: var(--md-sys-color-on-surface);
+  border-radius: 24px 24px 6px 24px;
+}
+@media (max-width: 900px) {
+  .timeline-page__head { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 400px) {
+  .timeline-page__stats { gap: 4px; grid-template-columns: 1fr 1.3fr 1fr 1fr; }
+}
 .timeline-empty {
+  color: var(--md-sys-color-on-surface-variant);
+  font: var(--md-sys-typescale-body-medium);
+}
+.timeline-defs { position: absolute; }
+
+/* 年份导航独立于章节，左右留出键盘焦点环的位置。 */
+.timeline-nav {
+  position: sticky;
+  inset-block-start: var(--tl-top);
+  z-index: 2;
+  display: flex;
+  gap: 2px;
+  margin-inline: -4px;
+  padding: 8px 4px;
+  overflow-x: auto;
+  background: color-mix(in srgb, var(--md-sys-color-surface) 85%, transparent);
+  backdrop-filter: blur(8px);
+}
+.timeline-nav a {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  block-size: 40px;
+  padding-inline: 16px;
+  border-radius: 4px;
+  background: var(--md-sys-color-surface-container-high);
+  color: var(--md-sys-color-on-surface);
+  font: 650 16px/20px var(--aw-font-expressive);
+  font-variation-settings: 'ROND' 100;
+  font-variant-numeric: tabular-nums;
+}
+.timeline-nav small { font-size: 11px; font-weight: 500; }
+.timeline-nav a:first-child { border-start-start-radius: 20px; border-end-start-radius: 20px; }
+.timeline-nav a:last-child { border-start-end-radius: 20px; border-end-end-radius: 20px; }
+.timeline-nav a[aria-current='true'] {
+  border-radius: 20px;
+  background: var(--md-sys-color-primary);
+  color: var(--md-sys-color-on-primary);
+}
+.timeline-nav a:focus-visible { z-index: 1; }
+
+.timeline-year {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 32px 24px;
+  align-items: start;
+  align-content: start;
+  scroll-margin-top: var(--tl-offset);
+}
+.timeline-nav + .timeline-year { margin-block-start: 40px; }
+.timeline-year + .timeline-year { margin-block-start: clamp(72px, 8vw, 112px); }
+/* 最后一章内容很短时，锚点也能滚到导航下方。 */
+.timeline-year:last-child { min-block-size: calc(100svh - var(--tl-offset) - 72px); }
+.timeline-year__head {
+  grid-column: span 3;
+  position: sticky;
+  inset-block-start: var(--tl-offset);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.timeline-year h2 {
+  margin: 0;
+  font: 800 clamp(88px, 9vw, 136px)/.9 var(--aw-font-expressive);
+  font-variation-settings: 'ROND' 100;
+  letter-spacing: -.03em;
+  white-space: nowrap;
+  color: var(--md-sys-color-primary-container);
+}
+.timeline-year__head p {
   margin: 0;
   color: var(--md-sys-color-on-surface-variant);
-  font: var(--md-sys-typescale-label-large);
+  font: 500 13px/20px var(--md-sys-typescale-font-plain);
+  font-variant-numeric: tabular-nums;
+}
+.timeline-months {
+  grid-column: span 9;
+  justify-self: end;
+  inline-size: min(100%, 72px + 16px + 2 * var(--tl-card-size) + 16px);
+  display: grid;
+  gap: 40px;
+}
+.timeline-month {
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+.timeline-month__head {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  margin: 0;
+  font: 500 11px/16px var(--md-sys-typescale-font-mono);
+  letter-spacing: .1em;
+  color: var(--md-sys-color-on-surface-variant);
+}
+.timeline-month__badge {
+  display: grid;
+  place-items: center;
+  font: 700 22px/1 var(--aw-font-expressive);
+  font-variation-settings: 'ROND' 100;
+  letter-spacing: normal;
+  color: var(--tl-on-container);
+}
+.timeline-month__badge > * { grid-area: 1 / 1; }
+.timeline-month__badge svg { fill: var(--tl-container); }
+.timeline-month__badge span { position: relative; }
+
+/* 每行按内容自然收尾，一张卡的月份仍保留第二列。 */
+.timeline-cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 28px 16px;
+}
+@media (max-width: 1023px) {
+  .timeline-page { --tl-card-size: min(28vw, 234px); }
+  .timeline-year { grid-template-columns: minmax(0, 1fr); }
+  .timeline-year__head {
+    grid-column: auto;
+    position: static;
+    flex-direction: row;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 8px 20px;
+  }
+  .timeline-year h2 { font-size: clamp(64px, 10vw, 96px); }
+  .timeline-months { grid-column: auto; justify-self: start; }
+}
+@media (max-width: 720px) {
+  .timeline-page { --tl-card-size: min(60vw, 336px); }
+  .timeline-months { inline-size: 100%; }
+  .timeline-cards { grid-template-columns: minmax(0, var(--tl-card-size)); }
+  .timeline-month__badge svg { width: 48px; height: 48px; }
+}
+@media (max-width: 600px) {
+  .timeline-year h2 { font-size: 56px; }
 }
 
-.timeline {
-  position: relative;
-  max-inline-size: 880px;
-  margin-inline: auto;
+/* 月份和阶段各自从主题角色派生。控件底色更深，文字再向 on-surface 收一档。 */
+.timeline-month__head, .timeline-card {
+  --tl-container: color-mix(in oklch, var(--tl-accent) var(--tl-container-weight, 22%), var(--md-sys-color-surface-container-high));
+  --tl-on: color-mix(in oklch, var(--tl-accent) var(--tl-ink-weight, 60%), var(--md-sys-color-on-surface));
+  --tl-on-container: color-mix(in oklch, var(--tl-on) 65%, var(--md-sys-color-on-surface));
 }
-
-.timeline-rail {
-  position: absolute;
-  inset-block: 0;
-  inset-inline-start: 0;
-  inline-size: 4px;
-  border-radius: var(--md-sys-shape-corner-full);
-  background: var(--md-sys-color-surface-container-highest);
-  overflow: hidden;
+:root[data-theme='dark'] .timeline-page {
+  --tl-container-weight: 16%;
+  --tl-ink-weight: 40%;
 }
-
-/* 进度只改 transform：--timeline-progress 由页内脚本写成 0–1 的无单位数。 */
-.timeline-rail__fill {
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) .timeline-page {
+    --tl-container-weight: 16%;
+    --tl-ink-weight: 40%;
+  }
+}
+.timeline-card {
+  min-inline-size: 0;
+  border-radius: 24px;
+  background: color-mix(in oklch, var(--tl-accent) 6%, var(--md-sys-color-surface-container));
+  color: var(--md-sys-color-on-surface);
+}
+.timeline-card__media {
   display: block;
   inline-size: 100%;
-  block-size: 100%;
-  transform-origin: top;
-  transform: scaleY(var(--timeline-progress, 0));
-  background: linear-gradient(to bottom, var(--md-sys-color-primary), var(--md-sys-color-tertiary));
-  transition: transform 140ms cubic-bezier(.2, 0, 0, 1);
-}
-
-.timeline-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  gap: clamp(1rem, 2.5vw, 1.5rem);
-}
-
-.timeline-entry {
-  position: relative;
-  padding-inline-start: clamp(1.25rem, 4vw, 2.25rem);
-  min-inline-size: 0;
-}
-
-/* 错峰进场：pending 只降透明度，不做 visibility / display 隐藏，内容始终留在无障碍树里。 */
-.timeline-entry[data-timeline-reveal='pending'] {
-  opacity: 0;
-  translate: 0 22px;
-  scale: .985;
-}
-.timeline-entry[data-timeline-reveal='visible'] {
-  opacity: 1;
-  translate: 0;
-  scale: 1;
-  transition:
-    opacity var(--md3-spring) var(--timeline-reveal-delay, 0ms),
-    translate var(--md3-spring) var(--timeline-reveal-delay, 0ms),
-    scale var(--md3-spring) var(--timeline-reveal-delay, 0ms);
-}
-/* 键盘先到、观察器还没触发时，直接露出内容，焦点不会落在空处。 */
-.timeline-entry[data-timeline-reveal='pending']:focus-within {
-  opacity: 1;
-  translate: none;
-  scale: none;
-}
-
-/* 轨道上的 14px 圆点：4px 轨道居中，外圈用 surface 打底把轨道“咬”出缺口。 */
-.timeline-marker {
-  position: absolute;
-  inset-block-start: clamp(1.3rem, 3vw, 1.6rem);
-  inset-inline-start: -5px;
-  inline-size: 14px;
-  block-size: 14px;
-  border-radius: var(--md-sys-shape-corner-full);
-  background: var(--timeline-accent, var(--md-sys-color-primary));
-  box-shadow: 0 0 0 4px var(--md-sys-color-surface);
-  transition:
-    border-radius var(--md3-fast-spring),
-    rotate var(--md3-fast-spring),
-    scale var(--md3-fast-spring),
-    box-shadow var(--md3-fast-spring),
-    background 170ms var(--md-sys-motion-easing-standard);
-}
-/* 进入视口或内部折叠块展开时，圆点弹性旋成 45 度的菱形圆角方标并亮起柔光环。 */
-.timeline-entry[data-timeline-reveal='visible'] .timeline-marker,
-.timeline-entry:has(.timeline-details[open]) .timeline-marker {
-  border-radius: 5px;
-  rotate: 45deg;
-  scale: 1.18;
-  box-shadow:
-    0 0 0 4px var(--md-sys-color-surface),
-    0 0 0 9px color-mix(in srgb, var(--timeline-accent, var(--md-sys-color-primary)) 16%, transparent);
-}
-
-.timeline-card {
-  display: grid;
-  border-radius: 28px;
-  background: var(--md-sys-color-surface-container-low);
-  overflow: hidden;
-  transition: background 170ms var(--md-sys-motion-easing-standard);
-}
-
-/* 头图：顶部全出血 16:9，底部一层把图压回卡片底色的柔和融底。 */
-.timeline-card__media {
-  position: relative;
   aspect-ratio: 16 / 9;
-  overflow: hidden;
-  background: var(--md-sys-color-surface-container-high);
+  border-radius: 20px;
 }
 .timeline-card__cover {
-  display: block;
   inline-size: 100%;
   block-size: 100%;
   object-fit: cover;
-  object-position: var(--timeline-image-position, center);
-  transition: scale var(--md3-spring), filter var(--md3-spring);
+  border-radius: inherit;
 }
-.timeline-card__scrim {
-  position: absolute;
-  inset-inline: 0;
-  inset-block-end: 0;
-  block-size: 56%;
-  pointer-events: none;
-  background: linear-gradient(
-    to top,
-    color-mix(in srgb, var(--md-sys-color-surface-container-low) 94%, transparent),
-    transparent
-  );
+.timeline-card__mark {
+  display: grid;
+  place-items: center;
+  color: var(--tl-on-container);
+  background: var(--tl-container);
+  font: 760 48px/1 var(--aw-font-expressive);
+  font-variation-settings: 'ROND' 100;
+  letter-spacing: -.02em;
+  overflow-wrap: anywhere;
 }
-
 .timeline-card__body {
   display: grid;
-  gap: .5rem;
-  padding: clamp(1rem, 2.4vw, 1.35rem) clamp(1.05rem, 2.6vw, 1.6rem) clamp(1.05rem, 2.6vw, 1.45rem);
-  min-inline-size: 0;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+  padding: 16px 20px 20px;
 }
-
-/* 眉标行：等宽时间 + 细点 + 轻柔篇数，全部是文字，没有胶囊。 */
 .timeline-card__head {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: .5rem;
+  gap: 6px;
+  color: var(--tl-on);
 }
-.timeline-eyebrow-time {
-  color: var(--md-sys-color-primary);
-  font-family: var(--md-sys-typescale-font-mono);
-  font-size: .75rem;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-  letter-spacing: .1em;
-}
-.timeline-card__dot {
-  flex: none;
-  inline-size: 3px;
-  block-size: 3px;
-  border-radius: var(--md-sys-shape-corner-full);
-  background: var(--md-sys-color-outline);
-  opacity: .72;
+.timeline-card__stage {
+  font: 500 12px/18px var(--md-sys-typescale-font-mono);
+  overflow-wrap: anywhere;
 }
 .timeline-card__count {
-  color: var(--md-sys-color-on-surface-variant);
-  font-size: .75rem;
-  font-variant-numeric: tabular-nums;
-}
-/* 阶段徽标：主标题上方的小号追踪字；给了 --timeline-accent 就改用这一段自己的颜色。 */
-.timeline-card__stage {
-  margin: 0;
-  color: var(--timeline-accent, var(--md-sys-color-secondary));
-  font-family: var(--md-sys-typescale-font-mono);
-  font-size: .72rem;
-  font-weight: 650;
-  line-height: 1.4;
-  letter-spacing: .14em;
+  flex: none;
+  margin-inline-start: auto;
+  padding: 2px 8px;
+  color: var(--tl-on-container);
+  background: var(--tl-container);
+  border-radius: var(--md-sys-shape-corner-full);
+  font: 500 11px/16px var(--md-sys-typescale-font-plain);
 }
 .timeline-card__title {
-  margin: .05rem 0 0;
-  font-family: var(--md-sys-typescale-font-editorial);
-  font-size: clamp(1.22rem, 2.4vw, 1.5rem);
-  font-weight: var(--md-sys-typescale-weight-editorial-headline);
-  line-height: 1.3;
-  letter-spacing: -.018em;
+  margin: 0;
+  font: 700 20px/28px var(--md-sys-typescale-font-editorial);
+  overflow-wrap: anywhere;
+}
+.timeline-card__code {
+  color: var(--md-sys-color-on-surface-variant);
+  font: 500 11px/16px var(--md-sys-typescale-font-mono);
+  white-space: nowrap;
 }
 .timeline-card__note {
+  display: flex;
+  gap: 6px;
   margin: 0;
   color: var(--md-sys-color-on-surface-variant);
-  font: var(--md-sys-typescale-body-medium);
-  line-height: 1.7;
+  font: var(--md-sys-typescale-weight-editorial-body) 14px/22px var(--md-sys-typescale-font-editorial);
+}
+.timeline-card__note svg { margin-block-start: 7px; fill: var(--tl-accent); }
+.timeline-card__note span {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
 }
 
-.timeline-details { margin-block-start: .2rem; }
-
-/* summary 是通栏 tonal 触控条：闭态胶囊，开态收敛到 16px 圆角。 */
-.timeline-details summary {
+.timeline-details summary, .timeline-notes__item {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: .6rem;
-  min-block-size: 44px;
-  padding: .3rem .35rem .3rem 1.05rem;
-  border-radius: var(--md-sys-shape-corner-full);
-  background: var(--md-sys-color-surface-container);
-  color: var(--md-sys-color-on-surface);
+  gap: 6px;
+  block-size: 36px;
+  scroll-margin-block: var(--tl-offset) var(--md3-bottom-clearance);
+  font: 500 13px/20px var(--md-sys-typescale-font-plain);
+}
+.timeline-details summary {
+  inline-size: fit-content;
+  padding-inline: 16px 10px;
+  color: var(--tl-on-container);
+  background: var(--tl-container);
   cursor: pointer;
   list-style: none;
-  transition:
-    background 170ms var(--md-sys-motion-easing-standard),
-    color 170ms var(--md-sys-motion-easing-standard),
-    border-radius var(--md3-fast-spring);
 }
 .timeline-details summary::marker { content: ''; }
 .timeline-details summary::-webkit-details-marker { display: none; }
-.timeline-details summary:focus-visible { outline-offset: 2px; }
-
-.timeline-details__label {
-  font-size: .86rem;
-  font-weight: 620;
-  letter-spacing: .01em;
-}
-
-/* 28px 圆形箭头徽章：展开时旋 180 度并换成主色。 */
-.timeline-details__arrow {
-  display: inline-grid;
-  place-items: center;
-  flex: none;
-  inline-size: 1.75rem;
-  block-size: 1.75rem;
-  border-radius: var(--md-sys-shape-corner-full);
-  background: var(--md-sys-color-surface-container-high);
-  color: var(--md-sys-color-on-surface-variant);
-  transition:
-    background 170ms var(--md-sys-motion-easing-standard),
-    color 170ms var(--md-sys-motion-easing-standard),
-    border-radius var(--md3-fast-spring),
-    rotate var(--md3-fast-spring);
-}
-.timeline-details__arrow svg {
-  inline-size: 1.05rem;
-  block-size: 1.05rem;
-}
-
-.timeline-details[open] summary { border-radius: var(--md-sys-shape-corner-large); }
-.timeline-details[open] .timeline-details__arrow {
-  background: var(--md-sys-color-primary);
-  color: var(--md-sys-color-on-primary);
-  border-radius: 9px;
-  rotate: 180deg;
-}
-
-@media (hover: hover) {
-  .timeline-details summary:hover {
-    background: color-mix(
-      in srgb,
-      var(--md-sys-color-secondary-container) 48%,
-      var(--md-sys-color-surface-container)
-    );
-  }
-  .timeline-card:hover .timeline-card__cover {
-    scale: 1.045;
-    filter: saturate(1.04);
-  }
-}
-
-/* 笔记列表：每一项是一张最低一级 surface 的小卡，悬停切一层第三色柔光。 */
+.timeline-details[open] .timeline-details__arrow { rotate: 180deg; }
 .timeline-notes {
+  margin: 0;
+  padding: 8px 0 4px;
   list-style: none;
-  margin: .5rem 0 0;
-  padding: 0;
-  display: grid;
-  gap: .3rem;
 }
-.timeline-notes li { margin: 0; }
 .timeline-notes__item {
-  display: flex;
-  align-items: center;
-  gap: .5rem;
-  padding: .55rem .7rem .55rem .85rem;
-  border-radius: 14px;
-  background: var(--md-sys-color-surface-container-lowest);
+  margin-inline: -8px;
+  padding-inline: 8px;
   color: var(--md-sys-color-on-surface);
-  text-decoration: none;
-  font-size: .86rem;
-  line-height: 1.5;
-  transition:
-    background 170ms var(--md-sys-motion-easing-standard),
-    color 170ms var(--md-sys-motion-easing-standard),
-    border-radius var(--md3-fast-spring);
+  font-weight: 400;
 }
-.timeline-notes__item:focus-visible { outline-offset: 2px; }
-.timeline-notes__title { flex: 1; min-inline-size: 0; }
-.timeline-notes__date {
-  color: var(--md-sys-color-on-surface-variant);
-  font-size: .72rem;
-  font-variant-numeric: tabular-nums;
+.timeline-notes__title {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
   white-space: nowrap;
-  transition: color 170ms var(--md-sys-motion-easing-standard);
 }
-.timeline-notes__arrow {
-  display: inline-grid;
-  place-items: center;
-  flex: none;
-  color: var(--md-sys-color-primary);
-  opacity: .72;
-  transition:
-    translate var(--md3-fast-spring),
-    opacity 170ms var(--md-sys-motion-easing-standard);
+.timeline-notes time {
+  color: var(--md-sys-color-on-surface-variant);
+  font: 500 11px/16px var(--md-sys-typescale-font-mono);
+  font-variant-numeric: tabular-nums;
 }
-.timeline-notes__arrow svg {
-  inline-size: 1rem;
-  block-size: 1rem;
-}
+.timeline-notes svg { color: var(--tl-on); }
 @media (hover: hover) {
-  .timeline-notes__item:hover {
-    background: color-mix(
-      in srgb,
-      var(--md-sys-color-secondary-container) 42%,
-      var(--md-sys-color-surface-container-lowest)
-    );
-    border-radius: 16px;
-  }
-  .timeline-notes__item:hover .timeline-notes__arrow {
-    translate: 2px 0;
-    opacity: 1;
-  }
+  .timeline-notes__item:hover { background: color-mix(in srgb, currentColor 8%, transparent); }
+  .timeline-notes__item:hover time { color: inherit; }
 }
+.timeline-notes__item:active { background: color-mix(in srgb, currentColor 12%, transparent); }
+.timeline-notes__item:active time { color: inherit; }
 
-/* 平滑展开：栅格行高 0fr → 1fr，配合 allow-discrete 让 content-visibility 一起过渡。 */
-@supports selector(::details-content) {
-  .timeline-details::details-content {
-    display: grid;
-    grid-template-rows: 0fr;
-    transition:
-      grid-template-rows var(--md3-spring),
-      content-visibility var(--md3-spring) allow-discrete;
+@media screen and (prefers-reduced-motion: no-preference) {
+  html:has([data-timeline]), .timeline-nav { scroll-behavior: smooth; }
+  .timeline-nav a {
+    transition: border-radius var(--md3-fast-spring),
+      color 150ms var(--md-sys-motion-easing-standard),
+      background-color 150ms var(--md-sys-motion-easing-standard);
   }
-  .timeline-details[open]::details-content {
-    grid-template-rows: 1fr;
-    content-visibility: visible;
+  .timeline-details__arrow { transition: rotate var(--md3-fast-spring); }
+  .timeline-notes__item { transition: background-color 150ms var(--md-sys-motion-easing-standard); }
+  @supports (interpolate-size: allow-keywords) and selector(::details-content) {
+    .timeline-details { interpolate-size: allow-keywords; }
+    .timeline-details::details-content {
+      block-size: 0;
+      overflow: clip;
+      overflow-clip-margin: 12px;
+      transition: block-size 280ms var(--md-sys-motion-easing-standard),
+        content-visibility 280ms allow-discrete;
+    }
+    .timeline-details[open]::details-content { block-size: auto; }
   }
-  .timeline-notes {
-    min-block-size: 0;
-    overflow: hidden;
+  @supports not ((interpolate-size: allow-keywords) and selector(::details-content)) {
+    .timeline-details[open] .timeline-notes { animation: tl-fade 180ms var(--md-sys-motion-easing-standard); }
   }
-}
 
-/* 无脚本时进场状态不该把内容锁死：pending 直接按可见处理。 */
-@media (scripting: none) {
-  .timeline-entry[data-timeline-reveal='pending'] {
-    opacity: 1;
-    translate: none;
-    scale: none;
+  [data-timeline][data-ready] [data-timeline-reveal]:not([data-timeline-reveal='visible'], :focus-within) {
+    opacity: 0;
+  }
+  [data-timeline-reveal='visible'] {
+    animation: tl-fade 360ms var(--md-sys-motion-easing-standard) var(--tl-delay) backwards;
+  }
+  [data-timeline-reveal]:focus-within { opacity: 1 !important; }
+  .timeline-year__head[data-timeline-reveal='visible'] h2 {
+    animation: tl-round 720ms var(--md-sys-motion-easing-emphasized) var(--tl-delay) backwards;
+  }
+  .timeline-month__head[data-timeline-reveal='visible'] svg {
+    animation: tl-turn var(--md3-spring) var(--tl-delay) backwards;
   }
 }
-
-@media (max-width: 639px) {
-  .timeline-card { border-radius: 22px; }
-  /* 页头字重与字距一律由 editorial-display token 与 -.025em 统一收口，窄屏不再另设一套。 */
-  .timeline-page__head h1 { letter-spacing: -.025em; }
-  .timeline-details summary { padding-inline-start: .9rem; }
-  .timeline-notes__item { padding-inline: .8rem .65rem; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .timeline-entry[data-timeline-reveal] {
-    opacity: 1;
-    translate: none;
-    scale: none;
-    transition: none;
-  }
-  .timeline-rail__fill { transition: none; }
-  .timeline-marker,
-  .timeline-card__cover,
-  .timeline-details summary,
-  .timeline-details__arrow,
-  .timeline-notes__item,
-  .timeline-notes__arrow { transition: none; }
-  .timeline-card:hover .timeline-card__cover { scale: none; filter: none; }
-  .timeline-details::details-content { transition: none; }
-  .timeline-notes__item:hover .timeline-notes__arrow { translate: none; }
-}
-
-/* 功能性兜底：高对比给触控条与笔记卡一圈自身色描边，强制配色交给系统色。 */
-:root[data-contrast='high']
-  :is(.timeline-details summary, .timeline-details__arrow, .timeline-notes__item) {
-  outline: 1px solid currentColor;
-  outline-offset: -1px;
-}
+@keyframes tl-fade { from { opacity: 0; } }
+@keyframes tl-round { from { translate: 0 16px; rotate: -4deg; } }
+@keyframes tl-turn { from { rotate: -22.5deg; } }
 
 @media (forced-colors: active) {
-  .timeline-card {
-    outline: 1px solid CanvasText;
-    outline-offset: -1px;
-  }
-  .timeline-card__scrim { display: none; }
-  .timeline-rail { background: CanvasText; }
-  .timeline-rail__fill { background: Highlight; }
-  .timeline-marker { background: Highlight; box-shadow: 0 0 0 4px Canvas; }
-  .timeline-details summary { background: Canvas; }
-  .timeline-details__arrow { background: Canvas; color: CanvasText; }
-  .timeline-details[open] .timeline-details__arrow { background: Highlight; color: Canvas; }
-  .timeline-notes__item { background: Canvas; }
+  .timeline-nav a[aria-current='true'] { color: Highlight; text-decoration: underline; }
+  .timeline-year h2 { color: CanvasText; }
+  .timeline-month__badge svg { fill: Canvas; }
+}
+@media print {
+  .timeline-page { inline-size: 100%; padding: 0; }
+  .timeline-nav, .timeline-card__media, .timeline-details summary, .timeline-notes svg { display: none; }
+  .timeline-year, .timeline-months, .timeline-cards { display: block; inline-size: auto; }
+  .timeline-year:last-child { min-block-size: 0; }
+  .timeline-year__head { position: static; }
+  .timeline-year h2 { color: inherit; font-size: 36px; }
+  .timeline-card { break-inside: avoid; background: none; }
+  .timeline-details::details-content { content-visibility: visible; }
+  .timeline-notes__title { white-space: normal; }
+  .timeline-notes__item { block-size: auto; }
+}
 }
 
-/* 打印：轨道与圆点退场，卡片去底色，折叠块一律展开成单列。 */
-@media print {
-  .timeline-page { padding: 0; max-inline-size: none; }
-  .timeline { max-inline-size: none; }
-  .timeline-rail,
-  .timeline-marker,
-  .timeline-kicker,
-  .timeline-page__stats,
-  .timeline-details__arrow,
-  .timeline-notes__arrow { display: none; }
-  .timeline-entry[data-timeline-reveal] {
-    opacity: 1;
-    translate: none;
+@layer utilities {
+/* 时间线标题和年份共用纯色衬底，覆盖 DisplayTitle 的明暗混色。 */
+.timeline-page .display-title__latin { color: var(--md-sys-color-primary-container); }
+.timeline-page .timeline-card__stage { text-transform: none; letter-spacing: normal; }
+/* 覆盖 motion.css 中通用按压形变；独立属性单列，避免构建时合并为 transform。 */
+.timeline-page :is(.timeline-card, .timeline-card__media, .timeline-card__cover, .timeline-details summary, .timeline-notes__item) {
+  transform: none;
+  @supports (scale: none) {
     scale: none;
+    translate: none;
   }
-  .timeline-list { display: block; }
-  .timeline-entry { padding-inline-start: 0; break-inside: avoid; }
-  .timeline-entry + .timeline-entry { margin-block-start: .9rem; }
-  .timeline-card { background: none; break-inside: avoid; }
-  .timeline-card__media { display: none; }
-  .timeline-details { display: block; }
-  .timeline-details summary { display: block; min-block-size: 0; padding: 0; background: none; }
-  .timeline-details::details-content {
-    display: block;
-    grid-template-rows: 1fr;
-    content-visibility: visible;
-  }
-  .timeline-notes { min-block-size: 0; overflow: visible; }
-  .timeline-notes__item { background: none; padding-inline: 0; }
 }
+.timeline-details summary { border-radius: var(--md-sys-shape-corner-full); }
+.timeline-notes__item { border-radius: 10px; }
 }

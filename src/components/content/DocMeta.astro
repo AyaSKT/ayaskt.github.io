@@ -10,13 +10,20 @@ interface Props {
   pdf?: boolean;
 }
 
-const { words, minutes, updatedAt, updatedLabel, author, pdf } = Astro.props;
+const { words, minutes, updatedAt, updatedLabel, pdf } = Astro.props;
+const author = Astro.props.author?.trim();
 ---
 <div class="docs-meta">
   <span><Icon name="article" size={17} />{words.toLocaleString('zh-CN')} 字</span>
   <span><Icon name="schedule" size={17} />约 {minutes} 分钟</span>
-  {updatedLabel && <time datetime={updatedAt?.toISOString()}>{updatedLabel}更新</time>}
-  {/* icons.ts 没有人物图标，作者标签退回纯文本，不额外加装饰。 */}
+  {updatedLabel && (
+    <time datetime={updatedAt?.toISOString()}>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" width="17" height="17">
+        <rect x="3" y="5" width="18" height="16" rx="3" /><path d="M7 3v4m10-4v4M3 10h18M7 15h4" />
+      </svg>
+      {updatedLabel}更新
+    </time>
+  )}
   {author && <span class="docs-meta-author">作者：{author}</span>}
   {pdf !== false && (
     <button type="button" class="md3-doc-print-btn md3-state-layer" data-doc-print data-md3-ripple>

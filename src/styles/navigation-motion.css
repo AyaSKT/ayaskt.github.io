@@ -1,0 +1,146 @@
+@layer md3 {
+/* 位置和透明度用不同的 M3 Expressive 弹簧。内容到达时已可交互，
+   slow spatial 的尾段只负责落稳，不阻塞下一次导航。 */
+@media screen and (prefers-reduced-motion: no-preference) {
+  :root {
+    --travel: 1;
+    --in-x: 0px;
+    --in-y: 28px;
+    --out-x: 0px;
+    --out-y: -16px;
+    --arrive: 0ms;
+    --beat: 64ms;
+    --flight: var(--md-sys-motion-duration-slow-spatial);
+  }
+  :root[data-reverse] { --travel: -1; }
+  :root[data-crossfade] { --arrive: 128ms; }
+
+  /* 课内翻页只移动阅读栏。换课时课纲和新标题从不同方向靠拢。 */
+  :root[data-motion='lesson'] {
+    --in-x: calc(38px * var(--travel));
+    --in-y: 0px;
+    --out-x: calc(-26px * var(--travel));
+    --out-y: 0px;
+    --beat: 42ms;
+    --flight: 560ms;
+  }
+  :root[data-motion='course'] {
+    --in-x: calc(58px * var(--travel));
+    --in-y: 22px;
+    --out-x: calc(-38px * var(--travel));
+    --out-y: -12px;
+    --beat: 72ms;
+  }
+  :root[data-motion='course'] .docs-sidebar {
+    --in-x: calc(-44px * var(--travel));
+    --in-y: 0px;
+  }
+  :root[data-motion='rail'] {
+    --in-y: calc(54px * var(--travel));
+    --out-y: calc(-32px * var(--travel));
+  }
+  @media (max-width: 959px) {
+    :root[data-motion='rail'] {
+      --in-x: calc(42px * var(--travel));
+      --out-x: calc(-28px * var(--travel));
+      --in-y: 0px;
+      --out-y: 0px;
+    }
+  }
+  :root[data-motion='detail'] {
+    --in-y: calc(46px * var(--travel));
+    --out-y: calc(-24px * var(--travel));
+  }
+  :root[data-motion='article'] {
+    --in-y: calc(18px * var(--travel));
+    --out-y: calc(-12px * var(--travel));
+    --beat: 44ms;
+  }
+  :root[data-motion='search'] { --in-y: -28px; --out-y: 14px; }
+  .md3-main { overflow-x: clip; }
+
+  /* 一次换页只动几个独立的版面区域。正文即使含上万节点也只有一组动画。 */
+  :root:not([data-motion='still']) :is(
+    .docs-breadcrumb, .docs-metadata-pills, .md3-article-header > :is(h1, .display-title),
+    .docs-subtitle, .docs-meta, .docs-prose-body, .docs-article-footer, .docs-toc,
+    .timeline-page__head > .display-title, .timeline-page__stats > div, .timeline-nav,
+    .lab-hero, .lab-hero-lead, .lab-hero-actions, .lab-hero-controls, .lab-anchors,
+    .missing-page > :is(.display-title, p, .missing-actions), .home-hero__author, .home-hero__copy > .display-title,
+    .home-hero__description, .home-hero aw-hitokoto, .home-actions
+  ),
+  :root:not([data-keep-sidebar], [data-motion='still']) .docs-sidebar {
+    --wait: calc(var(--arrive) + var(--step, 0) * var(--beat));
+    animation:
+      md3-arrive var(--flight) var(--md-sys-motion-spring-slow-spatial) var(--wait) backwards,
+      md3-fade var(--md-sys-motion-duration-slow-effects) var(--md-sys-motion-spring-slow-effects) var(--wait) backwards;
+  }
+  :root[data-keep-sidebar] .docs-sidebar { animation: none; }
+  .docs-metadata-pills, .timeline-page__stats > :first-child, .home-hero__copy > .display-title,
+  .lab-hero-lead, .missing-page > p { --step: 1; }
+  .md3-article-header > :is(h1, .display-title), .timeline-page__stats > :nth-child(2),
+  .lab-hero-controls, .missing-actions { --step: 2; }
+  .docs-meta, .docs-subtitle, .lab-hero-actions, .timeline-page__stats > :nth-child(3),
+  .home-hero__description { --step: 3; }
+  .docs-prose-body, .lab-anchors, .timeline-page__stats > :nth-child(4),
+  .home-hero aw-hitokoto { --step: 4; }
+  .docs-toc, .docs-article-footer, .timeline-nav { --step: 5; }
+  /* 保留玻璃控件与按压目标的真实大小。 */
+  .home-actions { --step: 5.5; }
+  .home-actions > :nth-child(2) { animation: md3-fade 400ms var(--md-sys-motion-spring-slow-effects) calc(var(--wait) + 64ms) backwards; }
+  .home-actions > :nth-child(3) { animation: md3-fade 400ms var(--md-sys-motion-spring-slow-effects) calc(var(--wait) + 128ms) backwards; }
+  .timeline-page__stats > div { transform-origin: 50% 90%; }
+  .timeline-page__stats > :nth-child(odd) { --turn: -6deg; }
+  .timeline-page__stats > :nth-child(even) { --turn: 6deg; }
+  .lab-hero::after { animation: md3-orb 1100ms var(--md-sys-motion-easing-emphasized) var(--arrive) backwards; }
+  :root[data-motion='detail'] .md3-article-header > :is(h1, .display-title),
+  :root[data-motion='course'] .md3-article-header > .display-title { --turn: -3deg; transform-origin: left bottom; }
+  .md3-main :is(.home-actions, .docs-sidebar, .docs-toc, .lab-anchors, .docs-prose-body):focus-within {
+    opacity: 1 !important;
+  }
+  /* 锚点滚动只提示目的标题，不重放整页。 */
+  .docs-prose-body:has(:target), .docs-prose-body[data-anchor], :root[data-restore-scroll] .docs-prose-body {
+    /* 原生锚点滚动会把 transform 位移计入目标位置。 */
+    transform: none !important;
+  }
+  :is(.home-section, .lab-section, .timeline-year):target > header,
+  .docs-prose-body :is(h2, h3, h4, h5):target {
+    animation: md3-anchor 1050ms var(--md-sys-motion-easing-standard) 180ms backwards;
+  }
+
+  /* Astro 只捕获旧内容。根、常驻导航和新页面留在原生 DOM 中，不复制整页、
+     不冻结交互。每个名字在旧页面最多出现一次。 */
+  :root[data-astro-transition] { view-transition-name: none; }
+  .md3-main[data-depart='page']:not(:has(> .docs-layout)),
+  [data-depart] .docs-reading { view-transition-name: md3-body; }
+  [data-depart] :is(.md3-article-header, .home-hero__copy, .lab-hero, .timeline-page__head, .missing-actions) {
+    view-transition-name: md3-heading;
+  }
+  [data-depart] :is(.docs-toc, .home-hero__art, .lab-anchors, .timeline-nav) { view-transition-name: md3-detail; }
+  [data-depart='page'] .docs-sidebar { view-transition-name: md3-sidebar; }
+  :root[data-astro-transition]::view-transition { pointer-events: none; }
+  :root[data-astro-transition]::view-transition-group(*),
+  :root[data-astro-transition]::view-transition-image-pair(*) {
+    pointer-events: none;
+    animation: none;
+  }
+  :root[data-astro-transition]::view-transition-old(*) {
+    pointer-events: none;
+    mix-blend-mode: normal;
+    animation: md3-depart 285ms var(--md-sys-motion-easing-standard) var(--lag, 0ms) both;
+  }
+  :root::view-transition-old(md3-detail) { --lag: 38ms; }
+  :root::view-transition-old(md3-heading) { --lag: 74ms; }
+  :root::view-transition-old(md3-sidebar) { --lag: 105ms; }
+  .md3-main[data-depart='fallback'] > * { animation: md3-wait 240ms var(--md-sys-motion-easing-standard) forwards; }
+}
+@keyframes md3-arrive {
+  from { transform: translate(var(--in-x), var(--in-y)) rotate(var(--turn, 0deg)); }
+}
+@keyframes md3-depart {
+  from { opacity: 1; }
+  to { opacity: 0; transform: translate(var(--out-x), var(--out-y)); }
+}
+@keyframes md3-wait { to { opacity: .65; } }
+@keyframes md3-orb { from { translate: 35% -12%; opacity: 0; } }
+@keyframes md3-anchor { 35% { color: var(--md-sys-color-primary); } }
+}

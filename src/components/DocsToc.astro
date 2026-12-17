@@ -1,24 +1,14 @@
 ---
 import type { MarkdownHeading } from 'astro';
+import { buildDocToc, type DocTocOptions } from '../lib/doc-toc';
 import GlassDocsToc from './md3-glass/GlassDocsToc';
 
-interface Props {
+interface Props extends DocTocOptions {
   headings: MarkdownHeading[];
-  /** 目录最深到第几级，缺省收在 h3。 */
-  maxDepth?: number;
-  /** 需要藏起来的标题：写 slug 或标题原文都算命中，空串与纯空白项忽略。 */
-  exclude?: string[];
 }
 
-const { headings, maxDepth = 3, exclude = [] } = Astro.props;
-const excluded = new Set(exclude.map((item) => item.replace(/\s+/g, ' ').trim()).filter(Boolean));
-const tocHeadings = headings.filter(({ depth, slug, text }) => (
-  depth >= 2 && depth <= maxDepth && !excluded.has(slug) && !excluded.has(text.replace(/\s+/g, ' ').trim())
-));
+const { headings, ...options } = Astro.props;
 ---
 <aside class="docs-toc" data-md3-toc>
-  <GlassDocsToc
-    client:load
-    headings={tocHeadings.map(({ depth, slug, text }) => ({ depth, slug, text }))}
-  />
+  <GlassDocsToc client:visible headings={buildDocToc(headings, options)} />
 </aside>

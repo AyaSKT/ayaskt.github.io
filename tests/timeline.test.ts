@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
   buildTimeline,
+  groupTimelineByYear,
   monthPeriod,
   type TimelineConfig,
   type TimelineDocLike,
@@ -22,6 +23,31 @@ function doc(
 }
 
 const config: TimelineConfig = { title: '学习时间线', kicker: 'TIMELINE', section: 'notes' };
+
+test('年份和月份倒序，同月按输入顺序保留阶段，按归档月份统计笔记', () => {
+  const [first, second, spring, previous] = buildTimeline([
+    doc('notes/a.md', new Date('2026-12-10')),
+    doc('notes/b.md', new Date('2026-12-11')),
+    doc('notes/c.md', new Date('2026-12-12'), { category: '通信', order: 2 }),
+    doc('notes/d.md', new Date('2026-03-10')),
+    doc('notes/e.md', new Date('2026-01-01')),
+  ], { ...config, dateOverrides: { 'notes/e.md': '2025-12-31T12:00:00+08:00' } });
+  const entries = Object.freeze([spring, second, previous, first]);
+  assert.deepEqual(groupTimelineByYear(entries), [
+    {
+      year: 2026, noteCount: 4, entryCount: 3,
+      months: [
+        { period: '2026-12', month: 12, entries: [second, first] },
+        { period: '2026-03', month: 3, entries: [spring] },
+      ],
+    },
+    {
+      year: 2025, noteCount: 1, entryCount: 1,
+      months: [{ period: '2025-12', month: 12, entries: [previous] }],
+    },
+  ]);
+  assert.deepEqual(groupTimelineByYear([]), []);
+});
 
 test('月份按东八区切分，不受构建机时区影响', () => {
   assert.equal(monthPeriod(new Date('2026-12-16T20:00:00Z')), '2026-12');

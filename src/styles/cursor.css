@@ -1,83 +1,94 @@
-/* 磁吸反色指针：仅在精细指针且未开启减弱动效时接管系统指针。 */
-/* 本文件不进入 @layer，裸规则保证 cursor: none 不被分层优先级覆盖。 */
+/* 指针关闭、触屏、减弱动效和高对比模式均保留系统指针。 */
+.md3-cursor, .md3-cursor-label { display: none; }
 
-@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+@media screen and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+/* 局部控件可能自带 cursor: pointer / grab，单靠继承会同时出现两枚指针。 */
 html.md3-custom-cursor,
-html.md3-custom-cursor a,
-html.md3-custom-cursor button { cursor: none !important; }
+html.md3-custom-cursor :where(
+  a, button, summary, label, .katex, .cursor-pointer, .cursor-grab, [data-cursor],
+  input[type='checkbox'], input[type='radio'], input[type='range']
+) { cursor: none !important; }
 
-/* 输入类元素始终保留系统指针：可输入框用 text，选择类控件用 auto。 */
-html.md3-custom-cursor input:not([type='checkbox']):not([type='radio']):not([type='range']),
-html.md3-custom-cursor select { cursor: auto !important; }
-html.md3-custom-cursor textarea,
-html.md3-custom-cursor [contenteditable='true'] { cursor: text !important; }
-
-/* 脚本会隐藏自定义指针的目标（内嵌框架、显式声明）同样交还系统指针。 */
-html.md3-custom-cursor iframe,
-html.md3-custom-cursor [data-cursor='hidden'] { cursor: auto !important; }
+/* 根滚动条及嵌套滚动区会独立命中这些伪元素。保留原生滚动、拖动和触控行为。 */
+@supports selector(::-webkit-scrollbar) {
+  html.md3-custom-cursor,
+  html.md3-custom-cursor :where(
+    pre, .katex, .katex-display, .md3-table-wrap, .md3-code-group__tabs, .md3-mermaid-viewport,
+    [data-scrollable], [data-md3-scrolling], [data-md3-scrollbar-pointer],
+    .md3-rail-scroll, .md3-rail-pane__body, .timeline-nav,
+    .lab-anchors__scroll, .lab-colors__field, .lab-shapes__tabs, .lab-type__math-scroll
+  ) {
+    &::-webkit-scrollbar, &::-webkit-scrollbar-thumb, &::-webkit-scrollbar-track,
+    &::-webkit-scrollbar-track-piece, &::-webkit-scrollbar-corner {
+      cursor: var(--md3-scrollbar-pointer, none) !important;
+    }
+  }
+  /* WebKit 会缓存滚动条的直接选择器，用宿主变量切换原生圆点。根槽的状态不传入正文。 */
+  body { --md3-scrollbar-pointer: none; }
+  [data-md3-scrollbar-pointer] {
+    --md3-scrollbar-pointer: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24'%3E%3Ccircle cx='12' cy='12' r='11' stroke='white' fill='%23222'/%3E%3C/svg%3E") 12 12, auto;
+  }
 }
 
-@media (hover: hover) and (pointer: fine) {
-.md3-cursor {
+/* 对应脚本的 HIDDEN_SELECTOR。输入区和弹窗仍使用系统的文本与控制指针。 */
+html.md3-custom-cursor :is(
+  iframe, select, select *, input:not([type='checkbox'], [type='radio'], [type='range']),
+  [data-cursor='hidden'], [data-cursor='hidden'] *, dialog, dialog *,
+  [role='dialog'], [role='dialog'] *, [role='alertdialog'], [role='alertdialog'] *
+) { cursor: auto !important; }
+html.md3-custom-cursor :is(
+  input:not([type]), input[type='text'], input[type='search'], input[type='email'], input[type='url'],
+  input[type='tel'], input[type='password'], textarea,
+  [contenteditable]:not([contenteditable='false']), [contenteditable]:not([contenteditable='false']) *
+) { cursor: text !important; }
+
+.md3-custom-cursor :is(.md3-cursor, .md3-cursor-label) {
+  display: block;
   position: fixed;
-  top: -100px;
-  left: 0;
-  width: 24px;
-  height: 24px;
-  border-radius: 420px;
-  background: #ffffff;
-  border: 0;
-  mix-blend-mode: exclusion;
+  inset: 0 auto auto 0;
   pointer-events: none;
   z-index: 2147483000;
-  transform: translate3d(-50%, -50%, 0);
+  mix-blend-mode: exclusion;
   opacity: 0;
-  transition: transform .15s ease-in, width .12s ease-in, height .12s ease-in, border-radius .16s ease-in,
-    opacity .12s ease-in;
 }
-.md3-cursor.is-visible { opacity: 1; }
-
-/* 命中交互目标：放大到 40px 圆点，位移改用 M3 spring 缓动。 */
+.md3-cursor {
+  width: 24px;
+  height: 24px;
+  border-radius: 12px;
+  background: var(--color-white);
+  /* translate 由脚本每帧直接定位，不参与按压的 transform 过渡。 */
+  transform: translate3d(-50%, -50%, 0);
+  transition:
+    transform .15s var(--md-sys-motion-easing-standard),
+    width .15s var(--md-sys-motion-easing-standard),
+    height .15s var(--md-sys-motion-easing-standard),
+    border-radius .15s var(--md-sys-motion-spring-fast-effects);
+}
+.md3-custom-cursor .md3-cursor.is-visible { opacity: 1; }
 .md3-cursor.-active {
   width: 40px;
   height: 40px;
-  transition: top .2s cubic-bezier(0, .1, .1, 1), left .25s cubic-bezier(0, .1, .1, 1), width .12s ease-in-out,
-    height .2s ease-in-out, border-radius .18s var(--md-sys-motion-spring-fast-spatial), opacity .2s ease-out;
+  border-radius: 20px;
+  transition:
+    transform .15s var(--md-sys-motion-easing-standard),
+    width .18s var(--md-sys-motion-easing-standard),
+    height .18s var(--md-sys-motion-easing-standard),
+    border-radius .18s var(--md-sys-motion-spring-fast-effects);
 }
-
-/* 离开交互目标：26px 圆点回落，位移带一点过冲。 */
-.md3-cursor.-leaving {
-  transition: top .5s cubic-bezier(0, 1, .1, 1), left .35s cubic-bezier(0, 1, .1, 1), width .12s ease-out,
-    height .2s ease-out, border-radius .2s ease-out, opacity .15s ease-out;
-}
-
 .md3-cursor.-pressed { transform: translate3d(-50%, -50%, 0) scale(.86); }
-
-/* 弹窗接管时立刻隐形，并关闭位移过渡，避免关闭弹窗时指针从旧位置滑回。 */
-.md3-cursor.-visually-hidden {
-  opacity: 0 !important;
-  transition: top 0s, left 0s, width .1s ease-out, height .2s ease-out, opacity .15s ease-out;
-}
-
-/* Chip 磁吸态：反色混合保持不变，尺寸与圆角由脚本按目标矩形写入。 */
-.md3-cursor.-chip { mix-blend-mode: exclusion; }
+.md3-cursor.-drag { width: 76px; height: 38px; }
+.md3-cursor.-drag.-pressed { width: 66px; height: 30px; }
 
 .md3-cursor-label {
-  position: fixed;
-  pointer-events: none;
-  z-index: 2147483000;
-  transform: translate3d(0, -50%, 0);
-  margin-left: 16px;
+  transform: translate3d(16px, -50%, 0);
   max-width: 200px;
   font: var(--md-sys-typescale-label-medium);
-  color: #ffffff;
-  mix-blend-mode: exclusion;
-  opacity: 0;
+  color: var(--color-white);
   user-select: none;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.md3-cursor-label.-active { opacity: 1; margin-left: 10px; }
-.md3-cursor-label.-visually-hidden { opacity: 0 !important; }
+.md3-custom-cursor .md3-cursor-label.-active { opacity: 1; }
+.md3-cursor-label.-flipped { transform: translate3d(calc(-100% - 16px), -50%, 0); }
 }

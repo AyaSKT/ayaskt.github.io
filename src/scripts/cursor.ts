@@ -1,368 +1,256 @@
-// 职责：为 M3 Expressive 布局提供磁吸反色指针（系统指针的接管层）。
-// 仅在 (hover: hover) and (pointer: fine) 且未开启减弱动效时启用；
-// 弹窗打开、输入类元素、触摸输入与离开视口时交还系统指针。
-// 事件绑定只发生一次（window 标记），ClientRouter 换页时仅重建节点引用与状态。
+import type { TransitionBeforeSwapEvent } from 'astro:transitions/client';
 
+// 磁吸反色指针。事件只记录最后一次输入，同一帧先测量目标，再更新固定叠层。
 const finePointer = matchMedia('(hover: hover) and (pointer: fine)');
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+const forcedColors = matchMedia('(forced-colors: active)');
 
-// 文本类输入控件交还系统指针；checkbox/radio/range 不在其列，保持自定义指针可见。
-const HIDDEN_SELECTOR =
-  'input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), textarea, select, [contenteditable="true"], iframe, [data-cursor="hidden"]';
+const HIDDEN_SELECTOR = [
+  'dialog', '[role="dialog"]', '[role="alertdialog"]', 'iframe', '[data-cursor="hidden"]',
+  'input:not([type="checkbox"], [type="radio"], [type="range"])', 'textarea', 'select',
+  '[contenteditable]:not([contenteditable="false"])',
+].join(', ');
 const CHIP_SELECTOR = [
-  '.md3-filter-chip',
-  '.md3-rail-link',
-  '.md3-rail-tab',
-  '.md3-search-pill',
-  '.md3-rail-glass__search',
-  '.md3-rail-fab',
-  '.md3-icon-button',
-  '.md3-topbar-search',
-  '.monet-swatch',
-  '.lab-anchor',
-  '.md3-code-copy',
-  '.md3-code-group__tab',
-  '.md3-mermaid-btn',
-  'button[role="switch"]',
-  '.monet-segment',
-  '.monet-segments button',
-  '[data-cursor="chip"]',
+  '.md3-filter-chip', '.md3-rail-link', '.md3-rail-tab', '.md3-search-pill', '.md3-rail-glass__search',
+  '.md3-rail-fab', '.md3-icon-button', '.md3-topbar-search', '.monet-swatch', '.lab-anchor',
+  '.md3-code-copy', '.md3-code-group__tab', '.md3-mermaid-btn', 'button[role="switch"]',
+  '.monet-segment', '.monet-segments button', '[data-cursor="chip"]',
 ].join(', ');
 const DRAG_SELECTOR = '.lab-shape-stage, .lab-race__runway, [data-cursor="drag"]';
 const INTERACTIVE_SELECTOR = 'a, button, summary, .home-note, .docs-next-card, .lab-color-card, [data-cursor="default"]';
 const SELECTED_SELECTOR = '[aria-pressed="true"], [aria-selected="true"], [aria-current="page"], [aria-checked="true"]';
 
-type CursorMode = 'hidden' | 'chip' | 'drag' | 'default';
-
-interface CursorTarget {
-  mode: CursorMode;
-  element: HTMLElement;
-}
+type CursorMode = 'hidden' | 'chip' | 'drag' | 'default' | 'idle';
 
 function startCursor() {
-  let cursor = document.querySelector<HTMLElement>('[data-md3-cursor]');
-  let label = document.querySelector<HTMLElement>('[data-md3-cursor-label]');
+  let cursor: HTMLElement | null;
+  let label: HTMLElement | null;
   let enabled = false;
   let dialogOpen = false;
-  let activeTarget: HTMLElement | null = null;
-  let activeMode: CursorMode | null = null;
-  let chipTarget: HTMLElement | null = null;
-  let chipFrame = 0;
-  let leaveTimer = 0;
+  let touch = false;
+  let inside = false;
+  let pressed = false;
+  let x = 0;
+  let y = 0;
+  let frame = 0;
+  let hit: Element | null = null;
+  let lastHit: Element | null = null;
+  let active: HTMLElement | null = null;
+  let mode: CursorMode = 'hidden';
+  let measure = false;
+  let nativeScrollbar: HTMLElement | null = null;
 
-  function supportsCustomCursor() {
-    return finePointer.matches && !reducedMotion.matches;
+  // 只在命中胶囊期间观察其尺寸、玻璃引擎的位移和选中态。静止时没有常驻 rAF。
+  const chipResize = new ResizeObserver(updateChip);
+  const chipChanges = new MutationObserver(updateChip);
+
+  function schedule() {
+    if (enabled && inside && !frame) frame = requestAnimationFrame(paint);
   }
 
-  function hasOpenDialog() {
-    return document.querySelector('dialog[open]') !== null;
+  function updateChip() {
+    if (mode !== 'chip') return;
+    measure = true;
+    schedule();
   }
 
-  // 元素带 transition:persist，换页后可能仍是同一节点，因此每次换页都重新查询。
-  function refreshNodes() {
-    cursor = document.querySelector<HTMLElement>('[data-md3-cursor]');
-    label = document.querySelector<HTMLElement>('[data-md3-cursor-label]');
+  function retarget() {
+    // 滚动时指针可能静止，原先的链接已移出指针下方。嵌套滚动区也必须重新命中。
+    hit = null;
+    measure = true;
+    schedule();
   }
 
-  function setVisuallyHidden(hidden: boolean) {
-    cursor?.classList.toggle('-visually-hidden', hidden);
-    label?.classList.toggle('-visually-hidden', hidden);
+  // 部分内核在原生滚动条上不再派发移动事件；释放 DOM 圆点，由该滚动条的 CSS 光标接手。
+  function scrollbar(target: HTMLElement | null) {
+    if (target === nativeScrollbar) return;
+    nativeScrollbar?.removeAttribute('data-md3-scrollbar-pointer');
+    nativeScrollbar = target;
+    nativeScrollbar?.setAttribute('data-md3-scrollbar-pointer', '');
   }
 
-  function clearChipFrame() {
-    if (chipFrame) cancelAnimationFrame(chipFrame);
-    chipFrame = 0;
-    chipTarget = null;
+  function setTarget(next: HTMLElement | null, nextMode: CursorMode) {
+    if (active === next && mode === nextMode) return;
+    if (mode === 'chip') {
+      chipResize.disconnect();
+      chipChanges.disconnect();
+    }
+    active = next;
+    mode = nextMode;
+    if (next && mode === 'chip') {
+      measure = true;
+      chipResize.observe(next);
+      chipChanges.observe(next, {
+        attributes: true,
+        attributeFilter: ['style', 'class', 'aria-pressed', 'aria-selected', 'aria-current', 'aria-checked'],
+      });
+    }
   }
 
-  // 清理一次交互的临时态：尺寸、圆角、标签与磁吸 rAF。
-  function clearInteractionState() {
-    clearChipFrame();
-    activeTarget = null;
-    activeMode = null;
-    cursor?.classList.remove('-active', '-chip');
+  function resolveTarget(node: Element) {
+    if (node.closest(HIDDEN_SELECTOR)) return setTarget(null, 'hidden');
+    const chip = node.closest<HTMLElement>(CHIP_SELECTOR);
+    if (chip) return setTarget(chip, 'chip');
+    const drag = node.closest<HTMLElement>(DRAG_SELECTOR);
+    if (drag) return setTarget(drag, 'drag');
+    const target = node.closest<HTMLElement>(INTERACTIVE_SELECTOR);
+    setTarget(target, target ? 'default' : 'idle');
+  }
+
+  function paint() {
+    frame = 0;
+    if (!enabled || !cursor || !inside) return;
+    const previous = mode;
+    const oldTarget = active;
+    if (!hit?.isConnected) hit = document.elementFromPoint(x, y);
+    if (!hit) setTarget(null, 'hidden');
+    else if (hit !== lastHit) resolveTarget(hit);
+    lastHit = hit;
+
+    // 同一磁吸目标内的普通鼠标移动无需再测量；滚动、按压和尺寸变化才刷新边界。
+    const chip = mode === 'chip' ? active : null;
+    const rect = chip && measure ? chip.getBoundingClientRect() : null;
+    const radius = chip && rect
+      ? (chip.matches(SELECTED_SELECTOR) ? '10px' : getComputedStyle(chip).borderRadius)
+      : '';
+    measure = false;
+
+    if (previous !== mode || oldTarget !== active) {
+      cursor.classList.toggle('is-visible', mode !== 'hidden');
+      cursor.classList.toggle('-active', !!active);
+      cursor.classList.toggle('-chip', !!chip);
+      cursor.classList.toggle('-drag', mode === 'drag');
+      if (previous === 'chip' && !chip) {
+        cursor.style.width = cursor.style.height = cursor.style.borderRadius = '';
+      }
+      if (label) {
+        const text = mode === 'default' ? active?.closest<HTMLElement>('[data-cursor-label]')?.dataset.cursorLabel?.trim() : '';
+        label.textContent = text || '';
+        label.classList.toggle('-active', !!text);
+      }
+    }
+    cursor.classList.toggle('-pressed', pressed);
+    if (mode === 'hidden') return;
+    if (rect) {
+      cursor.style.width = `${Math.max(24, rect.width)}px`;
+      cursor.style.height = `${Math.max(24, rect.height)}px`;
+      cursor.style.borderRadius = radius && radius !== '0px' ? radius : `${rect.height / 2}px`;
+      cursor.style.translate = `${rect.left + rect.width / 2}px ${rect.top + rect.height / 2}px`;
+    } else if (!chip) {
+      cursor.style.translate = `${x}px ${y}px`;
+    }
+    if (label?.textContent) {
+      label.style.translate = `${x}px ${y}px`;
+      label.classList.toggle('-flipped', x + 216 > window.innerWidth);
+    }
+  }
+
+  function reset() {
+    if (frame) cancelAnimationFrame(frame);
+    frame = 0;
+    hit = lastHit = null;
+    pressed = false;
+    scrollbar(null);
+    setTarget(null, 'hidden');
     if (cursor) {
-      cursor.style.width = '';
-      cursor.style.height = '';
-      cursor.style.borderRadius = '';
+      cursor.classList.remove('is-visible', '-pressed', '-active', '-chip', '-drag');
+      cursor.style.width = cursor.style.height = cursor.style.borderRadius = '';
     }
     if (label) {
       label.textContent = '';
-      label.classList.remove('-active');
-      label.style.transform = '';
+      label.classList.remove('-active', '-flipped');
     }
   }
 
-  // 停用或换页时复位到静止态。
-  function resetState() {
-    window.clearTimeout(leaveTimer);
-    leaveTimer = 0;
-    cursor?.classList.remove('-leaving', '-pressed');
-    clearInteractionState();
+  function enable(value: boolean) {
+    enabled = value;
+    document.documentElement.classList.toggle('md3-custom-cursor', value);
+    if (!value) reset();
+    else retarget();
   }
 
-  function disableCursor() {
-    enabled = false;
-    dialogOpen = false;
-    resetState();
-    document.documentElement.classList.remove('md3-custom-cursor');
-    cursor?.classList.remove('is-visible', '-visually-hidden');
-    label?.classList.remove('-visually-hidden');
-  }
-
-  // 弹窗占用顶层时交还系统指针，关闭后按当前媒体条件恢复。
-  function syncDialogState() {
-    if (!enabled) return;
-    dialogOpen = hasOpenDialog();
-    document.documentElement.classList.toggle('md3-custom-cursor', !dialogOpen);
-    setVisuallyHidden(dialogOpen);
-    if (dialogOpen) resetState();
-  }
-
-  function applyEnabled() {
-    refreshNodes();
-    if (!supportsCustomCursor()) {
-      disableCursor();
-      return;
-    }
-    enabled = true;
-    syncDialogState();
+  function supported() {
+    return !touch && finePointer.matches && !reducedMotion.matches && !forcedColors.matches;
   }
 
   function refresh() {
-    refreshNodes();
-    resetState();
-    applyEnabled();
+    cursor = document.querySelector<HTMLElement>('[data-md3-cursor]');
+    label = document.querySelector<HTMLElement>('[data-md3-cursor-label]');
+    dialogOpen = !!document.querySelector('dialog[open]');
+    enable(!!cursor && supported() && !dialogOpen);
   }
 
-  function resolveTarget(target: EventTarget | null): CursorTarget | null {
-    if (!(target instanceof Element)) return null;
-    const dialog = target.closest<HTMLElement>('dialog');
-    if (dialog) return { mode: 'hidden', element: dialog };
-    const hidden = target.closest<HTMLElement>(HIDDEN_SELECTOR);
-    if (hidden) return { mode: 'hidden', element: hidden };
-    const chip = target.closest<HTMLElement>(CHIP_SELECTOR);
-    if (chip) return { mode: 'chip', element: chip };
-    const drag = target.closest<HTMLElement>(DRAG_SELECTOR);
-    if (drag) return { mode: 'drag', element: drag };
-    const interactive = target.closest<HTMLElement>(INTERACTIVE_SELECTOR);
-    if (interactive) return { mode: 'default', element: interactive };
-    return null;
-  }
-
-  // 选中态用 10px 方形感圆角，其余沿用控件自身圆角。
-  function chipRadius(target: HTMLElement) {
-    if (target.matches(SELECTED_SELECTOR)) return '10px';
-    const radius = getComputedStyle(target).borderRadius.trim();
-    if (!radius || radius === '0px') return '999px';
-    return radius;
-  }
-
-  function startChipTracking(target: HTMLElement) {
-    chipTarget = target;
-    if (chipFrame) return;
-    const step = () => {
-      chipFrame = 0;
-      const element = chipTarget;
-      if (!element || !cursor) return;
-      const rect = element.getBoundingClientRect();
-      cursor.style.left = `${rect.left + rect.width / 2}px`;
-      cursor.style.top = `${rect.top + rect.height / 2}px`;
-      cursor.style.width = `${Math.max(24, rect.width)}px`;
-      cursor.style.height = `${Math.max(24, rect.height)}px`;
-      cursor.style.borderRadius = chipRadius(element);
-      chipFrame = requestAnimationFrame(step);
-    };
-    chipFrame = requestAnimationFrame(step);
-  }
-
-  function beginInteraction(element: HTMLElement, mode: CursorMode) {
-    clearInteractionState();
-    window.clearTimeout(leaveTimer);
-    leaveTimer = 0;
-    activeTarget = element;
-    activeMode = mode;
-    cursor?.classList.remove('-leaving');
-    cursor?.classList.add('-active');
-  }
-
-  // 离开交互目标：回落到 26px 圆点并播放离开缓动，450ms 后清掉临时尺寸。
-  function leaveInteraction() {
-    if (!cursor) return;
-    const wasActive = activeTarget !== null || chipTarget !== null || cursor.classList.contains('-active');
-    if (!wasActive) return;
-    clearInteractionState();
-    window.clearTimeout(leaveTimer);
-    cursor.classList.add('-leaving');
-    cursor.style.width = '26px';
-    cursor.style.height = '26px';
-    cursor.style.borderRadius = '999px';
-    leaveTimer = window.setTimeout(() => {
-      leaveTimer = 0;
-      if (!cursor) return;
-      cursor.classList.remove('-leaving');
-      cursor.style.width = '';
-      cursor.style.height = '';
-      cursor.style.borderRadius = '';
-    }, 450);
-  }
-
-  function syncLabel(target: HTMLElement) {
-    if (!label) return;
-    const source = target.closest<HTMLElement>('[data-cursor-label]');
-    const text = source?.dataset.cursorLabel?.trim() ?? '';
-    if (!text) {
-      label.textContent = '';
-      label.classList.remove('-active');
-      label.style.transform = '';
+  function pointer(event: PointerEvent) {
+    touch = event.pointerType === 'touch';
+    if (touch) {
+      inside = false;
+      if (enabled) enable(false);
       return;
     }
-    label.textContent = text;
-    label.classList.add('-active');
-    // 右侧空间不足时翻转到指针左侧，避免标签溢出视口。
-    const rect = target.getBoundingClientRect();
-    const flipped = rect.right + 16 + label.offsetWidth > window.innerWidth;
-    label.style.transform = flipped ? 'translate3d(calc(-100% - 16px), -50%, 0)' : 'translate3d(0, -50%, 0)';
-  }
-
-  function handleMove(event: PointerEvent) {
-    if (!enabled || !cursor) return;
-    if (event.pointerType === 'touch') {
-      disableCursor();
-      return;
-    }
-
-    const { clientX: x, clientY: y } = event;
-    // 弹窗打开时只同步坐标，指针本体由 -visually-hidden 隐藏。
-    if (dialogOpen) {
-      cursor.style.left = `${x}px`;
-      cursor.style.top = `${y}px`;
-      return;
-    }
-
-    const target = resolveTarget(event.target);
-    if (!target) {
-      leaveInteraction();
-      cursor.classList.add('is-visible');
-      cursor.style.left = `${x}px`;
-      cursor.style.top = `${y}px`;
-      return;
-    }
-
-    // 输入类元素与 iframe 保留系统指针，自定义指针让位隐藏。
-    if (target.mode === 'hidden') {
-      if (activeTarget !== null) clearInteractionState();
-      cursor.classList.remove('is-visible');
-      return;
-    }
-
-    cursor.classList.add('is-visible');
-    if (label) {
-      label.style.left = `${x}px`;
-      label.style.top = `${y}px`;
-    }
-
-    if (target.mode === 'chip') {
-      if (activeMode !== 'chip' || activeTarget !== target.element) {
-        beginInteraction(target.element, 'chip');
-        cursor.classList.add('-chip');
-        startChipTracking(target.element);
-      }
-      return;
-    }
-
-    if (target.mode === 'drag') {
-      if (activeMode !== 'drag' || activeTarget !== target.element) {
-        beginInteraction(target.element, 'drag');
-        cursor.style.borderRadius = '999px';
-        cursor.style.width = '76px';
-        cursor.style.height = '38px';
-      }
-      cursor.style.left = `${x}px`;
-      cursor.style.top = `${y}px`;
-      return;
-    }
-
-    if (activeMode !== 'default' || activeTarget !== target.element) {
-      beginInteraction(target.element, 'default');
-      cursor.style.borderRadius = '999px';
-      syncLabel(target.element);
-    }
-    cursor.style.left = `${x}px`;
-    cursor.style.top = `${y}px`;
-  }
-
-  function handleDown(event: PointerEvent) {
-    if (!enabled || !cursor) return;
-    if (event.pointerType === 'touch') {
-      disableCursor();
-      return;
-    }
-    if (dialogOpen) return;
-    cursor.classList.add('-pressed');
-    if (activeMode === 'drag') {
-      cursor.style.width = '66px';
-      cursor.style.height = '30px';
-    }
-  }
-
-  function handleUp(event: PointerEvent) {
-    if (!enabled || !cursor) return;
-    if (event.pointerType === 'touch') {
-      disableCursor();
-      return;
-    }
-    cursor.classList.remove('-pressed');
-    if (activeMode === 'drag') {
-      cursor.style.width = '76px';
-      cursor.style.height = '38px';
-    }
-  }
-
-  // 离开视口或窗口失焦时只隐藏并停掉磁吸追踪，回来即可继续跟随。
-  function handleLeave() {
+    x = event.clientX;
+    y = event.clientY;
+    inside = true;
+    // 触屏设备再次使用鼠标时可恢复。弹窗内记录位置，关闭后原地重新命中。
+    if (!enabled && supported() && !dialogOpen && cursor) enable(true);
     if (!enabled) return;
-    clearInteractionState();
-    cursor?.classList.remove('is-visible');
+    hit = event.target instanceof Element ? event.target : null;
+    if (event.type !== 'pointermove') {
+      pressed = event.type === 'pointerdown';
+      measure = true;
+      // 拖动原生滑块时，Chrome / WebKit 只有 scroll 事件，没有可用于跟随的坐标。
+      if ((pressed || nativeScrollbar === hit) && hit instanceof HTMLElement) {
+        const gutter = hit === document.documentElement
+          ? x >= hit.clientWidth || y >= hit.clientHeight
+          : (event.offsetX >= hit.clientWidth && hit.scrollHeight > hit.clientHeight)
+            || (event.offsetY >= hit.clientHeight && hit.scrollWidth > hit.clientWidth);
+        if (gutter) {
+          const owner = hit;
+          leave();
+          scrollbar(owner);
+          return;
+        }
+      }
+    }
+    if (nativeScrollbar) scrollbar(null);
+    schedule();
   }
 
-  function handleBeforeSwap() {
-    clearChipFrame();
-    activeTarget = null;
-    activeMode = null;
-    window.clearTimeout(leaveTimer);
-    leaveTimer = 0;
-    cursor?.classList.remove('-active', '-chip', '-pressed', '-leaving');
-    if (label) {
-      label.textContent = '';
-      label.classList.remove('-active');
-      label.style.transform = '';
-    }
-    if (cursor) {
-      cursor.style.width = '';
-      cursor.style.height = '';
-      cursor.style.borderRadius = '';
-    }
+  function leave() {
+    inside = false;
+    reset();
   }
 
-  document.addEventListener('pointermove', handleMove, { passive: true });
-  document.addEventListener('pointerdown', handleDown, { passive: true });
-  document.addEventListener('pointerup', handleUp, { passive: true });
-  document.addEventListener('pointercancel', handleUp, { passive: true });
-  document.addEventListener('pointerleave', handleLeave, { passive: true });
-  document.addEventListener('mouseleave', handleLeave, { passive: true });
-  window.addEventListener('blur', handleLeave);
-  document.addEventListener('astro:before-swap', handleBeforeSwap);
+  const passive = { capture: true, passive: true };
+  document.addEventListener('pointermove', pointer, passive);
+  document.addEventListener('pointerdown', pointer, passive);
+  document.addEventListener('pointerup', pointer, passive);
+  document.addEventListener('pointercancel', leave);
+  document.addEventListener('pointerleave', leave);
+  document.addEventListener('pointerout', (event) => {
+    if (!enabled || event.relatedTarget || event.pointerType === 'touch') return;
+    leave();
+    // WebKit 进入视口滚动槽时只发一次 pointerout，不触发 document 的 pointerleave。
+    const root = document.documentElement;
+    if (event.clientX >= root.clientWidth || event.clientY >= root.clientHeight) scrollbar(root);
+  }, passive);
+  document.addEventListener('scroll', retarget, passive);
+  window.addEventListener('resize', retarget);
+  window.addEventListener('blur', leave);
+  document.addEventListener('astro:before-swap', (event) => {
+    reset();
+    // 在脱离文档的根节点上预置状态，避免新页面完成首轮布局后再触发一次全页样式重算。
+    const { newDocument } = event as TransitionBeforeSwapEvent;
+    newDocument.documentElement.classList.toggle('md3-custom-cursor', supported());
+  });
   document.addEventListener('astro:after-swap', refresh);
-  document.addEventListener('astro:page-load', refresh);
-  document.addEventListener('toggle', syncDialogState, true);
-  finePointer.addEventListener('change', refresh);
-  reducedMotion.addEventListener('change', refresh);
+  document.addEventListener('astro:page-load', retarget);
+  for (const media of [finePointer, reducedMotion, forcedColors]) media.addEventListener('change', refresh);
 
-  // 弹窗开关只改 open 属性，用 body 级观察者即可覆盖 ThemeStudio 与 SearchModal。
-  const dialogObserver = new MutationObserver(syncDialogState);
-  dialogObserver.observe(document.body, { subtree: true, attributes: true, attributeFilter: ['open'] });
-
+  // ClientRouter 会替换 body，监听稳定的根节点，避免旧 body 和失效的弹窗监听滞留。
+  const dialogs = new MutationObserver((changes) => {
+    if (changes.some(({ target }) => target instanceof HTMLDialogElement)) refresh();
+  });
+  dialogs.observe(document.documentElement, { subtree: true, attributes: true, attributeFilter: ['open'] });
   refresh();
 }
 
@@ -372,5 +260,4 @@ if (!cursorWindow.md3CursorBound) {
   startCursor();
 }
 
-// 声明为模块，避免顶层 const 与同目录脚本落入同一全局作用域。
 export {};

@@ -1,12 +1,18 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
+  academicYearRange,
   courseSummary,
   formatDay,
+  libraryStats,
   recentNotes,
+  recentTimelineCards,
   semesterLabel,
+  splitCourse,
+  withNoteCover,
   type HomeLibraryDoc,
 } from '../src/lib/home-library';
+import { buildTimeline } from '../src/lib/timeline';
 
 type DocInit = {
   id: string;
@@ -39,6 +45,56 @@ function makeDoc(init: DocInit): HomeLibraryDoc {
     },
   };
 }
+
+test('课程名按末尾代码拆分，保留 & 和数字，只去掉 _N 后缀', () => {
+  assert.deepEqual(splitCourse('高阶数字通信 ADC'), { name: '高阶数字通信', code: 'ADC' });
+  assert.deepEqual(splitCourse('通信原理与系统  CPS_N'), { name: '通信原理与系统', code: 'CPS' });
+  assert.deepEqual(splitCourse('工程项目管理与财务 EPM&F'), { name: '工程项目管理与财务', code: 'EPM&F' });
+  assert.deepEqual(splitCourse('实验 Lab2'), { name: '实验', code: 'Lab2' });
+  assert.deepEqual(splitCourse('实验 1'), { name: '实验 1', code: '' });
+  assert.deepEqual(splitCourse('未分类'), { name: '未分类', code: '' });
+});
+
+test('首页按东八区的学年推算起止年，日期缺失时保留默认范围', () => {
+  const doc = (date: string) => makeDoc({ id: 'year4/mc/a.md', courseId: 'mc', updatedAt: new Date(date) });
+  assert.equal(academicYearRange([doc('2025-08-31T16:00:00Z')]), '2022—2026');
+  assert.equal(academicYearRange([doc('2026-04-01')]), '2022—2026');
+  assert.equal(academicYearRange([doc('2026-12-14')]), '2023—2027');
+  assert.equal(academicYearRange([makeDoc({ id: 'early/ms/a.md', courseId: 'ms', section: 'early', updatedAt: new Date('2024-05-01') })]), '2023—2027');
+  assert.equal(academicYearRange([]), '2023—2027');
+});
+
+test('只取时间线前四组，组内取最新链接与三篇笔记，不修改课程顺序', () => {
+  const docs = [1, 2, 5, 3, 4].map((day) => makeDoc({
+    id: `year4/adc/${day}.md`, courseId: 'adc', updatedAt: new Date(Date.UTC(2026, 11, day, 18)),
+  }));
+  const entries = buildTimeline([
+    ...docs,
+    ...[9, 11, 10, 12].map((month) => makeDoc({
+      id: `year4/mc/${month}.md`, courseId: 'mc', updatedAt: new Date(Date.UTC(2026, month - 1, 15)),
+    })),
+  ], {
+    title: '', kicker: '', section: 'year4',
+    groupOverrides: {
+      'adc::2026-12': { course: '高阶数字通信 ADC', order: 1, noteIds: docs.map(({ id }) => id) },
+      'mc::2026-12': { course: '移动通信 MC', order: 2 },
+    },
+  });
+  const cards = recentTimelineCards(entries);
+  assert.deepEqual(cards.map(({ code, period }) => [code, period]), [
+    ['ADC', '2026-12'], ['MC', '2026-12'], ['MC', '2026-11'], ['MC', '2026-10'],
+  ]);
+  const [lead] = cards;
+  assert.equal(lead.href, '/docs/year4/adc/5');
+  assert.equal(lead.items.length, 5);
+  assert.deepEqual(lead.notes.map(({ href }) => href), [5, 4, 3].map(day => `/docs/year4/adc/${day}`));
+  assert.equal(lead.notes[0].date, '2026-12-06');
+  assert.deepEqual(entries[0].items.map(({ id }) => id), docs.map(({ id }) => id));
+  assert.equal(recentTimelineCards([{ ...entries[0], items: [] }])[0].href, '/timeline');
+  for (const count of [0, 1, 2, 3]) {
+    assert.deepEqual(recentTimelineCards(entries.slice(0, count)), cards.slice(0, count));
+  }
+});
 
 test('最近更新只收课程讲义：排除演示分区、legacy / stub、更新日志与落地页', () => {
   const notes = recentNotes([
@@ -77,6 +133,30 @@ test('最近更新最多 10 条，按更新时间倒序', () => {
   assert.equal(recentNotes(docs, 3).length, 3);
 });
 
+test('近期更新截取最新四篇后按 id 配图，保留独立图注、略去重复标题', () => {
+  const docs = [2, 3, 5, 1, 4].map((day) => makeDoc({
+    id: `year4/mc/${day}.md`,
+    title: `第 ${day} 讲`,
+    courseId: 'mc',
+    updatedAt: new Date(Date.UTC(2026, 0, day)),
+  }));
+  const cover = { src: 'diagram.png', width: 640, height: 320, format: 'png' } as const;
+  const covers = new Map([
+    ['year4/mc/4.md', { cover, coverAlt: '第 4 讲' }],
+    ['year4/mc/5.md', { cover, coverAlt: '切换阈值与信号强度曲线' }],
+  ]);
+  const cards = recentNotes(docs, 4).map((note) => withNoteCover(note, covers.get(note.id)));
+  assert.deepEqual(cards.map(({ title }) => title), ['第 5 讲', '第 4 讲', '第 3 讲', '第 2 讲']);
+  assert.equal(cards[0].cover, cover);
+  assert.equal(cards[0].coverAlt, '切换阈值与信号强度曲线');
+  assert.equal(cards[1].cover, cover);
+  assert.equal(cards[1].coverAlt, '');
+  assert.equal(cards[2].cover, undefined);
+  for (const count of [0, 1, 2, 3]) {
+    assert.equal(recentNotes(docs.slice(0, count), 4).length, count);
+  }
+});
+
 test('讲义计数排除落地页、legacy 与 stub，缺 courseId 时按落地页链接前缀归位', () => {
   const docs = [
     makeDoc({ id: 'year3/cps/index.md', section: 'year3', courseId: 'cps', updatedAt: new Date('2026-01-01T00:00:00Z') }),
@@ -94,6 +174,30 @@ test('讲义计数排除落地页、legacy 与 stub，缺 courseId 时按落地�
 
   assert.equal(summary.count, 3);
   assert.equal(summary.text, '3 篇讲义 · 更新 2026-03');
+});
+
+test('书架概览只累计正式课程讲义的字数，包含未标日期和按链接归位的讲义', () => {
+  const stats = libraryStats([
+    { id: 'mc', section: 'year4', landingId: 'year4/mc/index.md' },
+    { id: 'golden-songs', section: 'misc', landingId: 'misc/golden-songs/index.md' },
+  ], [
+    makeDoc({ id: 'year4/mc/index.md', href: '/docs/year4/mc', courseId: 'mc' }),
+    { ...makeDoc({ id: 'year4/mc/one.md', courseId: 'mc' }), body: '通信原理' },
+    { ...makeDoc({ id: 'year4/mc/two.md' }), body: '信号 DSP' },
+    makeDoc({ id: 'year4/mc/old.md', courseId: 'mc', legacy: true }),
+    makeDoc({ id: 'year4/mc/stub.md', courseId: 'mc', stub: true }),
+    makeDoc({ id: 'misc/golden-songs/song.mdx', courseId: 'golden-songs', section: 'misc' }),
+  ]);
+  assert.deepEqual(stats, { courses: 1, lectures: 2, words: 7 });
+});
+
+test('首页字数和最近更新复用同步好的阅读统计，不再读取讲义正文', () => {
+  const doc = makeDoc({ id: 'year4/mc/one.md', courseId: 'mc', updatedAt: new Date('2026-12-01') });
+  doc.data.readingStats = { words: 800, minutes: 3 };
+  Object.defineProperty(doc, 'body', { get() { throw new Error('不应重复解析正文'); } });
+  const stats = libraryStats([{ id: 'mc', section: 'year4', landingId: 'year4/mc/index.md' }], [doc]);
+  assert.equal(stats.words, 800);
+  assert.equal(recentNotes([doc])[0]?.minutes, 3);
 });
 
 test('金曲用「篇收录」，更新日志固定「版本记录」', () => {

@@ -333,6 +333,32 @@ export const DOC_RENAMES: Readonly<Record<string, string>> = {
   'Y3S1/CPS/未命名思维导图.md': 'mindmap',
 };
 
+/** 旧版 CPS 未列入原站侧栏，另有少数条目只写了缩写或沿用旧题名。 */
+export const SIDEBAR_LABELS: Readonly<Record<string, string>> = {
+  'Y3S1/AIML/EC Lecture 1.md': '1 优化',
+  'Y3S1/AIML/特征选择vs降维区别.md': '特征选择与降维的区别',
+  'Y3S1/CPS/CPS-README.md': '旧版讲义索引',
+  'Y3S1/CPS/未命名思维导图.md': '调制技术思维导图',
+  'Y3S1/CPS/CPS Lecture 6 Amplitude Modulation DSB-SC.md': '6 抑制载波双边带调幅',
+  'Y3S1/CPS/CPS Lecture 7 Amplitude Modulation DSB-WC.md': '7 常规调幅',
+  'Y3S1/CPS/CPS Lecture 8 Amplitude Modulation SSB.md': '8 单边带调制',
+  'Y3S1/CPS/CPS Lecture 9 Amplitude Modulation VSB.md': '9 残留边带调制',
+  'Y3S1/CPS/CPS Lecture 11 FM and PM.md': '11 调频与调相',
+  'Y3S1/CPS/CPS Lecture 12 FM Bandwidth Analysis.md': '12 调频带宽分析',
+  'Y3S1/CPS/CPS Lecture 13 FM Demodulation.md': '13 调频解调',
+  'Y3S1/CPS/CPS Lecture 14 FM Generation.md': '14 调频信号的产生',
+  'Y3S1/CPS/CPS Lecture 16 & 17 Analog to Digital Conversion.md': '16-17 模数转换',
+  'Y3S1/CPS/CPS Lecture 18 Digital Modulation in AWGN Channel.md': '18 高斯白噪声信道中的数字调制',
+  'Y3S1/CPS/CPS Lecture 19 Noise in Digital Modulation.md': '19 数字调制中的噪声',
+  'Y3S2/CCD/Review/Review 1.md': '1 考试分析与复习重点',
+  'Y3S2/EPMF/Block 3/Lecture 13-2 Extended Version.md': '13 II 财务报表与支出分类（拓展）',
+  'early/EP/Lecture7_Fix.md': '7 模数转换器工作原理（修订）',
+  'early/EP/Lecture9.md': '9 I2C 总线',
+  'early/EP/Lecture10.md': '10 SPI 接口',
+  'early/EP/MS_Review_Notes/B4P1.md': '10 SPI 接口',
+  'early/EP/MS_Review_Notes/B4P2.md': '11 I2C 通信协议',
+};
+
 /** 课程首页的文件名：`README.md`、`index.md` 与 `*-README.md` 都算落地页。 */
 export const LANDING_NAMES: readonly string[] = ['README.md', 'index.md'];
 
@@ -384,26 +410,26 @@ export interface ExtraGroupDefinition {
 /**
  * 侧栏之外还需要补在末尾的分组。
  *
- * - `aiml`：两篇中文补充笔记收进「附加资料 Additional Resources」；
- * - `cps`：整棵 `Y3S1/CPS` 旧树收进「旧版归档 Legacy CPS」。
+ * - `aiml`：两篇中文补充笔记收进「附加资料」；
+ * - `cps`：整棵 `Y3S1/CPS` 旧树收进「旧版归档」。
  */
 export const EXTRA_GROUPS: readonly ExtraGroupDefinition[] = [
   {
     courseId: 'aiml',
     id: 'extra',
-    label: '附加资料 Additional Resources',
+    label: '附加资料',
     rule: {
       kind: 'supplementary',
       keyword: '补充',
       limit: 2,
       warning:
-        'aiml 里找不到标题或分类含「补充」的笔记，已退回该课末尾两篇讲义填进「附加资料 Additional Resources」。',
+        'aiml 里找不到标题或分类含「补充」的笔记，已退回该课末尾两篇讲义填进「附加资料」。',
     },
   },
   {
     courseId: 'cps',
     id: 'legacy',
-    label: '旧版归档 Legacy CPS',
+    label: '旧版归档',
     rule: { kind: 'legacy' },
   },
 ];

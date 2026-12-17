@@ -308,6 +308,7 @@ test('课程目录按侧栏建树，并生成可编译的 courses.ts', () => {
   assert.match(source, /export const courses: readonly CourseSpec\[\]/u);
   assert.match(source, /id: 'mc'/u);
   assert.match(source, /landingId: 'year4\/mc\/index\.md'/u);
+  assert.match(source, /id: 'year4\/mc\/lecture-1\.md', label: '第一讲'/u);
   assert.match(source, /category: '移动通信 MC'/u);
   assert.ok(!/any/u.test(source));
 });
@@ -650,9 +651,21 @@ test('课程 README 的 H1 拆成 title / subtitle / courseCode', () => {
     '# 通信原理与系统 CPS<br><span class="h2-in-h1">Communication Principles and Systems</span>\n\n正文。\n',
   );
   assert.equal(split.title, '通信原理与系统');
+  assert.equal(split.titleEn, undefined);
   assert.equal(split.subtitle, 'Communication Principles and Systems');
   assert.equal(split.courseCode, 'CPS');
   assert.ok(!split.body.includes('<span'));
+});
+
+test('课程 README 的三行 H1 同时保留中英文课名和课程编号', () => {
+  const split = splitCourseHeading(
+    '# 高阶数字通信<br>Advanced Digital Communication<br /><span class="h2-in-h1">UESTC4028 / UESTCHN4001</span>\n\n正文。\n',
+  );
+  assert.equal(split.title, '高阶数字通信');
+  assert.equal(split.titleEn, 'Advanced Digital Communication');
+  assert.equal(split.subtitle, 'UESTC4028 / UESTCHN4001');
+  assert.equal(split.body, '正文。\n');
+  assert.equal(splitCourseHeading('# 信息论基础<br/>Information Theory').titleEn, 'Information Theory');
 });
 
 test('目录注释被提取成 tocExclude 并从正文删除', () => {
@@ -1171,7 +1184,7 @@ const CONFIG_SOURCE = [
   '  themeConfig: {',
   '    sidebar: [',
   "      { text: '第四学年', items: [",
-  "        { text: 'MC', items: [{ text: '课程首页', link: '/Y4S1/MC/' }, { text: '第一讲', link: '/Y4S1/MC/Lecture 1' }] },",
+  "        { text: 'MC', items: [{ text: '课程首页', link: '/Y4S1/MC/' }, { text: 'Lecture 1', link: '/Y4S1/MC/Lecture 1' }] },",
   "        { text: 'ADC', items: [{ text: '第一讲', link: '/Y4S1/ADC/Lecture 1' }] },",
   '      ] },',
   "      { text: '第三学年秋', items: [",
@@ -1207,7 +1220,7 @@ function fixtureSource(): Record<string, string | Uint8Array> {
       '',
       '课程说明。',
       '',
-      '<CourseIndex :groups="[{ title: \'讲义\', items: [{ id: \'/Y4S1/MC/Lecture 1\', title: \'第一讲\' }] }]" />',
+      '<CourseIndex :groups="[{ title: \'讲义\', items: [{ id: \'/Y4S1/MC/Lecture 1\', title: \'无线通信系统导论\' }] }]" />',
     ].join('\n'),
     'Y4S1/MC/Lecture 1.md': [
       '---',
@@ -1422,6 +1435,10 @@ test('端到端：dry-run → write → check 全链路幂等，示范页不被�
         'courseId: changelog',
         '---',
         '',
+        '## V8.0 Alpha 2 - 2026-12-17',
+        '',
+        '全站重构。',
+        '',
         '## 2026 年 12 月',
         '',
         '- 迁站记录。',
@@ -1516,7 +1533,7 @@ test('端到端：dry-run → write → check 全链路幂等，示范页不被�
     assert.match(changelogText, /^order: 2$/mu);
     assert.match(changelogText, /^section: 'misc'$/mu);
     assert.match(changelogText, /^category: '杂项'$/mu);
-    assert.ok(changelogText.indexOf('## 2026 年 12 月') < changelogText.indexOf('## 2025-01'));
+    assert.match(changelogText, /## V8\.0 Alpha 2[\s\S]*全站重构。[\s\S]*## 2026 年 12 月[\s\S]*## 2025-01/);
     assert.ok(changelogText.includes('- 初始版本。'));
     const changelogBody = changelogText.replace(/^---\n[\s\S]*?\n---\n/u, '');
     assert.ok(!/^# /mu.test(changelogBody), '正文不应再有 H1');
@@ -1525,6 +1542,7 @@ test('端到端：dry-run → write → check 全链路幂等，示范页不被�
     const coursesText = readFileSync(path.join(targetRoot, 'src/data/courses.ts'), 'utf8');
     assert.match(coursesText, /id: 'mc'/u);
     assert.match(coursesText, /landingId: 'year4\/mc\/index\.mdx'/u);
+    assert.match(coursesText, /id: 'year4\/mc\/lecture-1\.mdx', label: '1 无线通信系统导论'/u);
     assert.match(coursesText, /category: '移动通信 MC'/u);
     assert.match(coursesText, /landingId: 'early\/ms\/index\.mdx'/u);
     assert.match(coursesText, /landingId: 'misc\/changelog\.md'/u);

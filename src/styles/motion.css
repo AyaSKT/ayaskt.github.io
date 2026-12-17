@@ -10,6 +10,9 @@
 :root {
   /* M3 spring step response at unit mass and zero initial velocity.
      Samples are spaced evenly over the time to settle within 0.1%. */
+  --md3-fast-spring: var(--md-sys-motion-duration-fast-spatial) var(--md-sys-motion-spring-fast-spatial);
+  --md3-spring: var(--md-sys-motion-duration-default-spatial) var(--md-sys-motion-spring-default-spatial);
+  --aw-press-transition: scale var(--md3-fast-spring), border-radius var(--md3-fast-spring);
   --md-sys-motion-duration-fast-spatial: 421ms;
   --md-sys-motion-spring-fast-spatial: linear(
     0, 0.0999, 0.3186, 0.563, 0.7772, 0.9358, 1.0349, 1.0832, 1.0947, 1.0838, 1.0626, 1.0395,
@@ -83,10 +86,11 @@
 .md3-state-layer:active::before { opacity: var(--md-sys-state-pressed-opacity); }
 
 .md3-shape-morph {
-  border-radius: var(--md3-shape-from, var(--md-sys-shape-corner-full));
-  transition: border-radius var(--md-sys-motion-duration-fast-spatial) var(--md-sys-motion-spring-fast-spatial);
+  /* 形变从控件半高起步。9999px 仅适用于不参与空间弹簧插值的静态胶囊。 */
+  border-radius: var(--md3-shape-from, 18px);
+  transition: var(--aw-press-transition);
 }
-.md3-shape-morph:is(:active, [aria-pressed='true'], [data-morphed='true']) {
+.md3-shape-morph:is([aria-pressed='true'], [data-morphed='true']) {
   border-radius: var(--md3-shape-to, var(--md-sys-shape-corner-medium));
 }
 
@@ -116,51 +120,30 @@
   to { transform: scale(1); }
 }
 
-@keyframes md3-reveal {
-  from { opacity: 0; translate: 0 1.25rem; }
-  to { opacity: 1; translate: 0; }
+@media screen and (prefers-reduced-motion: no-preference) {
+  [data-md3-reveal='pending']:not(:focus-within) { opacity: 0; }
+  [data-md3-reveal='visible']:where(:not(:focus-within)) {
+    animation: md3-rise var(--md-sys-motion-duration-slow-spatial) var(--md-sys-motion-spring-slow-spatial) var(--md3-reveal-delay, 0ms) backwards,
+      md3-fade var(--md-sys-motion-duration-slow-effects) var(--md-sys-motion-spring-slow-effects) var(--md3-reveal-delay, 0ms) backwards;
+  }
 }
-
-[data-md3-reveal='pending'] { opacity: 0; }
-[data-md3-reveal='visible'] {
-  animation: md3-reveal var(--md-sys-motion-duration-default-spatial) var(--md-sys-motion-spring-default-spatial)
-    var(--md3-reveal-delay, 0ms) both;
-}
-
-[data-md3-reveal='pending']:focus-within { opacity: 1; }
-
-@keyframes md3-shared-axis-out {
-  to { opacity: 0; transform: translateX(calc(-1 * var(--md3-axis-direction, 1) * 1.5rem)); }
-}
-
-@keyframes md3-shared-axis-in {
-  from { opacity: 0; transform: translateX(calc(var(--md3-axis-direction, 1) * 1.5rem)); }
-}
-
-:root[data-md3-shared-axis='backward'] { --md3-axis-direction: -1; }
-:root[data-md3-shared-axis]::view-transition-old(root) {
-  animation: md3-shared-axis-out 160ms var(--md-sys-motion-easing-emphasized-accelerate) both;
-}
-
-:root[data-md3-shared-axis]::view-transition-new(root) {
-  animation: md3-shared-axis-in 300ms var(--md-sys-motion-easing-emphasized-decelerate) both;
-}
+@keyframes md3-rise { from { translate: 0 22px; } }
+@keyframes md3-fade { from { opacity: 0; } }
 
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
-    animation-duration: .01ms !important;
-    animation-delay: 0ms !important;
-    transition-duration: .01ms !important;
+    /* .01ms 仍会在首帧保留旧值，使锁滚动时的补偿错开一帧。 */
+    animation: none !important;
+    transition: none !important;
     scroll-behavior: auto !important;
   }
 
   ::view-transition-group(*),
   ::view-transition-old(*),
   ::view-transition-new(*) {
-    animation-duration: .01ms !important;
-    animation-delay: 0ms !important;
+    animation: none !important;
   }
 
   [data-md3-reveal='pending'] { opacity: 1; }
@@ -169,6 +152,24 @@
 }
 
 @layer components {
+/* 按压只改独立的 scale，避开卡片的 translate、入场动画及 ripple 的裁剪层。
+   WebGL 宿主保留引擎驱动的 scale 与拖拽，CSS 只接管普通控件。 */
+@media (prefers-reduced-motion: no-preference) {
+  :is(.docs-next-card, .md3-course-index__card, .lab-gallery__card, .lab-colors__card) {
+    --md3-shape-to: var(--md-sys-shape-corner-large);
+  }
+  .lab-shapes__card { --md3-shape-to: min(var(--lab-shapes-card-radius), var(--md-sys-shape-corner-small)); }
+  :is(.md3-shape-morph, .md3-button, .md3-icon-button, .md3-filter-chip, .md3-search-result, .monet-swatch,
+    .md3-rail-pane__close, .md3-rail-pane__link, .md3-doc-print-btn, .md3-mindmap__btn,
+    .md3-code-copy, .md3-mermaid-btn, .md3-song-card__toggle, .docs-next-card,
+    .md3-course-index__card, .timeline-details summary, .timeline-notes__item,
+    .lab-gallery__card, .lab-colors__card, .lab-shapes__card, .docs-sidebar-caret-btn,
+    .md3-mindmap__menu-item, .md3-rail-brand):active:not(:disabled, [aria-disabled='true']) {
+    scale: .98;
+    border-radius: var(--md3-shape-to, var(--md-sys-shape-corner-small));
+  }
+}
+
 /* 明暗切换：沿用 Material 3 官网（m3.material.io）的 500ms Standard 全站表层渐变，
    表层、渐变色标与图形填充按 500ms 平滑过渡，文字前景按更快的 280ms 跟进，避免首帧白底白字或黑底黑字闪烁。 */
 :root[data-md3-theme-transition],

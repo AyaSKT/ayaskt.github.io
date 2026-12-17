@@ -1,6 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import Icon from '../components/Icon.astro';
+import DisplayTitle from '../components/DisplayTitle.astro';
 import MonetSwatches from '../components/MonetSwatches.astro';
 import ColorInspector from '../components/lab/ColorInspector.astro';
 import TypeSpecimen from '../components/lab/TypeSpecimen.astro';
@@ -10,7 +10,6 @@ import ComponentGallery from '../components/lab/ComponentGallery.astro';
 import GlassLabHeroActions from '../components/md3-glass/GlassLabHeroActions';
 import GlassLabThemeControls from '../components/md3-glass/GlassLabThemeControls';
 import GlassLabAnchorNav from '../components/md3-glass/GlassLabAnchorNav';
-import '../styles/lab/base.css';
 ---
 
 <BaseLayout
@@ -21,13 +20,12 @@ import '../styles/lab/base.css';
   <div class="lab-page" data-lab-page>
     <header class="lab-hero">
       <div class="lab-hero-copy">
-        <span class="lab-hero-label"><Icon name="science" size={17} />M3 Expressive Lab</span>
-        <h1 class="lab-hero-title">看见色彩、<em>形变</em><br />与弹簧。</h1>
+        <DisplayTitle size="page" latin="Lab" title="看见色彩、形变与弹簧。" />
         <p class="lab-hero-lead">
           48 个实时莫奈语义色、15 档 Noto CJK 排版标尺、有机形变体验台、5 轨物理弹簧竞速与完整组件画廊，
           全部跑在同一个自托管主题引擎与同一套语义令牌之上。
         </p>
-        <GlassLabHeroActions client:load />
+        <GlassLabHeroActions client:lab={390} />
       </div>
 
       <div class="lab-hero-controls" role="group" aria-label="莫奈主题实时切换">
@@ -35,12 +33,12 @@ import '../styles/lab/base.css';
           <span class="lab-control-label">种子色板</span>
           <MonetSwatches compact />
         </div>
-        <GlassLabThemeControls client:load />
+        <GlassLabThemeControls client:lab={315} />
       </div>
     </header>
 
     <nav class="lab-anchors" aria-label="实验室展台">
-      <GlassLabAnchorNav client:load />
+      <GlassLabAnchorNav client:lab={465} />
     </nav>
 
     <ColorInspector />

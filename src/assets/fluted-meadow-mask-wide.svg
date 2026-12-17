@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1536" height="1024" viewBox="0 0 1536 1024">
+  <!-- fluted-meadow-wide.png 的 RGB 纹理。红通道是雾的浓度，绿通道限制折射，蓝通道保护细节。 -->
+  <defs>
+    <filter id="haze" x="-70%" y="-80%" width="240%" height="260%" color-interpolation-filters="sRGB">
+      <feGaussianBlur stdDeviation="82"/>
+    </filter>
+    <filter id="soft" x="-60%" y="-80%" width="220%" height="260%" color-interpolation-filters="sRGB">
+      <feGaussianBlur stdDeviation="21"/>
+    </filter>
+    <path id="figures" d="M757 288Q772 198 876 196L945 243 919 316
+      Q948 386 976 467L914 572 862 604 895 673 871 672 846 606
+      Q767 594 723 512L752 598Q839 754 703 838L678 907 652 902 679 821
+      Q548 791 517 670L622 549 579 570Q520 564 646 473
+      Q657 390 742 417L782 390 740 420 726 329Z"/>
+  </defs>
+  <rect width="1536" height="1024" fill="#000"/>
+  <!-- 高低错落的树丛和花簇分别决定不同棱纹的长度。 -->
+  <g fill="red" filter="url(#haze)">
+    <path opacity=".76" d="M128 302L330 131 425 202 536 157 583 332 788 390 661 566
+      556 607 370 703 194 564 237 429Z
+      M947 335L1058 399 1183 257 1387 356 1252 440 1341 521 1150 663 1102 559 973 613Z
+      M212 671L529 455 775 507 672 733 448 775 321 894Z"/>
+    <path opacity=".83" d="M668 374L858 128 961 244 1067 621 1252 807 993 893
+      886 742 738 825 588 710Z"/>
+    <use href="#figures"/>
+    <ellipse cx="958" cy="731" rx="116" ry="60" opacity=".45"/>
+  </g>
+  <g filter="url(#soft)">
+    <use href="#figures" fill="#ffde00"/>
+    <path fill="#fffd15" d="M860 304 894 352 932 408 870 460 837 450 904 384Z
+      M646 527 709 559 671 627 731 706 665 707 602 601Z"/>
+    <ellipse cx="870" cy="260" rx="84" ry="79" fill="#fff"/>
+    <ellipse cx="690" cy="457" rx="76" ry="70" fill="#fff"/>
+    <path fill="white" d="M697 467 815 365 853 370 726 504Z"/>
+  </g>
+</svg>

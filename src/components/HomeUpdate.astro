@@ -1,0 +1,80 @@
+---
+import ContentImage from './content/ContentImage.astro';
+import type { recentTimelineCards } from '../lib/home-library';
+
+interface Props {
+  card: ReturnType<typeof recentTimelineCards>[number];
+  lead?: boolean;
+}
+
+const { card, lead = false } = Astro.props;
+const { href, name, code, cover, coverAlt, imagePosition, accent, items, notes } = card;
+const remaining = items.length - notes.length;
+// 保留源图的比例，交给各自图框的 object-position 取景。
+const width = Math.min(1440, cover && typeof cover !== 'string' ? cover.width : 1440);
+const height = cover && typeof cover !== 'string' ? Math.round(width * cover.height / cover.width) : width / 2;
+// 时间线里的宽幅通信框图需要展示全图，保留两边的信号标注。
+const diagram = cover && typeof cover !== 'string' && cover.width / cover.height > 2.2;
+const Card = lead ? 'article' : 'a';
+const Cover = lead ? 'a' : 'div';
+const Title = lead ? 'a' : 'span';
+
+const aliases = new Map([
+  ['amber', 'var(--md-sys-color-primary)'],
+  ['frost', 'var(--md-sys-color-tertiary)'],
+  ['rose', 'var(--md-sys-color-error)'],
+]);
+const raw = accent && (aliases.get(accent) ?? accent);
+---
+
+<Card
+  class:list={['home-card', 'home-update', lead && 'home-update--lead', !cover && 'home-update--text']}
+  href={lead ? undefined : href}
+  style={raw ? { '--update-color': raw } : undefined}
+  data-md3-reveal
+>
+  {cover && (
+    <Cover
+      class="media-card__cover"
+      data-diagram={diagram || undefined}
+      href={lead ? href : undefined}
+      tabindex={lead ? -1 : undefined}
+      aria-hidden="true"
+    >
+      <ContentImage src={cover} alt={coverAlt ?? ''} position={imagePosition} {width} {height} />
+    </Cover>
+  )}
+  <div class="home-update__body">
+    <h3>
+      <Title class="home-update__title" href={lead ? href : undefined}>
+        <span>{name}</span>{code && <span class="home-update__code">{code}</span>}
+      </Title>
+    </h3>
+    {(card.title || (lead && card.note)) && (
+      <p class="home-update__stage">
+        {card.title}{lead && card.note && <span>{card.title && ' · '}{card.note}</span>}
+      </p>
+    )}
+    {lead ? (
+      <>
+        {notes.length > 0 && (
+          <ol class="home-update__notes">
+            {notes.map((note) => (
+              <li>
+                <a href={note.href}>
+                  <time datetime={note.date}>{note.date.slice(5).replace('-', '.')}</time>
+                  <span>{note.title}</span>
+                </a>
+              </li>
+            ))}
+          </ol>
+        )}
+        {remaining > 0 && (
+          <a class="home-update__more" href="/timeline">另外 {remaining} 篇 <span aria-hidden="true">→</span></a>
+        )}
+      </>
+    ) : (
+      <span class="home-update__more">{items.length} 篇笔记 <span aria-hidden="true">→</span></span>
+    )}
+  </div>
+</Card>

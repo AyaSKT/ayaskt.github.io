@@ -1,36 +1,15 @@
-import {
-  argbFromHex, hexFromArgb, Hct, MaterialDynamicColors,
-  SchemeExpressive, SchemeTonalSpot, SchemeNeutral, SchemeVibrant,
-} from '@material/material-color-utilities';
 import { setCurrentPreferences, setTargetThemeMode } from './theme-prefs';
-import { getCuratedColorTokens } from './theme-curated-tokens';
+import { paletteKey, unpackColors } from './theme-palette';
 import {
-  CURATED_PALETTES, DEFAULT_THEME, MD3_COLOR_ROLES, THEME_CONTRASTS, THEME_STORAGE_KEY,
+  CURATED_PALETTES, DEFAULT_THEME, THEME_STORAGE_KEY,
   type ResolvedMode, type ThemePreferences,
 } from './theme-presets';
 
 export { getTargetThemeMode, readMd3Theme } from './theme-prefs';
 
+declare const __MD3_PRESETS__: Record<string, [string, string]>;
+
 type ThemeTokens = Record<`--md-sys-color-${string}`, string>;
-
-const schemes = {
-  expressive: SchemeExpressive,
-  'tonal-spot': SchemeTonalSpot,
-  neutral: SchemeNeutral,
-  vibrant: SchemeVibrant,
-};
-
-const colors = new MaterialDynamicColors();
-const colorTokens = MD3_COLOR_ROLES.map(({ role, token }) => ({ token, color: colors[role]() }));
-
-export function getMd3ColorTokens(
-  seed: string, mode: ResolvedMode, variant: ThemePreferences['variant'], contrast: ThemePreferences['contrast'],
-): ThemeTokens {
-  const Scheme = schemes[variant];
-  const level = THEME_CONTRASTS.find(({ id }) => id === contrast)?.level ?? 0;
-  const scheme = new Scheme(Hct.fromInt(argbFromHex(seed)), mode === 'dark', level);
-  return Object.fromEntries(colorTokens.map(({ token, color }) => [token, hexFromArgb(color.getArgb(scheme))]));
-}
 
 // 明暗切换交给 CSS 层的 500ms Standard 渐变，这里只负责挂 / 摘标记位。
 const THEME_TRANSITION_MS = 540;
@@ -55,7 +34,7 @@ export async function applyMd3Theme(prefs: ThemePreferences, _origin?: { x: numb
   const revision = ++themeRevision;
   const root = document.documentElement;
   const { mode, contrast } = prefs;
-  // 候选方案自带种子色：静态方案只换语义色表，tonal 方案走标准 TonalSpot 现算。
+  // 候选方案自带种子色，旧版 tonal 方案固定使用 TonalSpot。
   const preset = CURATED_PALETTES.find(({ id }) => id === prefs.curated);
   const curated = preset?.id;
   const sourceSeed = preset?.seed ?? prefs.seed;
@@ -69,14 +48,21 @@ export async function applyMd3Theme(prefs: ThemePreferences, _origin?: { x: numb
     ? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
     : mode;
   setTargetThemeMode(resolvedMode);
-  const key = `${seed}/${variant}/${contrast}/${curated ?? ''}`;
+  const key = paletteKey(preferences);
   if (palettes?.key !== key) {
-    const buildTokens = (target: ResolvedMode): ThemeTokens => {
-      if (curated === 'terracotta-tonal') return getMd3ColorTokens('#D97757', target, 'tonal-spot', contrast);
-      const curatedTokens = curated ? getCuratedColorTokens(curated, target, contrast) : undefined;
-      return curatedTokens ?? getMd3ColorTokens(seed, target, variant, contrast);
-    };
-    palettes = { key, light: buildTokens('light'), dark: buildTokens('dark') };
+    const pair = __MD3_PRESETS__[key];
+    if (pair) {
+      palettes = { key, light: unpackColors(pair[0]), dark: unpackColors(pair[1]) };
+    } else {
+      // 只有用户自选的种子色需要下载 Material 色彩引擎。晚到的旧请求不能覆盖新偏好。
+      const { getMd3ColorTokens } = await import('./theme-material');
+      if (revision !== themeRevision) return;
+      palettes = {
+        key,
+        light: getMd3ColorTokens(seed, 'light', variant, contrast),
+        dark: getMd3ColorTokens(seed, 'dark', variant, contrast),
+      };
+    }
   }
   const tokens = palettes[resolvedMode];
   const alternateTokens = palettes[resolvedMode === 'light' ? 'dark' : 'light'];

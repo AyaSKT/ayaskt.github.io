@@ -1,6 +1,6 @@
 @layer md3 {
 /* 歌曲卡：SongCard.astro 的壳与 SongCardReact 岛共用同一套类名。
-   整卡只有一层 tonal 表面 + 一层柔和投影，岛的根节点不再自带底色，
+   整卡共用一层 tonal 表面，岛的根节点不再自带底色，
    因此岛外的附加笔记与播放器天然长在同一张卡上；颜色一律取 --md-sys-color-*。 */
 
 /* ---------- 壳：一张卡片的唯一表面 ---------- */
@@ -8,39 +8,15 @@
 .md3-song-card-shell {
   margin-block: 1.5rem;
   padding: 14px;
-  border: 0;
-  border-radius: 8px;
-  background: var(--md-sys-color-surface-container-lowest);
-  box-shadow:
-    0 0 14px 4px color-mix(in srgb, var(--md-sys-color-shadow) 4%, transparent),
-    0 14px 34px color-mix(in srgb, var(--md-sys-color-shadow) 10%, transparent);
+  border-radius: var(--md-sys-shape-corner-extra-large);
+  background: var(--md-sys-color-surface-container);
   color: var(--md-sys-color-on-surface);
   break-inside: avoid;
-  transition: box-shadow 240ms var(--md-sys-motion-easing-standard);
+  transition: background-color 180ms var(--md-sys-motion-easing-standard);
 }
 
-/* 悬停只抬一指高度，卡片不该因为指针经过而跳动。 */
 @media (hover: hover) {
-  .md3-song-card-shell:hover {
-    box-shadow:
-      0 0 16px 4px color-mix(in srgb, var(--md-sys-color-shadow) 6%, transparent),
-      0 16px 38px color-mix(in srgb, var(--md-sys-color-shadow) 12%, transparent);
-  }
-}
-
-/* 暗色下投影要更实才压得住深底，否则整张卡会浮得没有边界。 */
-:root[data-theme='dark'] .md3-song-card-shell {
-  box-shadow:
-    0 0 14px 4px color-mix(in srgb, var(--md-sys-color-shadow) 22%, transparent),
-    0 14px 34px color-mix(in srgb, var(--md-sys-color-shadow) 36%, transparent);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme]) .md3-song-card-shell {
-    box-shadow:
-      0 0 14px 4px color-mix(in srgb, var(--md-sys-color-shadow) 22%, transparent),
-      0 14px 34px color-mix(in srgb, var(--md-sys-color-shadow) 36%, transparent);
-  }
+  .md3-song-card-shell:hover { background: var(--md-sys-color-surface-container-high); }
 }
 
 /* ---------- 岛根节点：左方形封面 + 右纵向弹性栈 ---------- */
@@ -56,7 +32,7 @@
   color: var(--md-sys-color-on-surface);
 }
 
-/* ---------- 封面：永远是正方形 ---------- */
+/* ---------- 封面保持 1:1，加载与播放共用圆角裁切 ---------- */
 
 .md3-song-card__cover-frame {
   position: relative;
@@ -64,9 +40,8 @@
   place-items: center;
   inline-size: 100%;
   aspect-ratio: 1;
-  border-radius: 8px;
+  border-radius: var(--md-sys-shape-corner-large);
   overflow: hidden;
-  background: var(--md-sys-color-surface-container-high);
   color: var(--md-sys-color-on-surface-variant);
   transition:
     filter 320ms var(--md-sys-motion-easing-standard),
@@ -75,6 +50,7 @@
 
 .md3-song-card__cover {
   display: block;
+  border-radius: inherit;
   inline-size: 100%;
   block-size: 100%;
   object-fit: cover;
@@ -137,8 +113,8 @@
 /* 专辑名是副标题：衬线、半粗、压低对比度。 */
 .md3-song-card__album {
   font-family: var(--md-sys-typescale-font-editorial);
-  font-size: .95rem;
-  font-weight: 600;
+  font-size: var(--aw-size-reading);
+  font-weight: var(--md-sys-typescale-weight-editorial-title);
   line-height: 1.34;
   color: var(--md-sys-color-on-surface-variant);
   overflow-wrap: anywhere;
@@ -146,10 +122,8 @@
 
 /* 曲名走衬线粗体，与站点正文的编辑排版同一族。 */
 .md3-song-card__title {
-  font-family: var(--md-sys-typescale-font-editorial);
-  font-size: 1.26rem;
-  font-weight: 700;
-  line-height: 1.32;
+  font: var(--aw-heading-3);
+  letter-spacing: var(--aw-tracking-title);
   color: var(--md-sys-color-on-surface);
   overflow-wrap: anywhere;
 }
@@ -166,7 +140,7 @@
 
 .md3-song-card__artist {
   font-family: var(--md-sys-typescale-font-plain);
-  font-size: .9rem;
+  font-size: var(--aw-size-body);
   font-weight: 500;
   line-height: 1.4;
   color: var(--md-sys-color-on-surface-variant);
@@ -188,6 +162,10 @@
   transition:
     opacity 160ms var(--md-sys-motion-easing-standard),
     transform 160ms var(--md-sys-motion-easing-standard);
+}
+
+.md3-song-card__link:is(:hover, :focus-visible) {
+  background: color-mix(in srgb, currentColor 10%, transparent);
 }
 
 .md3-song-card__link img {
@@ -229,7 +207,7 @@
   gap: 2px;
   justify-items: center;
   max-inline-size: 100%;
-  animation: md3-song-card-preview-in .24s cubic-bezier(.19, 1, .22, 1) both;
+  animation: md3-song-card-preview-in .24s var(--md-sys-motion-easing-emphasized-decelerate) both;
 }
 
 @keyframes md3-song-card-preview-in {
@@ -245,7 +223,7 @@
 
 .song-card-preview__original {
   font-family: var(--md-sys-typescale-font-editorial);
-  font-size: .94rem;
+  font-size: var(--aw-size-reading);
   font-weight: 600;
   line-height: 1.46;
   color: var(--md-sys-color-on-surface);
@@ -254,13 +232,13 @@
 }
 
 /* 句长三档缩字：越长越收，两行卡住不折成三段。 */
-.song-card-preview__original.is-original-balanced { font-size: .88rem; }
-.song-card-preview__original.is-original-dense { font-size: .82rem; }
-.song-card-preview__original.is-original-compact { font-size: .76rem; }
+.song-card-preview__original.is-original-balanced { font-size: var(--aw-size-body); }
+.song-card-preview__original.is-original-dense { font-size: var(--aw-size-compact); }
+.song-card-preview__original.is-original-compact { font-size: var(--aw-size-label); }
 
 .song-card-preview__translation {
   font-family: var(--md-sys-typescale-font-editorial);
-  font-size: .82rem;
+  font-size: var(--aw-size-compact);
   font-weight: 500;
   line-height: 1.4;
   color: var(--md-sys-color-on-surface-variant);
@@ -270,7 +248,7 @@
 /* 下一句只做上下文提示，颜色再淡一档。 */
 .song-card-preview__next {
   font-family: var(--md-sys-typescale-font-editorial);
-  font-size: .82rem;
+  font-size: var(--aw-size-compact);
   font-weight: 500;
   line-height: 1.4;
   color: var(--md-sys-color-on-surface-variant);
@@ -296,7 +274,7 @@
   block-size: 34px;
   padding: 0;
   border: 0;
-  border-radius: var(--md-sys-shape-corner-full);
+  border-radius: 17px;
   background: linear-gradient(
     135deg,
     color-mix(in srgb, var(--md-sys-color-primary) 88%, var(--md-sys-color-on-primary)),
@@ -306,6 +284,7 @@
   box-shadow: 0 6px 14px color-mix(in srgb, var(--md-sys-color-primary) 28%, transparent);
   cursor: pointer;
   transition:
+    var(--aw-press-transition),
     transform 180ms var(--md-sys-motion-easing-standard),
     box-shadow 180ms var(--md-sys-motion-easing-standard),
     background 180ms var(--md-sys-motion-easing-standard);
@@ -315,7 +294,7 @@
   .md3-song-card__toggle:not(:disabled):hover { transform: translateY(-1px); }
 }
 
-.md3-song-card__toggle:active:not(:disabled) { transform: translateY(0) scale(.96); }
+.md3-song-card__toggle:active:not(:disabled) { transform: translateY(0); }
 
 /* 不可播放时退回中性底，仍然占住播放键的位置，不留下一个空洞。 */
 .md3-song-card__toggle:disabled {
@@ -356,12 +335,6 @@
 .md3-song-card__volume-input {
   inline-size: 92px;
   block-size: 14px;
-}
-
-.md3-song-card__progress:focus-visible,
-.md3-song-card__volume-input:focus-visible {
-  outline: 2px solid var(--md-sys-color-primary);
-  outline-offset: 3px;
 }
 
 .md3-song-card__progress:disabled { cursor: default; }
@@ -442,7 +415,7 @@
   grid-template-columns: 38px minmax(0, 1fr) 38px;
   align-items: center;
   gap: 6px;
-  font-size: .72rem;
+  font-size: var(--aw-size-label);
   font-variant-numeric: tabular-nums;
   color: var(--md-sys-color-on-surface-variant);
   line-height: 1.2;
@@ -528,12 +501,8 @@
   display: grid;
   place-items: center;
   inline-size: 116px;
-  padding: 11px 12px;
-  border-radius: 8px;
-  background: color-mix(in srgb, var(--md-sys-color-surface-container-high) 94%, transparent);
-  box-shadow:
-    0 2px 6px color-mix(in srgb, var(--md-sys-color-shadow) 10%, transparent),
-    0 10px 24px color-mix(in srgb, var(--md-sys-color-shadow) 18%, transparent);
+  padding: 12px;
+  border-radius: var(--md-sys-shape-corner-medium);
   opacity: 0;
   pointer-events: none;
   transform: translateY(4px);
@@ -565,7 +534,7 @@
 /* 缺音源等静态说明：不是实时状态，因此不进 aria-live。 */
 .md3-song-card__hint {
   margin: 0;
-  font-size: .72rem;
+  font-size: var(--aw-size-label);
   line-height: 1.4;
   color: var(--md-sys-color-on-surface-variant);
 }
@@ -578,24 +547,12 @@
   background: none;
   box-shadow: none;
   color: var(--md-sys-color-on-surface-variant);
-  font-size: .88rem;
+  font-size: var(--aw-size-body);
   line-height: 1.58;
 }
 
 .md3-song-card__extra > :first-child { margin-block-start: 0; }
 .md3-song-card__extra > :last-child { margin-block-end: 0; }
-
-/* ---------- 焦点：自定义控件不能吃掉键盘焦点 ---------- */
-
-.md3-song-card :is(
-  .md3-song-card__toggle,
-  .md3-song-card__link,
-  .md3-song-card__mute,
-  .md3-song-card__retry
-):focus-visible {
-  outline: 2px solid var(--md-sys-color-primary);
-  outline-offset: 2px;
-}
 
 /* ---------- 窄屏：收紧间距，音量改收进 2 列 ---------- */
 
@@ -616,18 +573,18 @@
 
   .md3-song-card__volume { display: none; }
 
-  .md3-song-card__title { font-size: 1.08rem; }
-  .md3-song-card__album { font-size: .86rem; }
+  .md3-song-card__title { font-size: var(--aw-size-title); }
+  .md3-song-card__album { font-size: var(--aw-size-body); }
 
   .song-card-preview {
     min-height: 58px;
     padding-inline: 0;
   }
 
-  .song-card-preview__original { font-size: .86rem; }
-  .song-card-preview__original.is-original-balanced { font-size: .82rem; }
-  .song-card-preview__original.is-original-dense { font-size: .78rem; }
-  .song-card-preview__original.is-original-compact { font-size: .72rem; }
+  .song-card-preview__original { font-size: var(--aw-size-body); }
+  .song-card-preview__original.is-original-balanced { font-size: var(--aw-size-compact); }
+  .song-card-preview__original.is-original-dense { font-size: var(--aw-size-label); }
+  .song-card-preview__original.is-original-compact { font-size: var(--aw-size-caption); }
 
   .md3-song-card__time-row { grid-template-columns: 32px minmax(0, 1fr) 32px; }
 
@@ -670,27 +627,21 @@
   .md3-song-card__cover-frame[data-loading='true']::after { display: none; }
 }
 
-/* 高对比模式：给自定义控件补功能轮廓，并把常驻收起的图标提到常显。 */
+/* 高对比模式下常显外链，控件使用实色。 */
 :root[data-contrast='high'] .md3-song-card__link {
   opacity: 1;
   pointer-events: auto;
   transform: none;
 }
 
-:root[data-contrast='high'] .md3-song-card :is(
-  .md3-song-card__toggle,
-  .md3-song-card__link,
-  .md3-song-card__mute,
-  .md3-song-card__retry
-) {
-  outline: 1px solid currentColor;
-  outline-offset: -1px;
+:root[data-contrast='high'] .md3-song-card :is(.md3-song-card__mute, .md3-song-card__link, .md3-song-card__retry) {
+  background: var(--md-sys-color-secondary-container);
+  color: var(--md-sys-color-on-secondary-container);
 }
 
 /* 强制色彩模式：全部退回系统色，渐变、投影与浮层一起关掉。 */
 @media (forced-colors: active) {
   .md3-song-card-shell,
-  .md3-song-card__cover-frame,
   .md3-song-card__volume-popover {
     background: Canvas;
     color: CanvasText;
@@ -717,9 +668,8 @@
   .md3-song-card__link,
   .md3-song-card__mute,
   .md3-song-card__retry {
-    border: 1px solid CanvasText;
-    background: Canvas;
-    color: CanvasText;
+    background: ButtonFace;
+    color: ButtonText;
     box-shadow: none;
     opacity: 1;
     pointer-events: auto;
@@ -729,14 +679,7 @@
   .md3-song-card__mute[aria-pressed='true'] {
     background: Highlight;
     color: HighlightText;
-    border-color: Highlight;
   }
-
-  /* 浮层在强制色彩下没有透明度可用，聚焦或悬停时直接给出实底。 */
-  .md3-song-card__volume:is(:hover, :focus-within) .md3-song-card__volume-popover {
-    border: 1px solid CanvasText;
-  }
-  .md3-song-card__volume-popover::after { background: Canvas; border: 1px solid CanvasText; }
 
   .md3-song-card__progress::-webkit-slider-runnable-track,
   .md3-song-card__volume-input::-webkit-slider-runnable-track {

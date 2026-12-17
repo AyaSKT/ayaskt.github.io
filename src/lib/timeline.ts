@@ -356,3 +356,33 @@ export function buildTimeline(
 
   return entries.sort(compareEntries);
 }
+
+interface TimelineYear {
+  year: number;
+  noteCount: number;
+  entryCount: number;
+  months: { period: TimelinePeriod; month: number; entries: TimelineEntry[] }[];
+}
+
+/** 按归档周期倒序分章。同月保留输入顺序和阶段内的笔记顺序。 */
+export function groupTimelineByYear(entries: readonly TimelineEntry[]): TimelineYear[] {
+  const years: TimelineYear[] = [];
+  const sorted = [...entries].sort((a, b) => b.period.localeCompare(a.period));
+  for (const entry of sorted) {
+    const [year, month] = entry.period.split('-').map(Number);
+    let chapter = years.at(-1);
+    if (chapter?.year !== year) {
+      chapter = { year, noteCount: 0, entryCount: 0, months: [] };
+      years.push(chapter);
+    }
+    let group = chapter.months.at(-1);
+    if (group?.period !== entry.period) {
+      group = { period: entry.period, month, entries: [] };
+      chapter.months.push(group);
+    }
+    group.entries.push(entry);
+    chapter.entryCount++;
+    chapter.noteCount += entry.items.length;
+  }
+  return years;
+}

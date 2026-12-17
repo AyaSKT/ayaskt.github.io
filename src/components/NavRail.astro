@@ -1,5 +1,8 @@
 ---
+import { Image } from 'astro:assets';
+import avatar from '../assets/ayaskt.png';
 import GlassNavRail from './md3-glass/GlassNavRail';
+import { site } from '../config/site';
 import type { NavRailMenuData } from '../lib/nav-rail';
 
 interface Props {
@@ -11,5 +14,19 @@ const { menu } = Astro.props;
 const pathname = Astro.url.pathname;
 ---
 <div class="md3-rail" transition:persist="md3-rail" data-md3-rail>
-  <GlassNavRail pathname={pathname} menu={menu} client:load />
+  <GlassNavRail pathname={pathname} menu={menu} client:load>
+    <a class="md3-rail-brand md3-state-layer" href="/" aria-label={`${site.name} 首页`}>
+      <Image
+        src={avatar}
+        alt=""
+        width={44}
+        height={44}
+        densities={[1, 2, 3]}
+        format="webp"
+        quality={95}
+        loading="eager"
+        draggable="false"
+      />
+    </a>
+  </GlassNavRail>
 </div>

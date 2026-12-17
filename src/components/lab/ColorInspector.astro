@@ -1,5 +1,4 @@
 ---
-import '../../styles/lab/colors.css';
 import GlassLabColorToolbar, { type ColorFilterCounts } from '../../components/md3-glass/GlassLabColorToolbar';
 import { MD3_COLOR_ROLES } from '../../lib/theme-presets';
 
@@ -97,7 +96,7 @@ const swatchStyle = (card: ColorCard): string =>
   data-lab-colors-filter="all"
   data-lab-colors-copy="css"
 >
-  <header class="lab-section-head">
+  <header class="lab-section-head" data-md3-reveal>
     <span class="lab-section-eyebrow">颜色</span>
     <h2 class="lab-section-title" id="lab-colors-title">48 色语义检视器</h2>
     <p class="lab-section-lead">
@@ -106,7 +105,7 @@ const swatchStyle = (card: ColorCard): string =>
   </header>
 
   <div class="lab-colors__toolbar">
-    <GlassLabColorToolbar client:load counts={counts} />
+    <GlassLabColorToolbar client:lab={540} counts={counts} />
   </div>
 
   <p class="lab-colors__status" role="status" data-lab-colors-status>

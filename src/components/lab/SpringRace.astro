@@ -1,6 +1,5 @@
 ---
 import { GlassLabRaceToolbar } from '../md3-glass/GlassLabRaceToolbar';
-import '../../styles/lab/race.css';
 
 interface RaceTrack {
   key: string;
@@ -62,14 +61,14 @@ const TRACKS: RaceTrack[] = [
 ---
 
 <section class="lab-section lab-race" id="motion" data-lab-mount="race" aria-labelledby="lab-race-title">
-  <header class="lab-section-head">
+  <header class="lab-section-head" data-md3-reveal>
     <span class="lab-section-eyebrow">竞速</span>
     <h2 class="lab-section-title" id="lab-race-title">5 轨弹簧竞速</h2>
     <p class="lab-section-lead">曲线与时长直接取自 motion.css，五条动画共享同一 startTime。可切换往返、慢动作与复位。</p>
   </header>
 
   <div class="lab-race__toolbar" role="group" aria-label="竞速控制">
-    <GlassLabRaceToolbar client:load />
+    <GlassLabRaceToolbar client:visible={{ rootMargin: '300px' }} />
   </div>
 
   <p class="lab-race__hint">

@@ -1,6 +1,5 @@
 ---
 import { GlassLabShapeSelector } from '../md3-glass/GlassLabShapeSelector';
-import '../../styles/lab/shapes.css';
 
 interface Point {
   x: number;
@@ -139,7 +138,7 @@ const defaultStep = CORNER_STEPS.find((step) => step.token === DEFAULT_CORNER) ?
   data-shape-labels={JSON.stringify(SHAPE_LABELS)}
   aria-labelledby="lab-shapes-title"
 >
-  <header class="lab-section-head">
+  <header class="lab-section-head" data-md3-reveal>
     <span class="lab-section-eyebrow">形变</span>
     <h2 class="lab-section-title" id="lab-shapes-title">Shape Morphing 形变展台</h2>
     <p class="lab-section-lead">十档 Shape Scale 圆角量表加五种有机形。点档位把圆角套到展台，按住形状看按下形，松开切到圆润形。</p>
@@ -188,7 +187,7 @@ const defaultStep = CORNER_STEPS.find((step) => step.token === DEFAULT_CORNER) ?
     </div>
 
     <div class="lab-shapes__choices">
-      <GlassLabShapeSelector client:load figures={SELECTOR_FIGURES} />
+      <GlassLabShapeSelector client:visible={{ rootMargin: '300px' }} figures={SELECTOR_FIGURES} />
     </div>
 
     <dl class="lab-shapes__readout">

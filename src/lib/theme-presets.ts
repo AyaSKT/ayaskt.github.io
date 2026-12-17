@@ -10,11 +10,28 @@ export const MONET_PRESETS = [
 ] as const;
 
 /**
- * `#D97757` 的 5 套候选比对方案：前 4 套是显式校验过 WCAG 的静态语义色，
- * 第 5 套 `terracotta-tonal` 走标准 MD3 TonalSpot 原算法动态计算，作为对照。
+ * 精选方案包含独立的语义色表。terracotta-tonal 走标准 MD3 TonalSpot 算法。
  * 这里保持零第三方依赖：模块会被 React 岛与 SSR 直接导入。
  */
+export const DEFAULT_PALETTE = {
+  id: 'meadow-mist', label: '花间雾蓝', subtitle: '雾蓝灰 · 灰紫 · 豆沙玫瑰', seed: '#6F8E9D',
+  swatch: ['#6F8E9D', '#AD9FAE', '#A56A6B'],
+} as const;
+
+const WARM_PALETTE = {
+  id: 'terracotta-nord', label: '陶土北境', subtitle: 'Nord深 · 陶土主色', seed: '#D97757',
+  swatch: ['#D97757', '#2D333F', '#88C0D0'],
+} as const;
+
+// 调色室、首页和实验室共用相同的顺序。固定方案通过 id 取色，不能只按 seed 选中。
+export const PALETTE_OPTIONS = [
+  ...[DEFAULT_PALETTE, WARM_PALETTE].map(preset => ({ ...preset, curated: true })),
+  ...MONET_PRESETS.map(preset => ({ ...preset, curated: false })),
+];
+
+// 继续识别之前保存的配色，避免老用户刷新时发生主题变化。
 export const CURATED_PALETTES = [
+  DEFAULT_PALETTE,
   {
     id: 'terracotta-stone', label: '陶土纸感 · 石色', subtitle: '暖炭深 · 石色激活', seed: '#D97757',
     swatch: ['#D97757', '#E6E1D9', '#E3EBF1'],
@@ -23,17 +40,14 @@ export const CURATED_PALETTES = [
     id: 'terracotta-blush', label: '陶土纸感 · 微醺', subtitle: '暖炭深 · 淡红激活', seed: '#D97757',
     swatch: ['#D97757', '#F3E6E0', '#362823'],
   },
-  {
-    id: 'terracotta-nord', label: '陶土北境 · 暖标', subtitle: 'Nord深 · 陶土主色', seed: '#D97757',
-    swatch: ['#D97757', '#2E3440', '#88C0D0'],
-  },
+  WARM_PALETTE,
   {
     id: 'terracotta-nord-frost', label: '陶土北境 · 冰蓝', subtitle: 'Nord深 · 冰蓝主色', seed: '#D97757',
     swatch: ['#A64F37', '#88C0D0', '#2E3440'],
   },
   {
     id: 'terracotta-tonal', label: '陶土经典 · MD3 对照', subtitle: '#D97757 · TonalSpot 原算法', seed: '#D97757',
-    swatch: ['#D97757', '#FFDBD0', '#F4E2A7'], fullWidth: true,
+    swatch: ['#D97757', '#FFDBD0', '#F4E2A7'],
   },
 ] as const satisfies readonly {
   id: string;
@@ -41,7 +55,6 @@ export const CURATED_PALETTES = [
   subtitle: string;
   seed: string;
   swatch: readonly [string, string, string];
-  fullWidth?: boolean;
 }[];
 
 export type CuratedPaletteId = typeof CURATED_PALETTES[number]['id'];
@@ -78,10 +91,10 @@ export interface ThemePreferences {
 
 export const DEFAULT_THEME: ThemePreferences = {
   mode: 'system',
-  seed: '#D97757',
+  seed: DEFAULT_PALETTE.seed,
   variant: 'tonal-spot',
   contrast: 'standard',
-  curated: 'terracotta-nord',
+  curated: DEFAULT_PALETTE.id,
 };
 
 const colorRoles = [

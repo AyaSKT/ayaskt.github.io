@@ -2,6 +2,8 @@ import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 import { sectionOrder, semesterOrder } from './config/site';
+import { extractDocText } from './lib/doc-text';
+import { readingStatsFromText } from './lib/reading-meta';
 
 /**
  * 学段只能落在对应分区：第三学年的两个学期属于 year3，
@@ -15,17 +17,39 @@ const semesterSections: Record<string, readonly string[]> = {
   'year2-spring': ['early'],
 };
 
+const files = glob({
+  pattern: '**/*.{md,mdx}',
+  base: './src/content/docs',
+  // id 保留扩展名，避免 `notes.md` 与 `notes/index.md` 撞 id。
+  generateId: ({ entry }) => entry.replace(/\\/g, '/'),
+});
+
 const docs = defineCollection({
-  loader: glob({
-    pattern: '**/*.{md,mdx}',
-    base: './src/content/docs',
-    // id 保留扩展名（`guide/index.md`），避免 `notes.md` 与 `notes/index.md` 撞 id；
-    // 对外 URL 由 lib/doc-routes 的 sourceToRoute 统一推导，这里只做路径分隔符归一。
-    // 改动本文件会同时清空内容层缓存，修改插件后需要它来丢弃旧的渲染结果。
-    generateId: ({ entry }) => entry.replace(/\\/g, '/'),
-  }),
+  loader: {
+    ...files,
+    load(context) {
+      // glob 只写入新增和变更的文档。随条目一起缓存，首页和搜索就无需重新解析全库。
+      // 调整文本提取或统计规则后，和修改 Markdown 插件一样需重新执行 astro sync --force。
+      return files.load({
+        ...context,
+        store: {
+          ...context.store,
+          set(entry) {
+            const search = extractDocText(entry.body ?? '', entry.filePath ?? entry.id);
+            const readingStats = readingStatsFromText(search.text);
+            return context.store.set({ ...entry, data: { ...entry.data, search, readingStats } });
+          },
+        },
+      });
+    },
+  },
   schema: ({ image }) => z.object({
+    // 这两项由 loader 在校验 frontmatter 后写入。
+    readingStats: z.object({ words: z.number(), minutes: z.number() }).optional(),
+    search: z.object({ text: z.string(), headings: z.array(z.string()).optional() }).optional(),
     title: z.string(),
+    // 课程 README 的英文课名与中文课名共用 H1，课程编号保留在 subtitle。
+    titleEn: z.string().optional(),
     description: z.string(),
     section: z.enum(sectionOrder).default('notes'),
     // 学段只在 year3 / early 里有意义，具体组合由下面的 superRefine 校验。
@@ -48,7 +72,7 @@ const docs = defineCollection({
     courseCode: z.string().optional(),
     stub: z.boolean().default(false),
     legacy: z.boolean().default(false),
-    tocMaxDepth: z.number().int().min(1).max(4).optional(),
+    tocMaxDepth: z.number().int().min(1).max(6).optional(),
     tocExclude: z.array(z.string()).optional(),
   }).superRefine((data, ctx) => {
     const semester = data.semester;

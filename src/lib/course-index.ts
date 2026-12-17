@@ -43,7 +43,7 @@ export interface CourseIndexOptions {
   category?: string;
   /** 自动聚合模式下额外排除的文档 id。 */
   excludeIds?: string[];
-  /** 关掉摘要，两种模式都生效。 */
+  /** 显式开启才自动提取文档摘要。设为 false 时也隐藏手写的 note。 */
   showPreview?: boolean;
   /** 关掉全部封面。 */
   hideCover?: boolean;
@@ -145,7 +145,7 @@ function resolveExplicitGroup(
       title: item.title ?? doc.data.title,
       subtitle: item.subtitle,
       href: doc.href,
-      preview: showPreview === false ? undefined : item.note ?? getDocPreview(doc),
+      preview: showPreview === false ? undefined : item.note ?? (showPreview ? getDocPreview(doc) : undefined),
       cover,
       code: item.code,
       // 组内顺序即书写顺序，不做任何排序。
@@ -196,7 +196,7 @@ function aggregateGroups(
         id: doc.id,
         title: doc.data.title,
         href: doc.href,
-        preview: props.showPreview === false ? undefined : getDocPreview(doc),
+        preview: props.showPreview ? getDocPreview(doc) : undefined,
         cover: props.hideCover === true ? undefined : doc.data.cover,
         number: index + 1,
       })),

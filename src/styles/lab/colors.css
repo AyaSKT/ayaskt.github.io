@@ -61,38 +61,29 @@
   display: none;
 }
 
-/* 零描边色卡：section 为 surface-container-low，卡底 lowest 托起实色块。 */
+/* 只给样色铺底，按钮沿用公共状态层。 */
 .lab-colors__card {
   display: grid;
   gap: 7px;
   inline-size: 100%;
   min-inline-size: 0;
   padding: 6px 6px 8px;
-  border-radius: 20px;
-  background: var(--md-sys-color-surface-container-lowest);
+  border-radius: var(--md-sys-shape-corner-large-increased);
   color: var(--md-sys-color-on-surface);
   text-align: start;
   transition:
-    background-color 180ms var(--md-sys-motion-easing-standard),
     translate var(--md3-fast-spring),
-    scale var(--md3-fast-spring);
+    var(--aw-press-transition);
 }
 
 @media (hover: hover) {
   .lab-colors__card:hover {
     translate: 0 -2px;
-    background: var(--md-sys-color-surface-container);
   }
 }
 
 .lab-colors__card:active {
   translate: 0 0;
-  scale: .97;
-}
-
-.lab-colors__card:focus-visible {
-  outline: 3px solid var(--md-sys-color-primary);
-  outline-offset: 3px;
 }
 
 .lab-colors__swatch {
@@ -123,7 +114,7 @@
   color: var(--md-sys-color-on-surface);
   font: var(--md-sys-typescale-label-small);
   font-family: var(--md-sys-typescale-font-mono);
-  font-size: .62rem;
+  font-size: var(--aw-size-caption);
   letter-spacing: -.01em;
 }
 
@@ -138,7 +129,7 @@
   display: block;
   color: var(--md-sys-color-on-surface);
   font-family: var(--md-sys-typescale-font-mono);
-  font-size: .74rem;
+  font-size: var(--aw-size-label);
   font-variant-numeric: tabular-nums;
   letter-spacing: .01em;
 }
@@ -146,7 +137,7 @@
 .lab-colors__name {
   color: var(--md-sys-color-on-surface-variant);
   font-family: var(--md-sys-typescale-font-mono);
-  font-size: .66rem;
+  font-size: var(--aw-size-caption);
   line-height: 1.35;
   overflow-wrap: anywhere;
 }
@@ -155,8 +146,6 @@
 @media (forced-colors: active) {
   .lab-colors__swatch {
     forced-color-adjust: none;
-    outline: 1px solid CanvasText;
-    outline-offset: -1px;
   }
 }
 
@@ -175,10 +164,8 @@
     padding: 12px 12px 40px;
     margin: -12px -12px 0;
     overscroll-behavior-x: contain;
-    scrollbar-width: none;
   }
 
-  .lab-colors__field::-webkit-scrollbar { display: none; }
 
   .lab-colors__grid {
     gap: 8px;

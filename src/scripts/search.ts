@@ -353,7 +353,25 @@ async function updateResults(dialog: HTMLDialogElement) {
       .sort((a, b) => b.score - a.score);
 
     status.textContent = matches.length ? `找到 ${matches.length} 篇文档` : '没有找到匹配的文档';
+    // 只合并相邻的同类结果，保留相关度顺序、选项 id 与方向键的遍历顺序。
+    let group: HTMLDivElement | undefined;
+    let previousCategory: string | undefined;
     for (const [index, { entry }] of matches.slice(0, maxResults).entries()) {
+      const category = `${sidebarSections[entry.section].label} · ${entry.category}`;
+      if (!group || previousCategory !== category) {
+        group = document.createElement('div');
+        group.className = 'md3-search-group';
+        group.setAttribute('role', 'group');
+        const heading = document.createElement('div');
+        heading.className = 'md3-search-group__title';
+        heading.id = `md3-search-group-${index}`;
+        heading.textContent = category;
+        group.setAttribute('aria-labelledby', heading.id);
+        group.append(heading);
+        results.append(group);
+        previousCategory = category;
+      }
+
       const anchor = document.createElement('a');
       anchor.id = `md3-search-option-${index}`;
       anchor.className = 'md3-search-result md3-state-layer';
@@ -361,14 +379,12 @@ async function updateResults(dialog: HTMLDialogElement) {
       anchor.dataset.md3Ripple = '';
       anchor.tabIndex = -1;
       anchor.href = entry.href;
-      const category = document.createElement('small');
-      category.textContent = `${sidebarSections[entry.section].label} · ${entry.category}`;
       const title = document.createElement('strong');
       appendHighlighted(title, entry.title, plan.pattern);
       const summary = document.createElement('span');
       appendHighlighted(summary, summaryFor(entry, plan), plan.pattern);
-      anchor.append(category, title, summary);
-      results.append(anchor);
+      anchor.append(title, summary);
+      group.append(anchor);
     }
     results.hidden = !matches.length;
     results.setAttribute('aria-busy', 'false');

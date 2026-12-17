@@ -29,7 +29,7 @@ export function readMd3Theme(): ThemePreferences {
       && typeof saved.seed === 'string' && /^#[0-9a-f]{6}$/i.test(saved.seed)
       && MONET_VARIANTS.some(({ id }) => id === saved.variant)
       && THEME_CONTRASTS.some(({ id }) => id === saved.contrast)) {
-      // curated 只认 5 套候选方案里的 id：旧偏好或手改的值一律当作自由选色。
+      // 未收录的方案按自由选色处理。
       const curated = CURATED_PALETTES.find(({ id }) => id === saved.curated)?.id;
       return {
         mode: saved.mode, seed: saved.seed.toUpperCase(), variant: saved.variant, contrast: saved.contrast,

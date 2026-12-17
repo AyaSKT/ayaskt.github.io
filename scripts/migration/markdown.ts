@@ -306,7 +306,9 @@ export interface CourseHeadingParts {
   readonly body: string;
   /** H1 第一段（`<br>` 之前）的纯文本，课程代码已剥离。 */
   readonly title?: string;
-  /** `<span class="h2-in-h1">` 里的英文副标题。 */
+  /** 主标题换行后的英文课名，独立于下方的课程编号。 */
+  readonly titleEn?: string;
+  /** `<span class="h2-in-h1">` 里的副标题，通常是课程编号。 */
   readonly subtitle?: string;
   /** 标题末尾的课程代码，例如 `CPS`、`EPM&F`、`MC`。 */
   readonly courseCode?: string;
@@ -393,9 +395,8 @@ function withSpanContinuation(markdown: string, heading: ExtractedHeading): Extr
  * 拆解课程 README 的 H1，并把它从正文里移除。
  *
  * 旧材料的写法形如
- * `# 通信原理与系统 CPS <br> <span class="h2-in-h1">Communication Principles and Systems</span>`，
- * 这里各自取回：`title` 是 `<br>` 之前的第一段纯文本（末尾的课程代码被剥掉），
- * `subtitle` 是 `h2-in-h1` 那个 `span` 的文字，`courseCode` 是标题末尾的大写代码。
+ * `# 高阶数字通信<br>Advanced Digital Communication<br><span class="h2-in-h1">UESTC4028 / UESTCHN4001</span>`。
+ * 先摘出 span 里的 subtitle，再按换行拆出中英文主标题。首行末尾的课程简称仍单列为 courseCode。
  *
  * 标题里的 HTML 实体先解成字符（`&nbsp;` 换成空格，否则课程代码前就没有分隔符），
  * span 被换行折断时先用 {@link withSpanContinuation} 补回来再拆。
@@ -408,11 +409,9 @@ export function splitCourseHeading(markdown: string): CourseHeadingParts {
   const span = SUBTITLE_SPAN.exec(raw);
   const subtitle = span ? plainInlineText(span[1] ?? '') : '';
 
-  const brIndex = raw.search(LINE_BREAK);
-  const firstSegment = brIndex === -1 ? raw : raw.slice(0, brIndex);
-  // subtitle 的文字属于副标题，不能混进 title（没有 `<br>` 时尤其明显）。
-  const titleSource = firstSegment.replace(new RegExp(SUBTITLE_SPAN_ANY.source, SUBTITLE_SPAN_ANY.flags), ' ');
-  const stripped = plainInlineText(titleSource);
+  const [first = '', ...rest] = raw.replace(SUBTITLE_SPAN_ANY, ' ').split(LINE_BREAK);
+  const stripped = plainInlineText(first);
+  const titleEn = plainInlineText(rest.join(' '));
 
   let title = stripped;
   let courseCode = '';
@@ -427,6 +426,7 @@ export function splitCourseHeading(markdown: string): CourseHeadingParts {
   return {
     body: extracted.body,
     ...(title ? { title } : {}),
+    ...(titleEn ? { titleEn } : {}),
     ...(subtitle ? { subtitle } : {}),
     ...(courseCode ? { courseCode } : {}),
   };
@@ -1505,6 +1505,7 @@ export function deriveDescription(markdown: string, fallback: string, maxLength 
 /** frontmatter 的固定键序：与 `DocFrontmatter` 的字段声明顺序一致。 */
 const FRONTMATTER_ORDER = [
   'title',
+  'titleEn',
   'description',
   'section',
   'semester',

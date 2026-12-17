@@ -1,0 +1,42 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import DisplayTitle from '../components/DisplayTitle.astro';
+import Icon from '../components/Icon.astro';
+---
+
+<BaseLayout title="找不到页面" description="这个地址没有对应的页面，可以返回首页或搜索笔记。">
+  <section class="missing-page">
+    <DisplayTitle size="page" latin="404" title="找不到页面" />
+    <p>这个地址没有对应的页面，<span>试试搜索课程名或讲义标题。</span></p>
+    <div class="missing-actions">
+      <a class="md3-button md3-button--filled md3-state-layer" href="/" data-md3-ripple>
+        <Icon name="arrow_back" size={18} />返回首页
+      </a>
+      <button class="md3-button md3-button--tonal md3-state-layer" type="button" data-md3-search-trigger data-md3-ripple>
+        <Icon name="search" size={18} />打开搜索
+      </button>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .missing-page {
+    display: grid;
+    place-content: center;
+    gap: 1.5rem;
+    min-block-size: calc(100svh - var(--md3-bottom-clearance));
+    padding: 1.5rem;
+    text-align: center;
+  }
+  .missing-page :global(.display-title) { justify-self: center; }
+  p {
+    margin: 0;
+    text-wrap: balance;
+    color: var(--md-sys-color-on-surface-variant);
+  }
+  p span { display: inline-block; }
+  .missing-actions { display: flex; justify-content: center; flex-wrap: wrap; gap: .75rem; }
+  @media (max-width: 959px) {
+    .missing-page { min-block-size: calc(100svh - var(--md3-bottom-clearance) - 64px - env(safe-area-inset-top)); }
+  }
+</style>

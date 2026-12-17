@@ -8,7 +8,7 @@ import { monetTabsClassName, monetTabsHighlightClassName } from '@/components/md
 import { getThemeBridge } from '@/lib/theme-bridge';
 import { readMd3Theme } from '@/lib/theme-prefs';
 import {
-  CURATED_PALETTES, DEFAULT_THEME, MONET_PRESETS, MONET_VARIANTS, THEME_CONTRASTS, THEME_MODES,
+  DEFAULT_THEME, PALETTE_OPTIONS, MONET_VARIANTS, THEME_CONTRASTS, THEME_MODES,
   type ThemePreferences,
 } from '@/lib/theme-presets';
 
@@ -17,10 +17,9 @@ const VARIANT_OPTIONS = MONET_VARIANTS.map(({ id, label }) => ({ value: id, labe
 const MODE_OPTIONS = THEME_MODES.map(({ id, label }) => ({ value: id, label }));
 const CONTRAST_OPTIONS = THEME_CONTRASTS.map(({ id, label }) => ({ value: id, label }));
 
-/** 玻璃胶囊的莫奈配色：面板层、次级容器、主容器各一档。 */
+/** 玻璃胶囊的莫奈配色：关闭与重置分别使用中性色和次级容器色。 */
 const quietChip = 'bg-[var(--md-sys-color-surface-container-high)] text-[var(--md-sys-color-on-surface-variant)]';
 const tonalChip = 'bg-[var(--md-sys-color-secondary-container)] text-[var(--md-sys-color-on-secondary-container)]';
-const accentChip = 'bg-[var(--md-sys-color-primary-container)] text-[var(--md-sys-color-on-primary-container)]';
 
 /**
  * 莫奈调色室的内容：预设、自定义种子与三组 GlassTabs。
@@ -85,8 +84,8 @@ export function GlassThemeStudio() {
   }
 
   return (
-    <div ref={panelRef}>
-      <div className="monet-studio-header">
+    <div ref={panelRef} className="monet-studio-panel">
+      <header className="monet-studio-header">
         <span className="monet-studio-icon"><Md3Icon name="palette" /></span>
         <h2 id="monet-studio-title">莫奈调色室</h2>
         <form method="dialog">
@@ -94,81 +93,55 @@ export function GlassThemeStudio() {
             <Md3Icon name="close" />
           </Md3GlassButton>
         </form>
-      </div>
+      </header>
 
-      {/* 预设交给 theme-studio.ts 的委托代理：这里不绑点击，aria-pressed 与脚本的比较逻辑保持一致。 */}
-      <div className="monet-swatches" role="group" aria-label="莫奈种子色">
-        {MONET_PRESETS.map(({ label, subtitle, seed, swatch: [a, b, c] }) => (
-          <button
-            key={seed}
-            className="monet-swatch md3-state-layer"
-            type="button"
-            data-monet-seed={seed}
-            aria-pressed={!prefs.curated && prefs.seed.toUpperCase() === seed.toUpperCase()}
-          >
-            <span className="monet-swatch-disc" aria-hidden="true" style={{ '--swatch-a': a, '--swatch-b': b, '--swatch-c': c } as CSSProperties}>
-              <span className="monet-swatch-check"><Md3Icon name="check" size={16} /></span>
-            </span>
-            <span className="monet-swatch-label">{label}<small>{subtitle}</small></span>
-          </button>
-        ))}
-      </div>
-
-      {/* 候选比对同样交给 theme-studio.ts 的委托代理：只留 data-monet-curated，绝不挂 onClick。 */}
-      <fieldset className="monet-setting monet-curated-section">
-        <legend>#D97757 候选比对</legend>
-        <div className="monet-curated-grid">
-          {CURATED_PALETTES.map((preset) => {
-            const { id, label, subtitle, swatch: [a, b, c] } = preset;
-            // 第 5 套是 TonalSpot 原算法对照，用 in 运算符窄化联合类型后才敢读 fullWidth。
-            const fullWidth = 'fullWidth' in preset && preset.fullWidth;
-            return (
-              <button
-                key={id}
-                className={`monet-swatch monet-curated-item md3-state-layer${fullWidth ? ' monet-curated-item--full' : ''}`}
-                type="button"
-                data-monet-curated={id}
-                aria-pressed={prefs.curated === id}
-              >
-                <span className="monet-swatch-disc" aria-hidden="true" style={{ '--swatch-a': a, '--swatch-b': b, '--swatch-c': c } as CSSProperties}>
-                  <span className="monet-swatch-check"><Md3Icon name="check" size={16} /></span>
-                </span>
-                <span className="monet-swatch-label">{label}<small>{subtitle}</small></span>
-              </button>
-            );
-          })}
+      <div className="monet-studio-body">
+        <div className="monet-swatches" role="group" aria-label="主题配色">
+          {PALETTE_OPTIONS.map(({ id, label, subtitle, seed, curated, swatch: [a, b, c] }) => (
+            <button
+              key={id}
+              className="monet-swatch md3-state-layer"
+              type="button"
+              title={subtitle}
+              data-monet-seed={curated ? undefined : seed}
+              data-monet-curated={curated ? id : undefined}
+              aria-pressed={curated ? prefs.curated === id : !prefs.curated && prefs.seed === seed}
+            >
+              <span className="monet-swatch-disc" aria-hidden="true" style={{ '--swatch-a': a, '--swatch-b': b, '--swatch-c': c } as CSSProperties}>
+                <span className="monet-swatch-check"><Md3Icon name="check" size={16} /></span>
+              </span>
+              <span className="monet-swatch-label">{label}</span>
+            </button>
+          ))}
         </div>
-      </fieldset>
 
-      {/* 取色器保持非受控：value 由脚本在提交后写回，output 跟着当前 seed。 */}
-      <label className="monet-custom md3-state-layer">
-        <input type="color" defaultValue={prefs.seed} data-monet-custom="" />
-        <span>自定义取色</span>
-        <output data-monet-hex="" suppressHydrationWarning>{prefs.seed}</output>
-      </label>
+        {/* 取色器保持非受控：value 由脚本在提交后写回，output 跟着当前 seed。 */}
+        <label className="monet-custom md3-state-layer">
+          <input type="color" defaultValue={prefs.seed} data-monet-custom="" />
+          <span>自定义取色</span>
+          <output data-monet-hex="" suppressHydrationWarning>{prefs.seed}</output>
+        </label>
 
-      <fieldset className="monet-setting">
-        <legend>莫奈算法</legend>
-        <GlassTabs options={VARIANT_OPTIONS} value={prefs.variant} onValueChange={(variant) => change({ variant, curated: undefined })}
-          aria-label="莫奈算法" size="md" highlightClassName={monetTabsHighlightClassName} className={monetTabsClassName} />
-      </fieldset>
-      <fieldset className="monet-setting">
-        <legend>明暗模式</legend>
-        <GlassTabs options={MODE_OPTIONS} value={prefs.mode} onValueChange={(mode) => change({ mode })}
-          aria-label="明暗模式" size="md" highlightClassName={monetTabsHighlightClassName} className={monetTabsClassName} />
-      </fieldset>
-      <fieldset className="monet-setting">
-        <legend>对比度</legend>
-        <GlassTabs options={CONTRAST_OPTIONS} value={prefs.contrast} onValueChange={(contrast) => change({ contrast })}
-          aria-label="对比度" size="md" highlightClassName={monetTabsHighlightClassName} className={monetTabsClassName} />
-      </fieldset>
+        <div className="monet-setting">
+          <span aria-hidden="true">莫奈算法</span>
+          <GlassTabs options={VARIANT_OPTIONS} value={prefs.variant} onValueChange={(variant) => change({ variant, curated: undefined })}
+            aria-label="莫奈算法" size="md" highlightClassName={monetTabsHighlightClassName} className={monetTabsClassName} />
+        </div>
+        <div className="monet-setting">
+          <span aria-hidden="true">明暗模式</span>
+          <GlassTabs options={MODE_OPTIONS} value={prefs.mode} onValueChange={(mode) => change({ mode })}
+            aria-label="明暗模式" size="md" highlightClassName={monetTabsHighlightClassName} className={monetTabsClassName} />
+        </div>
+        <div className="monet-setting">
+          <span aria-hidden="true">对比度</span>
+          <GlassTabs options={CONTRAST_OPTIONS} value={prefs.contrast} onValueChange={(contrast) => change({ contrast })}
+            aria-label="对比度" size="md" highlightClassName={monetTabsHighlightClassName} className={monetTabsClassName} />
+        </div>
+      </div>
 
-      <footer className="flex flex-wrap items-center justify-between gap-2 pt-3">
+      <footer className="monet-studio-footer">
         <Md3GlassButton type="button" size="md" className={tonalChip} data-monet-reset="">
-          重置为陶土北境
-        </Md3GlassButton>
-        <Md3GlassButton asChild size="md" className={accentChip}>
-          <a href="/lab">查看 Token <Md3Icon name="arrow_forward" /></a>
+          重置为默认
         </Md3GlassButton>
       </footer>
     </div>

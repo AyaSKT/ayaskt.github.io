@@ -33,7 +33,7 @@ function notify(message: string): void {
 }
 
 /** 玻璃胶囊的莫奈配色：面板层 / 次级容器 / 三级容器 / 主容器各一档。 */
-const quietChip = 'bg-[var(--md-sys-color-surface-container-high)] text-[var(--md-sys-color-on-surface)]';
+const quietChip = 'bg-[var(--md-sys-color-surface-container-highest)] text-[var(--md-sys-color-on-surface)]';
 const tonalChip = 'bg-[var(--md-sys-color-secondary-container)] text-[var(--md-sys-color-on-secondary-container)]';
 const tertiaryChip = 'bg-[var(--md-sys-color-tertiary-container)] text-[var(--md-sys-color-on-tertiary-container)]';
 const primaryChip = 'bg-[var(--md-sys-color-primary)] text-[var(--md-sys-color-on-primary)]';
@@ -45,7 +45,7 @@ const BUTTON_ROLES = [
   { label: '表面操作', look: quietChip, toast: 'Surface 按钮：已创建副本' },
   {
     label: '抬升操作',
-    look: 'bg-[var(--md-sys-color-surface-container-low)] text-[var(--md-sys-color-on-surface)] shadow-md',
+    look: 'bg-[var(--md-sys-color-surface-container)] text-[var(--md-sys-color-on-surface)] shadow-[var(--md-sys-elevation-level-1)]',
     toast: 'Elevated 按钮：已置顶这条内容',
   },
   {
@@ -222,11 +222,11 @@ export function GlassLabGallery() {
               同步配色
             </GlassActionButton>
             <GlassPopover>
-              {/* 触发器自带 bg-white/60 与 text-neutral-900（同在 utilities 层），
+              {/* 触发器自带玻璃底色（同在 utilities 层），
                   必须加 `!` 才能让莫奈表面色与文字色落地；它是官方 GlassPopoverTrigger，
                   不参与 Md3GlassButton 迁移，也没有 size prop（固定 h-12），
                   这一行要与 40px 的液滴按钮齐平，所以只在这枚触发器上覆写成 h-10。 */}
-              <GlassPopoverTrigger className="!h-10 !bg-[var(--md-sys-color-surface-container-high)] !text-[var(--md-sys-color-on-surface)]">设计原则</GlassPopoverTrigger>
+              <GlassPopoverTrigger className="!h-10 !bg-[var(--md-sys-color-surface-container-highest)] !text-[var(--md-sys-color-on-surface)]">设计原则</GlassPopoverTrigger>
               <GlassPopoverContent>
                 <GlassPopoverTitle>静态外观与交互物理层</GlassPopoverTitle>
                 <GlassPopoverDescription>
@@ -366,7 +366,7 @@ export function GlassLabGallery() {
             <span className="lab-gallery__value" aria-hidden="true">{radius}px</span>
           </div>
           <div
-            className="lab-gallery__preview bg-[var(--md-sys-color-surface-container-high)]"
+            className="lab-gallery__preview"
             style={{ borderRadius: `${radius}px` }}
             aria-hidden="true"
           />

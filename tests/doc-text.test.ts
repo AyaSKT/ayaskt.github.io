@@ -1,10 +1,18 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { extractDocPlainText } from '../src/lib/doc-text';
+import { extractDocPlainText, extractDocText } from '../src/lib/doc-text';
 
 function mdx(source: string): string {
   return extractDocPlainText(source, 'src/content/docs/syntax/sample.mdx');
 }
+
+test('MDX 从正文语法树提取检索标题，保留展示标点并排除代码和锚点', () => {
+  const source = "## 欧姆定律 Ohm's Law {#ohm}\n\n### **推导**\n\n```md\n## 代码示例\n```\n";
+  const { text, headings } = extractDocText(source, 'sample.mdx');
+  assert.deepEqual(headings, ['欧姆定律 Ohm’s Law', '推导']);
+  assert.ok(text.includes("Ohm's Law"));
+  assert.ok(!text.includes('#ohm'));
+});
 
 test('JSX 只提取白名单里的字符串属性', () => {
   const text = mdx([

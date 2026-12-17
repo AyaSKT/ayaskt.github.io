@@ -66,5 +66,5 @@ export function getEditUrl(doc: Doc) {
 }
 
 /** 阅读统计与日期格式化统一由 lib/reading-meta 提供，这里原样转发，调用方不必改导入路径。 */
-export { estimateReadingStats, formatUpdatedDate } from './reading-meta';
+export { estimateReadingStats, getReadingStats, formatUpdatedDate } from './reading-meta';
 export type { ReadingMeta, ReadingStats } from './reading-meta';

@@ -79,6 +79,30 @@ function drawSvg(ctx: CanvasRenderingContext2D, el: SVGSVGElement, color: string
 
 const visible = (c: string) => !!c && c !== 'transparent' && !/rgba\(.*,\s*0\)$/.test(c) && !/\/\s*0\)$/.test(c)
 
+/** Match the browser's actual line breaks, including breaks inside CJK text and long words. */
+function labelLines(node: Text, range: Range) {
+  range.selectNodeContents(node)
+  const rects = Array.from(range.getClientRects())
+  let start = 0
+  return rects.map((rect, index) => {
+    let end = node.length
+    // The longest prefix with this many fragments ends on this line.
+    // Single-line labels and the last line need no further layout reads.
+    if (index < rects.length - 1) {
+      let low = start
+      while (low < end) {
+        const mid = Math.ceil((low + end) / 2)
+        range.setEnd(node, mid)
+        if (range.getClientRects().length <= index + 1) low = mid
+        else end = mid - 1
+      }
+    }
+    const text = node.data.slice(start, end).replace(/\s+/g, ' ').trim()
+    start = end
+    return { rect, text }
+  })
+}
+
 /**
  * Paints the container into `back` (everything beneath the lens) and the labels into `front` in
  * the selected colour. `through` is the colour a label has beneath the clear lens.
@@ -92,6 +116,7 @@ function paintOptions(
   redraw: () => void,
 ) {
   const o = root.getBoundingClientRect()
+  const range = document.createRange()
   let lang: string | undefined
   try {
     lang = Intl.getCanonicalLocales(document.documentElement.lang)[0]
@@ -99,7 +124,7 @@ function paintOptions(
     // Not a language tag: the default locale's rules apply.
   }
   const walk = (el: Element) => {
-    if (el instanceof HTMLCanvasElement || el.hasAttribute('data-glass-highlight')) return
+    if (el instanceof HTMLCanvasElement || el.hasAttribute('data-glass-highlight') || el.hasAttribute('inert')) return
     const st = getComputedStyle(el)
     if (st.display === 'none' || st.visibility === 'hidden') return
     const r = el.getBoundingClientRect()
@@ -130,14 +155,8 @@ function paintOptions(
     }
     for (const n of el.childNodes) {
       if (n instanceof Element) walk(n)
-      else if (n.nodeType === Node.TEXT_NODE && n.textContent?.trim()) {
-        const range = document.createRange()
-        range.selectNodeContents(n)
-        const m = range.getBoundingClientRect()
-        if (m.width < 1) continue
-        // Labels are drawn as the page shows them (`uppercase` tabs).
-        const raw = n.textContent.trim()
-        const text = st.textTransform === 'uppercase' ? raw.toLocaleUpperCase(lang) : st.textTransform === 'lowercase' ? raw.toLocaleLowerCase(lang) : raw
+      else if (n instanceof Text && n.data.trim()) {
+        const lines = labelLines(n, range)
         for (const [ctx, color] of [
           [back, through(st.color)],
           [front, selectedColor],
@@ -146,9 +165,13 @@ function paintOptions(
           ctx.letterSpacing = st.letterSpacing === 'normal' ? '0px' : st.letterSpacing
           ctx.textAlign = 'left'
           ctx.textBaseline = 'alphabetic'
-          const mt = ctx.measureText(text)
           ctx.fillStyle = color
-          ctx.fillText(text, m.left - o.left, m.top - o.top + (m.height - mt.fontBoundingBoxAscent - mt.fontBoundingBoxDescent) / 2 + mt.fontBoundingBoxAscent)
+          for (const { rect: m, text: raw } of lines) {
+            if (m.width < 1 || !raw) continue
+            const text = st.textTransform === 'uppercase' ? raw.toLocaleUpperCase(lang) : st.textTransform === 'lowercase' ? raw.toLocaleLowerCase(lang) : raw
+            const mt = ctx.measureText(text)
+            ctx.fillText(text, m.left - o.left, m.top - o.top + (m.height - mt.fontBoundingBoxAscent - mt.fontBoundingBoxDescent) / 2 + mt.fontBoundingBoxAscent)
+          }
         }
       }
     }
@@ -238,7 +261,7 @@ export function GlassLens({ value, orientation, disabled = false, dragEnabled = 
       mx.v = my.v = mw.v = mh.v = mr.v = 0
     }
     const options = () =>
-      [...root.querySelectorAll<HTMLElement>('[role="radio"], [role="tab"]')].map((el) => {
+      [...root.querySelectorAll<HTMLElement>('[role="radio"], [role="tab"]')].filter((el) => !el.closest('[inert]')).map((el) => {
         const a = root.getBoundingClientRect()
         const b = el.getBoundingClientRect()
         return { el, x: b.left - a.left + b.width / 2, y: b.top - a.top + b.height / 2, w: b.width, h: b.height }

@@ -16,6 +16,7 @@ import {
   EXTRA_GROUPS,
   ORDER_OVERRIDES,
   SECTION_ORDER,
+  SIDEBAR_LABELS,
   describeOrderPrefix,
 } from './overrides.ts';
 import type { ExtraGroupDefinition } from './overrides.ts';
@@ -71,6 +72,8 @@ export interface BuildCourseCatalogInput {
   readonly courses: readonly CourseDefinition[];
   readonly docs: readonly MigrationDoc[];
   readonly sidebars: Readonly<Record<string, SidebarModel>>;
+  /** 课程索引里的中文短标题，键为不带扩展名的 targetBase。 */
+  readonly indexTitles?: ReadonlyMap<string, string>;
   /** 目标文档格式覆盖：`targetBase` → `md` / `mdx`；缺省按 `.md` 处理。 */
   readonly formats?: Readonly<Record<string, DocFormat>>;
   /** 需要上报的告警（例如 aiml 找不到补充笔记）。 */
@@ -113,6 +116,7 @@ interface CatalogContext {
   readonly reserved: ReadonlySet<string>;
   readonly landing: MigrationDoc | undefined;
   readonly formats: Readonly<Record<string, DocFormat>> | undefined;
+  readonly indexTitles: BuildCourseCatalogInput['indexTitles'];
   readonly groupIds: Set<string>;
 }
 
@@ -692,12 +696,35 @@ function nodeId(
   return `${doc.targetBase}.${format}`;
 }
 
-/** 文档节点。 */
-function docNode(
-  doc: MigrationDoc,
-  formats: Readonly<Record<string, DocFormat>> | undefined,
-): CourseNode {
-  return { kind: 'doc', id: nodeId(doc, formats) };
+/** 保留原站讲次、分卷和专业缩写，去掉重复的英文前缀及译名。 */
+function sidebarDocLabel(doc: MigrationDoc, context: CatalogContext, text: string): string {
+  const override = SIDEBAR_LABELS[doc.sourcePath];
+  if (override) return override;
+  const label = text.trim()
+    .replace(/^(?:Lec(?:ture)?\.?|Ch|Ex|Rev)\s*(?=\d)/, '')
+    .replace(/^Block (\d+) 例题 Examples$/, '第 $1 单元例题');
+  if (/\p{Script=Han}/u.test(label)) return label;
+  // EPMF 旧侧栏只有 Lecture 13 II 等编号，中文题名取自同一讲的课程卡片。
+  const title = context.indexTitles?.get(doc.targetBase);
+  if (!title) return '';
+  return /^\d+(?:[.-]\d+)*(?: I{1,3})?$/.test(label) ? `${label} ${title}` : title;
+}
+
+function docNode(doc: MigrationDoc, context: CatalogContext, text = ''): CourseNode {
+  const label = sidebarDocLabel(doc, context, text);
+  return { kind: 'doc', id: nodeId(doc, context.formats), ...(label ? { label } : {}) };
+}
+
+/** 仅翻译显示文案，分组 id 仍由原始标题生成。 */
+function sidebarGroupLabel(label: string): string {
+  return label
+    .replace(/^Week (\d+)$/, '第 $1 周')
+    .replace(/^Block (\d+) /, '第 $1 单元 ')
+    .replace(/^Part (I{1,2}) /, (_, roman: string) => `第 ${roman.length} 部分 `)
+    .replace(/^Part (\d+) (?:— )?/, '第 $1 部分 ')
+    .replace(/^MS Review Notes$/, '复习笔记')
+    .replace(/^(?:Extra 复习|复习 Review)$/, '复习')
+    .replace(/^(进化计算|机器学习) (?:Evolutionary Computation|Machine Learning)$/, '$1');
 }
 
 /** 认领一篇文档：落地页、保留文档与已用过的文档都不重复进树。 */
@@ -723,7 +750,7 @@ function buildSidebarNodes(
     const nestedItems = item.items;
     if (nestedItems === undefined || nestedItems.length === 0) {
       if (linked && claimDoc(context, linked)) {
-        nodes.push(docNode(linked, context.formats));
+        nodes.push(docNode(linked, context, item.text));
         docs.push(linked);
       }
       continue;
@@ -733,14 +760,14 @@ function buildSidebarNodes(
     const children: CourseNode[] = [];
     const claimed: MigrationDoc[] = [];
     if (linked && claimDoc(context, linked)) {
-      children.push(docNode(linked, context.formats));
+      children.push(docNode(linked, context, item.text));
       claimed.push(linked);
     }
     children.push(...nested.nodes);
     claimed.push(...nested.docs);
     if (children.length === 0) continue;
     const label = item.text.trim() || FALLBACK_GROUP_LABEL;
-    nodes.push({ kind: 'group', id: uniqueGroupId(label, context), label, children });
+    nodes.push({ kind: 'group', id: uniqueGroupId(label, context), label: sidebarGroupLabel(label), children });
     docs.push(...claimed);
   }
   return { nodes, docs };
@@ -903,6 +930,7 @@ function buildCatalogEntry(
     reserved,
     landing,
     formats: input.formats,
+    indexTitles: input.indexTitles,
     groupIds: new Set<string>(),
   };
 
@@ -914,9 +942,12 @@ function buildCatalogEntry(
       const built = buildSidebarNodes(group.items, context);
       if (built.nodes.length === 0) continue;
       const label = group.label.trim() || FALLBACK_GROUP_LABEL;
+      // 原站 IT、AIML 的顶层只写中文课名，MS 则挂在 EP 下。统一后复用课程根节点。
+      const isCourseRoot = `${label} ${course.shortName}` === course.title
+        || (course.id === 'ms' && label === '嵌入式处理器 EP');
       groups.push({
         id: uniqueGroupId(label, context),
-        label,
+        label: isCourseRoot ? course.title : sidebarGroupLabel(label),
         children: built.nodes,
         docs: built.docs,
       });
@@ -941,24 +972,24 @@ function buildCatalogEntry(
       if (index === -1) rest.push(doc);
       else buckets[index]?.docs.push(doc);
     }
-    leading.push(...rest.map((doc) => docNode(doc, context.formats)));
+    leading.push(...rest.map((doc) => docNode(doc, context)));
     for (const bucket of buckets) {
       if (bucket.docs.length === 0) continue;
       const label = describeOrderPrefix(bucket.prefix);
       groups.push({
         id: uniqueGroupId(label.title, context),
         label: label.title,
-        children: bucket.docs.map((doc) => docNode(doc, context.formats)),
+        children: bucket.docs.map((doc) => docNode(doc, context)),
         docs: bucket.docs,
       });
     }
   } else if (groups.length === 0) {
-    leading.push(...pending.map((doc) => docNode(doc, context.formats)));
+    leading.push(...pending.map((doc) => docNode(doc, context)));
   } else if (pending.length > 0) {
     groups.push({
       id: uniqueGroupId(OTHER_GROUP_LABEL, context),
       label: OTHER_GROUP_LABEL,
-      children: pending.map((doc) => docNode(doc, context.formats)),
+      children: pending.map((doc) => docNode(doc, context)),
       docs: pending,
     });
   }
@@ -977,7 +1008,7 @@ function buildCatalogEntry(
       kind: 'group',
       id: extra.definition.id,
       label: extra.definition.label,
-      children: extra.selection.docs.map((doc) => docNode(doc, context.formats)),
+      children: extra.selection.docs.map((doc) => docNode(doc, context)),
     }));
 
   const children: CourseNode[] = course.section === 'misc'

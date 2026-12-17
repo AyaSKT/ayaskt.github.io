@@ -42,12 +42,13 @@ async function mapWithConcurrency<T, R>(
 
 /**
  * 标题优先取构建期已解析好的 `metadata.headings`；
- * 只有 `.mdx` 这类延迟渲染的条目（`rendered` 缺失）才回退到 `render()`。
+ * 延迟渲染的 MDX 复用内容同步时提取的标题。解析失败才回退到 `render()`。
  */
 async function headingTexts(doc: IndexedDoc) {
   try {
     // 内容层把 `metadata.headings` 声明成宽松结构，这里显式收窄回 MarkdownHeading[]。
     const cached = doc.rendered?.metadata?.headings;
+    if (!Array.isArray(cached) && doc.data.search?.headings) return doc.data.search.headings;
     const headings: MarkdownHeading[] = Array.isArray(cached) ? cached : (await render(doc)).headings;
     return headings.map(({ text }) => cleanHeading(text)).filter((text) => text.length > 0);
   } catch (error) {
@@ -119,7 +120,7 @@ function searchBody(doc: IndexedDoc) {
   const source = doc.filePath ?? doc.id;
   try {
     const rawBody = doc.body ?? '';
-    if (!isChangelog(doc)) return extractDocPlainText(rawBody, source);
+    if (!isChangelog(doc)) return doc.data.search?.text ?? extractDocPlainText(rawBody, source);
     const text = extractDocPlainText(changelogSource(rawBody), source);
     return text.length > changelogBodyLimit - 1 ? text.slice(0, changelogBodyLimit - 1).trimEnd() : text;
   } catch (error) {
@@ -131,11 +132,11 @@ function searchBody(doc: IndexedDoc) {
 export const GET: APIRoute = async () => {
   const docs = await getAllDocs();
   const entries = await mapWithConcurrency(docs, workerLimit, async (doc) => {
-    const { title, description, section, category, badge } = doc.data;
+    const { title, titleEn, description, section, category, badge } = doc.data;
     return {
       id: doc.id,
       href: getDocHref(doc),
-      title,
+      title: titleEn ? `${title} ${titleEn}` : title,
       description,
       section,
       category,

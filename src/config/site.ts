@@ -24,8 +24,9 @@ export interface NavGroupItem {
 export type NavItem = NavLinkItem | NavGroupItem;
 
 export const site = {
-  name: 'Material Notes',
-  subtitle: 'M3 Expressive 知识与技术文档站',
+  name: 'Ayaskt Workspace',
+  nameZh: 'Ayaskt 工作站',
+  subtitle: 'Ayaskt 的课程笔记与技术工作站',
   // 一级导航严格 7 项：直达 / 直达 / 四个分组 / 直达，顺序就是导航轨上的纵向顺序。
   navigation: [
     { kind: 'link', id: 'home', label: '首页', href: '/', icon: 'home' },

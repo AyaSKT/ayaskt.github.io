@@ -15,10 +15,10 @@ export type MonetTheme = {
  */
 const FALLBACK: MonetTheme = {
   mode: 'light',
-  primary: '#a64f37',
-  secondary: '#5d5952',
-  tertiary: '#4b677d',
-  surfaceContainerHigh: '#ecebe6',
+  primary: '#446371',
+  secondary: '#675a6a',
+  tertiary: '#805253',
+  surfaceContainerHigh: '#e8ebed',
 };
 
 const COLOR = /^(#|rgba?\(|color\(|oklch\(|lab\()/;

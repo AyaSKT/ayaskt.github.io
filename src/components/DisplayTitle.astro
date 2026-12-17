@@ -1,0 +1,34 @@
+---
+import '@fontsource-variable/google-sans-flex/rond.css';
+import '../styles/display-title.css';
+
+interface Props {
+  id?: string;
+  label?: string;
+  latin?: string;
+  title: string;
+  subtitle?: string;
+  as?: 'h1' | 'h2';
+  size?: 'hero' | 'page' | 'section';
+  class?: string;
+}
+
+const {
+  id, label, latin, title, subtitle, as: Heading = 'h1',
+  size = 'page', class: className,
+} = Astro.props;
+
+const headingLabel = label ?? [title, subtitle].filter(Boolean).join(' ');
+---
+
+<div class:list={['display-title', `display-title--${size}`, className]}>
+  {latin && <span class="display-title__latin" lang="en" aria-hidden="true">{latin}</span>}
+  <Heading id={id} class="display-title__heading" aria-label={headingLabel}>
+    {Array.from(title).map((char, index) => (
+      <span class="display-title__char" aria-hidden="true" style={size !== 'section' ? { '--c': index } : undefined}>{char}</span>
+    ))}
+    {subtitle && (
+      <span class="display-title__subtitle" lang={/^[\x20-\x7E]+$/.test(subtitle) ? 'en' : undefined} aria-hidden="true">{subtitle}</span>
+    )}
+  </Heading>
+</div>

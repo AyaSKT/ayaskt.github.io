@@ -226,10 +226,10 @@ test('课程模式的一级菜单仍是 7 项，四个面板按课程计数并�
   assert.equal(year4.count, 3);
   assert.equal(year4.unitLabel, '门课程');
 
-  // 第三学年：秋 3 门、春 4 门，prompt 是该块课程的 shortName。
+  // 第三学年：秋 3 门、春 4 门，学期标题下不再重复列出课程简称。
   const year3 = panel(menu, 'year3');
   assert.deepEqual(year3.sections.map((section) => section.label), ['第三学年秋', '第三学年春']);
-  assert.deepEqual(year3.sections.map((section) => section.prompt), ['CPS · IT · AIML', 'DSP · EMFT · CCD · EPM&F']);
+  assert.ok(year3.sections.every((section) => !('prompt' in section)));
   assert.deepEqual(year3.sections.map((section) => section.links.length), [3, 4]);
   assert.equal(year3.count, 7);
   assert.equal(year3.unitLabel, '门课程');
@@ -237,7 +237,7 @@ test('课程模式的一级菜单仍是 7 项，四个面板按课程计数并�
   // 早期：三门课各带一条外链，单位是「项」。
   const early = panel(menu, 'early');
   assert.deepEqual(early.sections.map((section) => section.label), ['第一学年春', '第二学年秋', '第二学年春']);
-  assert.deepEqual(early.sections.map((section) => section.prompt), ['MS', 'CAD', 'EP']);
+  assert.ok(early.sections.every((section) => !('prompt' in section)));
   assert.equal(early.count, 6);
   assert.equal(early.unitLabel, '项');
 
@@ -390,6 +390,30 @@ test('buildCourseNavigation 按课程切片，保留分组与显式顺序，前�
   assert.equal(nav.pages.get('year4/mc/lecture-1.md')?.prev?.id, 'year4/mc/index.md');
   assert.equal(nav.pages.get('year4/mc/lecture-2.md')?.next?.id, 'year4/mc/lecture-3.md');
   assert.equal(nav.pages.get('year4/mc/lecture-3.md')?.next, undefined);
+});
+
+test('课程总览下的分组直接挂在课程下，占位页不进入侧栏和前后篇', () => {
+  const course = catalog()[0];
+  const docs = [
+    makeDoc({ id: course.landingId, route: 'year4/mc', title: course.title, section: 'year4' }),
+    makeDoc({ id: 'a', route: 'year4/mc/a', title: '第一讲', section: 'year4' }),
+    makeDoc({ id: 'b', route: 'year4/mc/b', title: '待补', section: 'year4', stub: true }),
+  ];
+  course.children = [
+    {
+      kind: 'group', id: 'overview', label: '材料力学 课程总览',
+      children: [{ kind: 'group', id: 'part', label: '第一部分', children: [{ kind: 'doc', id: 'a' }] }],
+    },
+    { kind: 'group', id: 'other', label: '其他', children: [{ kind: 'doc', id: 'b' }] },
+  ];
+  const { pages, fallbackIds } = buildCourseNavigation(docs, [course]);
+  const lecture = pages.get('a');
+  assert.deepEqual(lecture?.tree[0].children.map((child) => child.label), ['第一部分']);
+  assert.deepEqual(lecture?.breadcrumb.map((part) => part.label), ['第四学年', course.title, '第一部分', '第一讲']);
+  assert.equal(lecture?.prev?.id, course.landingId);
+  assert.equal(lecture?.next, undefined);
+  assert.deepEqual(pages.get('b')?.tree, lecture?.tree);
+  assert.deepEqual(fallbackIds, []);
 });
 
 test('未归属课程的文档回退到分区树，示范页不与迁移课程混排', () => {

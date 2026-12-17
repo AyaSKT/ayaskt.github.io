@@ -1,11 +1,13 @@
 /**
- * 首页课程网格与「最近更新」的纯逻辑：输入的是别处已经取到的文档数组，
+ * 首页课程网格与「近期更新」的纯逻辑：输入的是别处已经取到的文档数组，
  * 只做筛选、计数与日期格式化。这里不 import 任何 `astro:*`，也不 import `lib/docs`
  * （那里会拉起内容层运行时），因此 `node:test` 可以直接调用。
  */
+import type { ImageMetadata } from 'astro';
 import { sidebarSections, type DocSemester } from '../config/site';
 import type { CourseSpec } from '../data/courses';
-import { estimateReadingStats } from './reading-meta';
+import { getReadingStats, type ReadingStats } from './reading-meta';
+import type { TimelineEntry } from './timeline';
 
 /**
  * 首页只读用到的文档切片：`lib/docs` 的 `DocWithRoute` 结构上满足它，
@@ -24,6 +26,7 @@ export interface HomeLibraryDoc {
     subtitle?: string;
     courseCode?: string;
     courseId?: string;
+    readingStats?: ReadingStats;
     updatedAt?: Date;
     legacy?: boolean;
     stub?: boolean;
@@ -37,7 +40,7 @@ export interface CourseSummary {
   text: string;
 }
 
-/** 「最近更新」的一条：课程名、标题、东八区日期与阅读分钟数。 */
+/** 「近期更新」的一条：课程名、标题、东八区日期与阅读分钟数。 */
 export interface RecentNote {
   id: string;
   href: string;
@@ -49,7 +52,13 @@ export interface RecentNote {
   minutes: number;
 }
 
-/** 演示分区：课程卡片与「最近更新」都不收录，避免示例页混进正式笔记。 */
+/** 排序、截取后才读取封面。标题已在同一链接内，避免读屏重复。 */
+export function withNoteCover(note: RecentNote, data?: { cover?: ImageMetadata; coverAlt?: string }) {
+  const alt = data?.coverAlt?.trim() ?? '';
+  return { ...note, cover: data?.cover, coverAlt: alt === note.title.trim() ? '' : alt };
+}
+
+/** 演示分区：课程卡片与「近期更新」都不收录，避免示例页混进正式笔记。 */
 const DEMO_SECTIONS: ReadonlySet<string> = new Set(['guide', 'notes', 'syntax']);
 
 /** 学期短标签：只用在课程卡片的学段行，紧跟分区名。 */
@@ -95,6 +104,44 @@ function validDate(value: Date | undefined): Date | undefined {
   return value instanceof Date && !Number.isNaN(value.getTime()) ? value : undefined;
 }
 
+/** 用最近一条带学年分区的课程日期推回入学年，九月换学年。 */
+export function academicYearRange(docs: readonly HomeLibraryDoc[]): string {
+  let anchor: { date: Date; grade: number } | undefined;
+  for (const { data } of docs) {
+    const date = validDate(data.updatedAt);
+    if (!date || !data.courseId || data.section === 'misc' || data.legacy || data.stub) continue;
+    const grade = Number(/^year(\d+)$/.exec(data.section)?.[1]);
+    if (grade && (!anchor || date > anchor.date)) anchor = { date, grade };
+  }
+  if (anchor) {
+    const [year, month] = formatMonth(anchor.date).split('-').map(Number);
+    const end = year + (month >= 9 ? 1 : 0);
+    return `${end - anchor.grade}—${end}`;
+  }
+  return '2023—2027';
+}
+
+/** 沿用旧站的课程后缀规则，CPS_N 的版本后缀不作为课程代码显示。 */
+export function splitCourse(course: string) {
+  const match = course.trim().match(/^(.*?)\s+([A-Za-z][\w&]*)$/);
+  return match
+    ? { name: match[1], code: match[2].replace(/_N$/, '') }
+    : { name: course.trim(), code: '' };
+}
+
+/** 保留时间线的月份与组序，只在副本中按实际更新时间挑选入口和最近三篇。 */
+export function recentTimelineCards(entries: readonly TimelineEntry[]) {
+  return entries.slice(0, 4).map((entry) => {
+    const notes = [...entry.items].sort((a, b) => b.updatedAt.getTime() - a.updatedAt.getTime());
+    return {
+      ...entry,
+      ...splitCourse(entry.course),
+      href: notes[0]?.href ?? '/timeline',
+      notes: notes.slice(0, 3).map((note) => ({ ...note, date: formatDay(note.updatedAt) })),
+    };
+  });
+}
+
 /** 分区名 +（可选）学期短标签，例如「第三学年 · 下」。 */
 export function semesterLabel(course: Pick<CourseSpec, 'section' | 'semester'>): string {
   const sectionLabel = sidebarSections[course.section].label;
@@ -118,6 +165,23 @@ function isCourseDoc(
   if (courseId) return courseId === course.id;
   if (!landingHref) return false;
   return doc.href === landingHref || doc.href.startsWith(`${landingHref}/`);
+}
+
+/** 书架概览只统计课程与正式讲义。杂项仍在书架上，金曲和版本记录不计入教学内容。 */
+export function libraryStats(
+  courses: readonly Pick<CourseSpec, 'id' | 'section' | 'landingId'>[],
+  docs: readonly HomeLibraryDoc[],
+) {
+  const subjects = courses.filter((course) => course.section !== 'misc');
+  const landings = new Map(docs.map((doc) => [doc.id, doc.href]));
+  let lectures = 0;
+  let words = 0;
+  for (const doc of docs) {
+    if (!subjects.some((course) => isCourseDoc(course, doc, landings.get(course.landingId)))) continue;
+    lectures++;
+    words += getReadingStats(doc).words;
+  }
+  return { courses: subjects.length, lectures, words };
 }
 
 /**
@@ -146,7 +210,7 @@ export function courseSummary(
 }
 
 /**
- * 「最近更新」：只收课程讲义（有 courseId、非演示分区、非 legacy / stub、非落地页），
+ * 「近期更新」：只收课程讲义（有 courseId、非演示分区、非 legacy / stub、非落地页），
  * 按更新时间倒序取前 `limit` 条。更新日志与没有 updatedAt 的文档都不进来。
  */
 export function recentNotes(docs: readonly HomeLibraryDoc[], limit = DEFAULT_RECENT_LIMIT): RecentNote[] {
@@ -169,6 +233,6 @@ export function recentNotes(docs: readonly HomeLibraryDoc[], limit = DEFAULT_REC
     category: doc.data.category,
     date: formatDay(updatedAt),
     updatedAt,
-    minutes: estimateReadingStats(doc.body ?? '', doc.filePath ?? doc.id).minutes,
+    minutes: getReadingStats(doc).minutes,
   }));
 }

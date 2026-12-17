@@ -26,9 +26,9 @@ export type Md3GlassButtonSize = 'sm' | 'md' | 'lg' | 'xl';
 
 /** 行高与图标尺寸严格沿用 liquid-glass 的按钮体系，避免各页各自覆写高度。 */
 const sizes: Record<Md3GlassButtonSize, string> = {
-  sm: 'h-8 gap-1.5 px-4 text-[13px] [&_svg]:size-3.5',
+  sm: 'h-8 gap-1.5 px-4 text-[length:var(--aw-size-compact)] [&_svg]:size-3.5',
   md: 'h-10 gap-2 px-5 text-sm [&_svg]:size-4',
-  lg: 'h-12 gap-2 px-6 text-[15px] [&_svg]:size-[18px]',
+  lg: 'h-12 gap-2 px-6 text-[length:var(--aw-size-reading)] [&_svg]:size-[18px]',
   xl: 'h-16 gap-2.5 px-8 text-lg [&_svg]:size-5',
 };
 
@@ -56,7 +56,7 @@ export type Md3GlassButtonProps = {
 /**
  * 文档站的统一玻璃按钮：静态外观是莫奈 MD3E 的平面胶囊，物理层交给官方 liquid-glass。
  *
- * 与 `GlassButton` 的差异只有三处：默认 `tinted` + 克制光学、莫奈主色焦点环、
+ * 与 `GlassButton` 的差异只有三处：默认 `tinted` + 克制光学、统一的全站焦点环、
  * 自动 `no-underline`（`asChild` 渲染 `<a>` 时不留默认下划线）。
  */
 export function Md3GlassButton({
@@ -78,7 +78,7 @@ export function Md3GlassButton({
   const own = child ? `${child.props.className ?? ''} ${className}` : className;
   const classes = useMemo(() => {
     const corners = /(^|\s)!?rounded-/.test(own) ? '' : 'rounded-full';
-    return `inline-flex shrink-0 cursor-pointer items-center justify-center no-underline ${corners} font-semibold whitespace-nowrap select-none outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-sys-color-primary)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--md-sys-color-surface)] disabled:cursor-not-allowed disabled:opacity-40 aria-disabled:opacity-40 [&_svg]:shrink-0 ${sizes[size]}`;
+    return `inline-flex shrink-0 cursor-pointer items-center justify-center no-underline ${corners} font-semibold whitespace-nowrap select-none disabled:cursor-not-allowed disabled:opacity-40 aria-disabled:opacity-40 [&_svg]:shrink-0 ${sizes[size]}`;
   }, [own, size]);
 
   // 玻璃层必须是宿主的第一子元素；文字与图标经 GlassSwap 进出。

@@ -1,12 +1,11 @@
 @layer md3 {
 /* Gallery station styles. Every selector is scoped to the .lab-gallery root.
-   零描边：层级只由 MD3 Tonal Surface 色阶与 elevation 承担。
+   分组使用标题与间距，只有样卡和圆角预览拥有独立色面。
    交互物理层（按压、拖拽、融合、弹出、开关与滑块）由官方 liquid-glass 组件绘制，
    这里只保留静态版面：分节、网格、芯片摘要、控件行与三层卡片。 */
 
 .lab-gallery {
-  --lab-gallery-panel-radius: 24px;
-  --lab-gallery-card-radius: 24px;
+  --lab-gallery-card-radius: var(--md-sys-shape-corner-large);
 }
 
 /* Layout --------------------------------------------------------------- */
@@ -14,7 +13,7 @@
 .lab-gallery__body {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
-  gap: clamp(.75rem, 2vw, 1.1rem);
+  gap: 2rem clamp(1.25rem, 3vw, 2.5rem);
 }
 
 .lab-gallery__sector {
@@ -22,9 +21,6 @@
   align-content: start;
   gap: clamp(.6rem, 1.6vw, .9rem);
   min-inline-size: 0;
-  padding: clamp(.95rem, 2.8vw, 1.4rem);
-  border-radius: var(--lab-gallery-panel-radius);
-  background: var(--md-sys-color-surface-container-lowest);
 }
 
 .lab-gallery__sector--wide { grid-column: 1 / -1; }
@@ -47,9 +43,8 @@
 
 .lab-gallery__title {
   margin: 0;
-  font: var(--md-sys-typescale-title-medium);
-  font-size: 1.02rem;
-  font-weight: 740;
+  font: var(--md-sys-typescale-title-medium-emphasized);
+  letter-spacing: normal;
   color: var(--md-sys-color-on-surface);
 }
 
@@ -69,7 +64,6 @@
 .lab-gallery__caption {
   display: block;
   font: var(--md-sys-typescale-label-small);
-  letter-spacing: .06em;
   color: var(--md-sys-color-on-surface-variant);
 }
 
@@ -101,9 +95,6 @@
 
 .lab-gallery__summary {
   margin: 0;
-  padding: .6rem .8rem;
-  border-radius: var(--md-sys-shape-corner-medium);
-  background: var(--md-sys-color-surface-container-high);
   color: var(--md-sys-color-on-surface);
   font: var(--md-sys-typescale-body-medium);
   overflow-wrap: anywhere;
@@ -137,11 +128,12 @@
   color: var(--md-sys-color-on-surface-variant);
 }
 
-/* 预览卡只由圆角读值：颜色取 surface-container-high，圆角由内联 style 驱动。 */
+/* 预览卡由内联 style 驱动圆角。 */
 .lab-gallery__preview {
   min-block-size: 4.5rem;
+  background: var(--md-sys-color-surface-container-highest);
   padding: .75rem;
-  transition: border-radius var(--md3-fast-spring);
+  transition: border-radius var(--md-sys-motion-duration-fast-spatial) var(--md-sys-motion-spring-default-effects);
 }
 
 /* Cards ---------------------------------------------------------------- */
@@ -163,14 +155,14 @@
   text-align: start;
   font: var(--md-sys-typescale-body-medium);
   transition:
-    border-radius var(--md3-fast-spring),
+    var(--aw-press-transition),
     background-color 160ms var(--md-sys-motion-easing-standard),
     box-shadow 160ms var(--md-sys-motion-easing-standard);
 }
 
-/* 三层无描边 Tonal 表面：低档 + elevation / 中深档 / 最高档，由浅到深单调递进。 */
+/* 三层样卡直接放在展台上，各自展示完整的表面色阶。 */
 .lab-gallery .lab-gallery__card--elevated {
-  background: var(--md-sys-color-surface-container-low);
+  background: var(--md-sys-color-surface-container);
   color: var(--md-sys-color-on-surface);
   box-shadow: var(--md-sys-elevation-level-1);
 }
@@ -213,18 +205,5 @@
 .lab-gallery__card-body {
   font: var(--md-sys-typescale-body-small);
   color: var(--md-sys-color-on-surface-variant);
-}
-
-/* 功能性兜底：高对比 / 强制色模式用 outline 顶替被移除的描边。 */
-:root[data-contrast='high'] :is(.lab-gallery__sector, .lab-gallery__card, .lab-gallery__summary, .lab-gallery__preview) {
-  outline: 2px solid var(--md-sys-color-outline);
-  outline-offset: -2px;
-}
-
-@media (forced-colors: active) {
-  :is(.lab-gallery__sector, .lab-gallery__card, .lab-gallery__summary, .lab-gallery__preview) {
-    outline: 1px solid CanvasText;
-    outline-offset: -1px;
-  }
 }
 }

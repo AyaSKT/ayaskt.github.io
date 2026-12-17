@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1536" height="1024" viewBox="0 0 1536 1024">
+  <!-- In the coordinates of fluted-meadow.png. Red sets the photo silhouette,
+       green protects the figures, blue protects faces and the joined hands. -->
+  <defs>
+    <filter id="wash" x="-45%" y="-50%" width="190%" height="200%" color-interpolation-filters="sRGB">
+      <feGaussianBlur stdDeviation="68"/>
+    </filter>
+    <filter id="soft" x="-45%" y="-55%" width="190%" height="210%" color-interpolation-filters="sRGB">
+      <feGaussianBlur stdDeviation="26"/>
+    </filter>
+    <filter id="detail" x="-50%" y="-70%" width="200%" height="240%" color-interpolation-filters="sRGB">
+      <feGaussianBlur stdDeviation="11"/>
+    </filter>
+    <path id="figures" d="M772 175 Q779 116 856 91 Q903 42 969 68 L1016 145
+      Q989 173 1011 228 L980 256 Q1055 370 1064 453 L1038 547 Q1017 606 919 637
+      L949 728 L909 731 L887 642 Q806 622 792 550 L738 513 Q717 596 763 662
+      Q852 812 789 878 L713 981 L691 963 L659 1030 L618 1030 L635 974 L600 969
+      L600 889 L531 881 Q429 876 400 697 L473 673 Q482 599 591 582 L560 550
+      L443 602 Q455 514 598 465 L622 385 L536 444 Q556 364 632 343 Q684 329 730 363
+      L726 272 Q728 240 798 222 L840 146 Z"/>
+  </defs>
+  <rect width="1536" height="1024" fill="#000"/>
+  <!-- Two islands of dark foliage, and the diagonal spray of daisies. -->
+  <g filter="url(#wash)" fill="red">
+    <path opacity=".63" d="M180 248 Q226 64 513 79 Q639 89 728 243 L772 522
+      L437 617 L366 382 Z"/>
+    <path opacity=".86" d="M490 398 L852 174 Q1014 109 1147 322 L1355 223
+      Q1401 455 1216 598 L1247 828 Q1150 969 974 924 L737 870 L535 920 L256 714 Z"/>
+    <use href="#figures"/>
+  </g>
+  <g filter="url(#soft)" fill="red">
+    <path opacity=".39" d="M295 169 L455 79 L653 156 L714 256 L537 215 L537 313 L390 234 Z
+      M976 411 L1122 467 L1190 298 L1354 364 L1221 470 L1177 639 L1091 501 L985 544 Z"/>
+    <path opacity=".83" d="M795 730 L1025 701 L1139 812 L1060 954 L965 950 L831 864 Z"/>
+    <use href="#figures" fill="#ffcd00"/>
+  </g>
+  <g fill="#f00" filter="url(#detail)">
+    <path d="M345 691 L418 681 L385 746 L324 738 Z M350 892 L469 879 L513 934 L329 945 Z
+      M440 426 L546 401 L484 463 Z M383 562 L466 548 L412 609 L363 589 Z
+      M942 806 L1120 773 L1155 845 L1073 883 L1124 949 L877 979 L923 893 Z
+      M1141 701 L1210 689 L1191 745 L1156 741 Z M1204 603 L1283 618 L1253 657 Z"/>
+  </g>
+  <g filter="url(#soft)" fill="#ffff12">
+    <path d="M958 208 L1052 337 L1008 407 L882 438 L928 360 L967 333 L924 255 Z
+      M627 532 L709 552 L660 649 L733 712 L678 778 L554 662 Z"/>
+    <ellipse cx="913" cy="157" rx="104" ry="104"/>
+    <ellipse cx="665" cy="444" rx="100" ry="93"/>
+    <path d="M689 434 L880 278 L896 334 L735 501 Z"/>
+  </g>
+  <g filter="url(#detail)" fill="white">
+    <path d="M977 248 L1030 340 L998 391 L923 416 L916 378 L967 333 L946 270 Z"/>
+    <ellipse cx="674" cy="723" rx="44" ry="37"/>
+    <ellipse cx="915" cy="159" rx="58" ry="56"/>
+    <ellipse cx="810" cy="373" rx="41" ry="36"/>
+    <ellipse cx="688" cy="495" rx="52" ry="45"/>
+  </g>
+</svg>

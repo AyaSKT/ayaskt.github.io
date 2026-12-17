@@ -12,7 +12,7 @@
   max-inline-size: 100%;
 }
 
-/* 零描边标尺：每一档就是一张 surface-container-lowest 托底的卡，靠色阶而非分隔线分组。 */
+/* 零描边标尺：每一档就是一张 surface-container-high 托底的卡，靠色阶而非分隔线分组。 */
 .lab-type__row,
 .lab-type__card {
   display: grid;
@@ -22,13 +22,13 @@
   overflow-x: clip;
   padding: 1.15rem clamp(.85rem, 2vw, 1.25rem);
   border-radius: var(--md-sys-shape-corner-large-increased);
-  background: var(--md-sys-color-surface-container-lowest);
+  background: var(--md-sys-color-surface-container-high);
 }
 
 @media (hover: hover) {
   .lab-type__row:hover,
   .lab-type__card:hover {
-    background: var(--md-sys-color-surface-container);
+    background: var(--md-sys-color-surface-container-highest);
   }
 }
 
@@ -45,7 +45,7 @@
   margin-inline-end: auto;
   color: var(--md-sys-color-on-surface-variant);
   font-family: var(--md-sys-typescale-font-mono);
-  font-size: .66rem;
+  font-size: var(--aw-size-caption);
   overflow-wrap: anywhere;
 }
 
@@ -55,14 +55,13 @@
   background: var(--md-sys-color-tertiary-container);
   color: var(--md-sys-color-on-tertiary-container);
   font-family: var(--md-sys-typescale-font-mono);
-  font-size: .68rem;
-  letter-spacing: -.01em;
+  font-size: var(--aw-size-caption);
 }
 
 .lab-type__spec {
   color: var(--md-sys-color-on-surface-variant);
   font-family: var(--md-sys-typescale-font-mono);
-  font-size: .66rem;
+  font-size: var(--aw-size-caption);
   font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;
 }
@@ -76,7 +75,7 @@
   overflow-wrap: break-word;
 }
 
-/* 双轨分组：同一档位上下两条样张，Emphasized 轨用一层 tonal 底色区分，不加分隔线。 */
+/* 同一档位上下两条样张对齐，以间距、标签和字重区分。 */
 .lab-type__track {
   display: grid;
   gap: .35rem;
@@ -84,20 +83,17 @@
   max-inline-size: 100%;
 }
 
-.lab-type__track--emphasized {
-  padding: .6rem clamp(.55rem, 1.5vw, .85rem) .65rem;
-  border-radius: var(--md-sys-shape-corner-medium);
-  background: color-mix(in srgb, var(--md-sys-color-secondary-container) 32%, transparent);
-}
+.lab-type__track + .lab-type__track { margin-block-start: .6rem; }
 
 .lab-type__track--emphasized .lab-type__tag {
   background: var(--md-sys-color-secondary-container);
   color: var(--md-sys-color-on-secondary-container);
 }
 
+.lab-type__sample[class*="--display-"] { letter-spacing: var(--aw-tracking-display); }
+.lab-type__sample[class*="--headline-"] { letter-spacing: var(--aw-tracking-headline); }
 .lab-type__title-zh {
   margin: 0;
-  letter-spacing: -.005em;
 }
 
 .lab-type__sub {
@@ -112,9 +108,6 @@
 }
 
 .lab-type__prose code {
-  padding: 0 .32em;
-  border-radius: var(--md-sys-shape-corner-extra-small);
-  background: var(--md-sys-color-surface-container-highest);
   color: var(--md-sys-color-on-surface);
   font-family: var(--md-sys-typescale-font-mono);
   font-size: .88em;
@@ -142,7 +135,7 @@
   overflow-wrap: anywhere;
 }
 
-/* 数学卡片：section(container-low) → 卡(lowest)；卡内滚动区透明融入卡背景，不再叠一层异色公式框。 */
+/* 数学卡片与标尺使用同一色阶，公式滚动区保持透明。 */
 .lab-type__math {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -153,7 +146,7 @@
   margin-block: 2rem 0;
   padding: clamp(1rem, 2.4vw, 1.5rem);
   border-radius: var(--md-sys-shape-corner-extra-large);
-  background: var(--md-sys-color-surface-container-lowest);
+  background: var(--md-sys-color-surface-container-high);
 }
 
 .lab-type__math-caption {
@@ -190,24 +183,11 @@
   color: inherit;
 }
 
-.lab-type__math-scroll:focus-visible {
-  outline: 3px solid var(--md-sys-color-primary);
-  outline-offset: 2px;
-}
-
 .lab-type__math-scroll > .katex-display {
   max-inline-size: none;
   margin: 0;
   padding: .35rem 0;
   overflow: visible;
-}
-
-/* 功能性兜底：强制色模式下只给标尺卡与数学卡画出边界，公式本身不再单独画框。 */
-@media (forced-colors: active) {
-  :is(.lab-type__row, .lab-type__math) {
-    outline: 1px solid CanvasText;
-    outline-offset: -1px;
-  }
 }
 
 @media (max-width: 480px) {
@@ -220,21 +200,13 @@
     padding-block: .9rem;
   }
 
-  .lab-type__track--emphasized {
-    padding: .45rem .55rem .5rem;
-  }
-
-  .lab-type__sample--display-large { font-size: 2.125rem; line-height: 1.26; }
-  .lab-type__sample--display-medium { font-size: 1.75rem; line-height: 1.3; }
-  .lab-type__sample--display-small { font-size: 1.5rem; line-height: 1.32; }
-  .lab-type__sample--headline-large { font-size: 1.375rem; line-height: 1.36; }
-  .lab-type__sample--headline-medium { font-size: 1.25rem; line-height: 1.4; }
-  .lab-type__sample--headline-small { font-size: 1.125rem; line-height: 1.44; }
-  .lab-type__sample--title-large { font-size: 1.125rem; line-height: 1.5; }
-
-  .lab-type__token {
-    font-size: .62rem;
-  }
+  .lab-type__sample--display-large { font-size: var(--md-sys-typescale-headline-large-size); line-height: 2.5rem; }
+  .lab-type__sample--display-medium { font-size: var(--md-sys-typescale-headline-medium-size); line-height: 2.25rem; }
+  .lab-type__sample--display-small { font-size: var(--md-sys-typescale-headline-small-size); line-height: 2rem; }
+  .lab-type__sample--headline-large { font-size: var(--md-sys-typescale-title-large-size); line-height: 1.75rem; }
+  .lab-type__sample--headline-medium { font-size: var(--aw-size-subhead); line-height: 1.75rem; }
+  .lab-type__sample--headline-small { font-size: var(--aw-size-title); line-height: 1.5rem; }
+  .lab-type__sample--title-large { font-size: var(--aw-size-title); line-height: 1.5rem; }
 
   .lab-type__math {
     gap: .7rem;
@@ -243,7 +215,7 @@
   }
 
   .lab-type__math-line {
-    font-size: .9375rem;
+    font-size: var(--aw-size-reading);
   }
 
   .lab-type__math-scroll > .katex-display {
@@ -261,18 +233,8 @@
     gap: .25rem;
   }
 
-  .lab-type__track--emphasized {
-    padding: .4rem .45rem .45rem;
-  }
-
   .lab-type__meta {
     gap: .2rem .4rem;
-  }
-
-  .lab-type__tag,
-  .lab-type__spec,
-  .lab-type__token {
-    font-size: .62rem;
   }
 
   .lab-type__chip {
@@ -285,7 +247,7 @@
   }
 
   .lab-type__math-line {
-    font-size: .875rem;
+    font-size: var(--aw-size-body);
   }
 
   .lab-type__math-scroll > .katex-display {

@@ -40,7 +40,7 @@
   min-inline-size: 0;
 }
 
-/* 轨道卡：surface-container-lowest 托底，overflow 锁死动画滑块撑开的 scrollWidth。 */
+/* 每组仅为滑块行程铺底，overflow 限制动画滑块撑开的 scrollWidth。 */
 .lab-race__track {
   display: grid;
   gap: .45rem;
@@ -48,9 +48,7 @@
   max-inline-size: 100%;
   overflow: hidden;
   overflow: clip;
-  padding: .6rem .8rem .7rem;
-  border-radius: var(--md-sys-shape-corner-large-increased);
-  background: var(--md-sys-color-surface-container-lowest);
+  padding-block: .6rem;
 }
 
 .lab-race__head {
@@ -68,7 +66,7 @@
   background: color-mix(in srgb, var(--lab-race-ink) 22%, var(--md-sys-color-surface-container-high));
   color: var(--md-sys-color-on-surface);
   font-family: var(--md-sys-typescale-font-mono);
-  font-size: .68rem;
+  font-size: var(--aw-size-caption);
   line-height: 1.45;
 }
 
@@ -191,14 +189,14 @@
 .lab-race__stat code {
   color: var(--md-sys-color-on-surface-variant);
   font-family: var(--md-sys-typescale-font-mono);
-  font-size: .66rem;
+  font-size: var(--aw-size-caption);
   line-height: 1.35;
   overflow-wrap: anywhere;
 }
 
 .lab-race__stat output {
   font-family: var(--md-sys-typescale-font-mono);
-  font-size: .7rem;
+  font-size: var(--aw-size-caption);
   font-variant-numeric: tabular-nums;
 }
 
@@ -215,18 +213,7 @@
   line-height: 1.5;
 }
 
-/* 功能性兜底：高对比 / 强制色模式下轨道槽与滑块用 outline 保持可辨识。 */
-:root[data-contrast='high'] :is(.lab-race__rail, .lab-race__knob) {
-  outline: 2px solid var(--md-sys-color-outline);
-  outline-offset: -2px;
-}
-
 @media (forced-colors: active) {
-  :is(.lab-race__track, .lab-race__rail) {
-    outline: 1px solid CanvasText;
-    outline-offset: -1px;
-  }
-
   .lab-race__knob { forced-color-adjust: none; }
 
   .lab-race__gate::before,
@@ -234,10 +221,6 @@
 }
 
 @media (max-width: 600px) {
-  .lab-race__track {
-    padding: .55rem .65rem .6rem;
-  }
-
   .lab-race__rail {
     block-size: 26px;
   }

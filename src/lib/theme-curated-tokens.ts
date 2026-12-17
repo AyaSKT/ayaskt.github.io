@@ -1,18 +1,71 @@
 import { argbFromHex, hexFromArgb, Hct } from '@material/material-color-utilities';
-import type { CuratedPaletteId, ResolvedMode, ThemePreferences } from './theme-presets';
+import { MD3_COLOR_ROLES, type CuratedPaletteId, type ResolvedMode, type ThemePreferences } from './theme-presets';
 
 /**
- * `#D97757` 候选方案的静态语义色表。
+ * 精选配色的静态语义色表。
  *
  * 只有 `terracotta-tonal` 交给 scheme 动态计算（engine 直接调 SchemeTonalSpot），
- * 其余 4 套用这里逐档校验过的固定值：standard 原样输出，medium / high 只微调
+ * 其余方案用逐档校验过的固定值：standard 原样输出，medium / high 只微调
  * 前景与边框的明度，保证三档对比度可感知地变高而不改变色相。
  */
 
 type ThemeTokens = Record<`--md-sys-color-${string}`, string>;
 export type CuratedColorTokens = ThemeTokens;
 
-/** 浅色基准：石色激活（terracotta-stone / terracotta-nord 共用）。 */
+// 花间雾蓝。以丝带 #6F8E9D、裙摆 #AD9FAE 和发色 #A56A6B 的 HCT 色相为锚点。
+// 同一行依次为浅色、深色。大色面比对应前景降低彩度，固定色跨模式保持不变。
+const MEADOW = {
+  primary: ['#446371', '#abcbdb'],
+  onPrimary: ['#ffffff', '#133441'],
+  primaryContainer: ['#d3e5f0', '#2f4048'],
+  onPrimaryContainer: ['#203f4c', '#d9ebf5'],
+  secondary: ['#675a6a', '#d2c1d3'],
+  onSecondary: ['#ffffff', '#382d3a'],
+  secondaryContainer: ['#ebdfe9', '#403941'],
+  onSecondaryContainer: ['#433846', '#f1e5ef'],
+  tertiary: ['#805253', '#e7b4b3'],
+  onTertiary: ['#ffffff', '#412b2b'],
+  tertiaryContainer: ['#f5dfdf', '#4d3536'],
+  onTertiaryContainer: ['#583031', '#f9e3e2'],
+  error: ['#a83236', '#ffb3b3'],
+  onError: ['#ffffff', '#510e17'],
+  errorContainer: ['#ffdad8', '#651e24'],
+  onErrorContainer: ['#74151d', '#ffdad8'],
+  background: ['#f8f9fb', '#141c22'],
+  onBackground: ['#1b2731', '#e4eaef'],
+  surface: ['#f8f9fb', '#141c22'],
+  onSurface: ['#1b2731', '#e4eaef'],
+  surfaceDim: ['#dbdddf', '#10171c'],
+  surfaceBright: ['#ffffff', '#374048'],
+  surfaceContainerLowest: ['#ffffff', '#0f161c'],
+  surfaceContainerLow: ['#f6f8f9', '#192026'],
+  surfaceContainer: ['#eff1f3', '#1e272e'],
+  surfaceContainerHigh: ['#e8ebed', '#262f36'],
+  surfaceContainerHighest: ['#e1e4e7', '#303a41'],
+  onSurfaceVariant: ['#535c65', '#bec9d1'],
+  outline: ['#70787f', '#8a969e'],
+  outlineVariant: ['#c3cbd0', '#424c53'],
+  inverseSurface: ['#2a3138', '#e4eaef'],
+  inverseOnSurface: ['#eff1f3', '#1b2731'],
+  inversePrimary: ['#abcbdb', '#446371'],
+  scrim: ['#000000', '#000000'],
+  shadow: ['#000000', '#000000'],
+  surfaceTint: ['#446371', '#abcbdb'],
+  primaryFixed: ['#d3e5f0', '#d3e5f0'],
+  primaryFixedDim: ['#abcbdb', '#abcbdb'],
+  onPrimaryFixed: ['#0c1e25', '#0c1e25'],
+  onPrimaryFixedVariant: ['#2c4b58', '#2c4b58'],
+  secondaryFixed: ['#ebdfe9', '#ebdfe9'],
+  secondaryFixedDim: ['#d2c1d3', '#d2c1d3'],
+  onSecondaryFixed: ['#221825', '#221825'],
+  onSecondaryFixedVariant: ['#4f4351', '#4f4351'],
+  tertiaryFixed: ['#f5dfdf', '#f5dfdf'],
+  tertiaryFixedDim: ['#e7b4b3', '#e7b4b3'],
+  onTertiaryFixed: ['#291617', '#291617'],
+  onTertiaryFixedVariant: ['#593d3d', '#593d3d'],
+} as const satisfies Record<typeof MD3_COLOR_ROLES[number]['role'], readonly [string, string]>;
+
+/** 浅色基准：石色激活，北境暖标的纸色另行覆盖。 */
 const LIGHT_STONE = {
   '--md-sys-color-primary': '#a64f37',
   '--md-sys-color-on-primary': '#ffffff',
@@ -139,7 +192,7 @@ const DARK_CHARCOAL_BLUSH_OVERRIDES = {
   '--md-sys-color-on-secondary-fixed-variant': '#5a3c33',
 } as const;
 
-/** Nord 深色 + 陶土主色（terracotta-nord）。 */
+/** Nord 深色基准，冰蓝方案沿用原表。 */
 const DARK_NORD_WARM = {
   '--md-sys-color-primary': '#e59277',
   '--md-sys-color-on-primary': '#381409',
@@ -209,6 +262,34 @@ const DARK_NORD_FROST_OVERRIDES = {
   '--md-sys-color-on-secondary-fixed-variant': '#5a3c33',
 } as const;
 
+/** 只覆盖北境暖标：浅色白卡落在暖纸上，深色从墨蓝底逐级提亮。 */
+const LIGHT_NORD_OVERRIDES = {
+  '--md-sys-color-background': '#faf8f4',
+  '--md-sys-color-surface': '#faf8f4',
+  '--md-sys-color-surface-dim': '#dedbd3',
+  '--md-sys-color-surface-bright': '#ffffff',
+  '--md-sys-color-surface-container-low': '#f8f7f3',
+  '--md-sys-color-surface-container': '#f1efea',
+  '--md-sys-color-surface-container-high': '#eae8e1',
+  '--md-sys-color-surface-container-highest': '#e3e0d9',
+} as const;
+
+const DARK_NORD_OVERRIDES = {
+  '--md-sys-color-primary': '#df947c',
+  '--md-sys-color-surface-tint': '#df947c',
+  '--md-sys-color-primary-fixed-dim': '#df947c',
+  '--md-sys-color-background': '#1b1f27',
+  '--md-sys-color-surface': '#1b1f27',
+  '--md-sys-color-surface-dim': '#161a21',
+  '--md-sys-color-surface-bright': '#464f60',
+  '--md-sys-color-surface-container-lowest': '#20252e',
+  '--md-sys-color-surface-container-low': '#262c36',
+  '--md-sys-color-surface-container': '#2d333f',
+  '--md-sys-color-surface-container-high': '#343b48',
+  '--md-sys-color-surface-container-highest': '#3b4352',
+  '--md-sys-color-inverse-on-surface': '#1b1f27',
+} as const;
+
 /** 中/高对比度下需要微调明度的前景与边框角色。 */
 const CONTRAST_TOKENS: readonly `--md-sys-color-${string}`[] = [
   '--md-sys-color-primary', '--md-sys-color-secondary', '--md-sys-color-tertiary', '--md-sys-color-error',
@@ -225,13 +306,14 @@ function shiftTone(hex: string, delta: number): string {
 }
 
 function lightTokens(id: CuratedPaletteId): ThemeTokens {
+  if (id === 'terracotta-nord') return { ...LIGHT_STONE, ...LIGHT_NORD_OVERRIDES };
   return id === 'terracotta-blush' || id === 'terracotta-nord-frost'
     ? { ...LIGHT_STONE, ...LIGHT_BLUSH_OVERRIDES }
     : { ...LIGHT_STONE };
 }
 
 function darkTokens(id: CuratedPaletteId): ThemeTokens {
-  if (id === 'terracotta-nord') return { ...DARK_NORD_WARM };
+  if (id === 'terracotta-nord') return { ...DARK_NORD_WARM, ...DARK_NORD_OVERRIDES };
   if (id === 'terracotta-nord-frost') return { ...DARK_NORD_WARM, ...DARK_NORD_FROST_OVERRIDES };
   if (id === 'terracotta-blush') return { ...DARK_CHARCOAL_STONE, ...DARK_CHARCOAL_BLUSH_OVERRIDES };
   return { ...DARK_CHARCOAL_STONE };
@@ -247,7 +329,9 @@ export function getCuratedColorTokens(
   id: CuratedPaletteId, mode: ResolvedMode, contrast: ThemePreferences['contrast'],
 ): CuratedColorTokens | undefined {
   if (id === 'terracotta-tonal') return undefined;
-  const tokens = mode === 'dark' ? darkTokens(id) : lightTokens(id);
+  const tokens: ThemeTokens = id === 'meadow-mist'
+    ? Object.fromEntries(MD3_COLOR_ROLES.map(({ role, token }) => [token, MEADOW[role][mode === 'dark' ? 1 : 0]]))
+    : mode === 'dark' ? darkTokens(id) : lightTokens(id);
   if (contrast === 'standard') return tokens;
   const delta = (contrast === 'high' ? 16 : 8) * (mode === 'dark' ? 1 : -1);
   for (const token of CONTRAST_TOKENS) {

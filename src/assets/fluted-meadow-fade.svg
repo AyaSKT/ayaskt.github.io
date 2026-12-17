@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1536" height="1024" viewBox="0 0 1536 1024" preserveAspectRatio="none">
+  <defs>
+    <!-- 大块色雾先扩散，再沿低频纹理起伏。固定种子使静态图和玻璃得到同一轮廓。 -->
+    <filter id="air" filterUnits="userSpaceOnUse" x="0" y="0" width="1536" height="1024">
+      <feGaussianBlur stdDeviation="79" result="mist"/>
+      <feTurbulence type="fractalNoise" baseFrequency=".004 .006" numOctaves="2" seed="37" result="noise"/>
+      <feDisplacementMap in="mist" in2="noise" scale="165" xChannelSelector="R" yChannelSelector="G"/>
+      <feGaussianBlur stdDeviation="18"/>
+    </filter>
+    <filter id="focus" filterUnits="userSpaceOnUse" x="0" y="0" width="1536" height="1024">
+      <feGaussianBlur stdDeviation="54"/>
+    </filter>
+  </defs>
+  <!-- 左上树冠、右侧枝条、右下花丛分别伸出。主体从右上向左下穿过画面。 -->
+  <g fill="white" filter="url(#air)">
+    <path d="M254 215L407 147 558 203 612 346 721 308 809 149 984 113 961 290
+      1068 388 1230 318 1345 391 1200 470 1283 573 1127 574
+      1065 500 955 609 1012 693 1160 727 1032 852 838 786
+      776 852 653 908 556 756 368 782 350 658 220 565 262 428 198 358Z"/>
+    <path opacity=".62" d="M191 322L293 184 483 244 539 361 396 329 338 481Z
+      M1006 483L1126 341 1309 238 1269 393 1339 500 1206 630Z
+      M245 660L467 527 738 450 675 658 511 736 368 706Z
+      M800 650L1012 615 1122 685 1284 806 991 897 889 805Z"/>
+  </g>
+  <path filter="url(#focus)" fill="white" d="M671 323L786 144 935 156 985 323 973 568
+    842 660 754 857 633 871 467 710 538 495Z"/>
+</svg>

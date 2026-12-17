@@ -249,7 +249,7 @@ function codeGroup(node: ContainerDirective, id: string) {
 
   const tabs = codes.map((code, index) => element('button', {
     type: 'button',
-    className: ['md3-code-group__tab'],
+    className: ['md3-code-group__tab', 'md3-state-layer'],
     id: `${id}-tab-${index}`,
     role: 'tab',
     ariaControls: [`${id}-panel-${index}`],
@@ -280,10 +280,7 @@ function codeGroup(node: ContainerDirective, id: string) {
   });
 
   return block('div', { className: ['md3-code-group'], dataCodeGroup: '' }, [
-    block('div', { className: ['md3-code-group__tabs'], role: 'tablist', ariaLabel: '代码示例' }, [], [
-      ...tabs,
-      element('span', { className: ['md3-code-group__indicator'], ariaHidden: 'true' }),
-    ]),
+    block('div', { className: ['md3-code-group__tabs'], role: 'tablist', ariaLabel: '代码示例' }, [], tabs),
     block('div', { className: ['md3-code-group__panels'] }, panels),
   ]);
 }

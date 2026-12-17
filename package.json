@@ -13,16 +13,19 @@
     "check": "astro check",
     "test:content": "tsx --test tests/*.test.ts",
     "test:dist": "node --test tests/dist/*.test.mjs",
-    "test:dev": "node --test tests/dev/*.test.mjs"
+    "test:dev": "node --test tests/dev/*.test.mjs",
+    "test:motion": "node --test tests/browser/motion.test.mjs"
   },
   "dependencies": {
     "@astrojs/markdown-remark": "7.4.0",
     "@astrojs/mdx": "8.2.0",
     "@astrojs/react": "7.1.10",
+    "@fontsource-variable/google-sans-flex": "5.3.5",
     "@fontsource-variable/noto-sans-sc": "5.3.2",
     "@fontsource-variable/noto-serif-sc": "5.3.2",
     "@fontsource/noto-sans-mono": "5.3.1",
     "@material/material-color-utilities": "0.4.0",
+    "@paper-design/shaders": "0.0.84",
     "@tailwindcss/vite": "^4.3.5",
     "@ui-sdk/core": "^0.1.0-beta.13",
     "@ui-sdk/react": "^0.1.0-beta.13",
@@ -60,6 +63,9 @@
     "@types/react-dom": "^19.3.0",
     "mdast-util-mdx-jsx": "^3.2.0",
     "mdast-util-to-hast": "13.2.1",
+    "playwright": "1.61.1",
+    "sharp": "0.35.6",
+    "subset-font": "2.10.0",
     "tsx": "^4.23.16",
     "typescript": "5.9.3",
     "vfile": "^6.0.3"

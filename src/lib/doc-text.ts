@@ -1,4 +1,4 @@
-import type { Root } from 'mdast';
+import type { Heading, Root } from 'mdast';
 import type { MdxJsxFlowElement, MdxJsxTextElement } from 'mdast-util-mdx-jsx';
 import remarkDirective from 'remark-directive';
 import remarkGfm from 'remark-gfm';
@@ -165,7 +165,7 @@ function collectJsxText(node: MdxJsxNode): string {
 }
 
 /** 结构化取文本：ESM 与表达式整段丢弃，JSX 只取白名单属性与 children，公式取原始 value。 */
-function collectAstText(tree: Root): string {
+function collectAstText(tree: Root | Heading): string {
   const parts: string[] = [];
   visit(tree, (node) => {
     const current = node as unknown as PlainNode;
@@ -263,10 +263,15 @@ function regexFallback(rawBody: string, sourcePath: string): string {
  * - 数学节点输出其 LaTeX `value`，保留公式关键词用于搜索。
  */
 export function extractDocPlainText(rawBody: string, sourcePath: string): string {
+  return extractDocText(rawBody, sourcePath).text;
+}
+
+/** 同一棵语法树同时提供阅读统计和检索数据，延迟渲染的 MDX 不必再整篇编译来取标题。 */
+export function extractDocText(rawBody: string, sourcePath: string): { text: string; headings?: string[] } {
   const body = typeof rawBody === 'string' ? rawBody : '';
   const source = typeof sourcePath === 'string' ? sourcePath : '';
   const stripped = stripFrontmatter(body);
-  if (!stripped.trim()) return '';
+  if (!stripped.trim()) return { text: '', headings: [] };
 
   for (const isMdx of parseModes(source, stripped)) {
     try {
@@ -274,10 +279,16 @@ export function extractDocPlainText(rawBody: string, sourcePath: string): string
       const tree = processor.runSync(processor.parse(stripped)) as Root;
       // 解析成功就以 AST 结果为准：即使没有可取文本也直接返回，不跌落正则兜底，
       // 否则兜底会把 ESM 行、JSX 属性当正文塞进索引。
-      return finalize(collectAstText(tree));
+      const headings: string[] = [];
+      visit(tree, 'heading', (node) => {
+        // 对齐 Astro 渲染标题时的英文撇号，正文仍保留原文用于检索和字数统计。
+        const title = finalize(collectAstText(node)).replace(/(\p{L})'(?=\p{L})/gu, '$1’');
+        if (title) headings.push(title);
+      });
+      return { text: finalize(collectAstText(tree)), headings };
     } catch {
       // 当前模式解析失败，换下一种；全部失败才落到正则兜底。
     }
   }
-  return regexFallback(body, source);
+  return { text: regexFallback(body, source) };
 }

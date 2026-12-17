@@ -17,7 +17,7 @@ const filters = [{ id: '', label: '全部' }, ...sections.map((id) => ({ id, lab
     <Icon name="search" />
     <input type="text" inputmode="search" placeholder="搜索笔记、公式、标签…" aria-label="搜索文档" role="combobox" aria-autocomplete="list"
       aria-expanded="false" aria-controls="md3-search-results" autocomplete="off" spellcheck="false" data-md3-search-input />
-    <form method="dialog"><GlassSearchClose client:load /></form>
+    <form method="dialog"><GlassSearchClose client:visible /></form>
   </div>
   <div class="md3-search-filters" role="group" aria-label="搜索分类">
     {filters.map(({ id, label }) => (

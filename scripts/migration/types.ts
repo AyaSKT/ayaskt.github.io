@@ -97,6 +97,7 @@ export interface MigrationDoc {
 /** 目标文档的 frontmatter，字段与 `src/content.config.ts` 的 schema 对齐。 */
 export interface DocFrontmatter {
   title: string;
+  titleEn?: string;
   description: string;
   section: SectionId;
   semester?: DocSemester;

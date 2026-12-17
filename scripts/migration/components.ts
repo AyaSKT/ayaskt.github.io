@@ -31,6 +31,8 @@ export interface ReferenceOptions {
 export interface ComponentTransformInput {
   readonly body: string;
   readonly doc: MigrationDoc;
+  /** 课程索引里已定位到文档的卡片标题，可补充旧站侧栏缺失的中文讲义名。 */
+  readonly onIndexTitle?: (id: string, title: string) => void;
   /**
    * 源文档的首个 H1（可选）。主流程在清洗阶段就把 H1 摘掉了，`LyricCard` 缺 `title` 时
    * 靠它取「正文 H1」这个兜底候选；不传时只看 `body` 里还剩下的 H1。
@@ -97,6 +99,7 @@ export interface CourseIndexGroupJson {
 
 /** `buildCourseIndex` 的可选钩子：回调都先带 `basePath` 试一次，失败再不带。 */
 export interface CourseIndexBuildOptions {
+  readonly onIndexTitle?: ComponentTransformInput['onIndexTitle'];
   /** 源文档引用 → 目标文档 id。 */
   readonly resolveDoc?: (reference: string, options?: ReferenceOptions) => string | null;
   /** 文档 id / 源文档引用 → `course-covers.json` 里的源图绝对路径。 */
@@ -709,6 +712,7 @@ export function buildCourseIndex(
         warn(`文档引用「${reference.reference}」未解析，保留原值`);
       }
       const resolvedId = reference.docId ?? reference.reference;
+      if (reference.docId && item.title?.trim()) options.onIndexTitle?.(reference.docId, item.title.trim());
 
       const cover = resolveItemCover(options, item, basePath, resolvedId, warn);
       if (cover) {
@@ -953,6 +957,7 @@ function rewriteCourseIndexGroups(
   try {
     const groups = parseCourseIndexGroups(attribute.value, state.doc.sourcePath);
     const built = buildCourseIndex(groups, {
+      onIndexTitle: state.input.onIndexTitle,
       resolveDoc: state.input.resolveDoc,
       lookupCover: state.input.lookupCover,
       resolveCover: state.input.resolveCover,

@@ -1,0 +1,40 @@
+---
+import { Image } from 'astro:assets';
+import type { Friend } from '../data/friends';
+import DisplayTitle from './DisplayTitle.astro';
+
+interface Props {
+  friends: readonly Friend[];
+}
+
+const { friends } = Astro.props;
+const initial = (name: string) => name.match(/\p{Script=Han}/u)?.[0] ?? Array.from(name.trim())[0];
+---
+
+{friends.length > 0 && (
+  <section class="home-section home-friends" aria-labelledby="friends-title">
+    <header class="home-section__header" data-md3-reveal>
+      <DisplayTitle id="friends-title" as="h2" size="section" latin="Links" title="友情链接" />
+    </header>
+    <div class="home-friends__grid">
+      {friends.map(({ name, href, description, action, avatar, avatarFit }) => (
+        <a class="home-card home-friend" href={href} target="_blank" rel="noopener" data-md3-reveal>
+          <div class="home-friend__identity">
+            {avatar ? (
+              avatarFit === 'logo' ? (
+                <Image class="home-friend__logo" src={avatar} alt="" height={48} format="webp" />
+              ) : (
+                <Image class="home-friend__avatar" src={avatar} alt="" width={72} height={72} format="webp" />
+              )
+            ) : (
+              <span class="home-friend__avatar" aria-hidden="true">{initial(name)}</span>
+            )}
+            <h3>{name}</h3>
+          </div>
+          {description && <p>{description}</p>}
+          {action && <span class="home-friend__action">{action} <span aria-hidden="true">↗</span></span>}
+        </a>
+      ))}
+    </div>
+  </section>
+)}

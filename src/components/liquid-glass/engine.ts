@@ -1675,7 +1675,11 @@ void main() {
 
 function createEngine(): GlassEngine | null {
   const glCanvas = document.createElement('canvas')
-  const gl = glCanvas.getContext('webgl2', { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, stencil: false })
+  // 软件渲染的首次绘制可能阻塞主线程数秒，沿用无 WebGL 时的 CSS 外观。
+  const gl = glCanvas.getContext('webgl2', {
+    alpha: true, premultipliedAlpha: true, antialias: false, depth: false, stencil: false,
+    failIfMajorPerformanceCaveat: true,
+  })
   if (!gl) return null
   const compile = (type: number, src: string) => {
     const s = gl.createShader(type)

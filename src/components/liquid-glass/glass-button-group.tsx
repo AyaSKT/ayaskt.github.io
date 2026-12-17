@@ -123,10 +123,6 @@ const bodies: Record<GlassButtonGroupSize, { pad: string; stacked: string }> = {
   lg: { pad: 'p-1', stacked: 'rounded-[24px]' },
 }
 
-// A separator in a row is half an item tall. (A share of the row's height would be none at all:
-// the row has no height of its own to take a share of.)
-const rules: Record<GlassButtonGroupSize, string> = { sm: 'h-3.5', md: 'h-4', lg: 'h-5' }
-
 const items: Record<GlassButtonGroupSize, string> = {
   sm: 'h-7 min-w-7 gap-1.5 px-3 text-[13px] [&_svg]:size-3.5',
   md: 'h-8 min-w-8 gap-2 px-3.5 text-sm [&_svg]:size-4',
@@ -151,7 +147,7 @@ const WHITE = 'bg-white text-neutral-900'
 const fallback: Record<GlassMaterial, string> = {
   // Text follows the glass's own tone once it draws, so it reads on any backdrop.
   clear:
-    'border border-black/10 bg-white/60 text-neutral-900 shadow-sm backdrop-blur-md dark:border-white/15 dark:bg-white/10 dark:text-white data-[glass-tone=dark]:text-white data-[glass-tone=light]:text-neutral-900',
+    'bg-[var(--aw-glass-fill)] text-[var(--md-sys-color-on-surface)] backdrop-blur-md data-[glass-tone=dark]:text-white data-[glass-tone=light]:text-neutral-900',
   tinted: '',
 }
 
@@ -264,18 +260,18 @@ export function GlassButtonGroupItem({ children, asChild = false, reveal, classN
   )
 }
 
-/** A hairline between two items. It turns with the group. */
+/** Space between groups of actions, with separator semantics. */
 export function GlassButtonGroupSeparator({ className = '' }: { className?: string }) {
-  const { size, vertical } = useContext(GroupContext)
+  const { vertical } = useContext(GroupContext)
   const bar = useContext(Bar)
-  const line = (
+  const spacer = (
     <span
       role="separator"
       aria-orientation={vertical ? 'horizontal' : 'vertical'}
-      className={`shrink-0 bg-current opacity-20 ${vertical ? 'mx-2.5 my-0.5 h-px' : `mx-0.5 ${rules[size]} w-px`} ${className}`}
+      className={`shrink-0 ${vertical ? 'h-1' : 'w-1'} ${className}`}
     />
   )
-  return bar ? <ToolbarSeparator render={line} /> : line
+  return bar ? <ToolbarSeparator render={spacer} /> : spacer
 }
 
 /** Text that is not a button: a unit, a count, a label for the items next to it. */

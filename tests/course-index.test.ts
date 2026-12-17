@@ -124,6 +124,15 @@ test('显式 groups 保持书写顺序，并让 cover / hideCover 生效', () =>
   assert.equal(groups[0].items[1].cover, undefined, 'hideCover 应当清掉单项封面');
 });
 
+test('两种索引默认隐藏文档 description，显式开启才生成摘要', () => {
+  const docs = [doc('notes/a.md', { description: '一段描述' })];
+  const groups = [{ title: '路径', items: [{ id: 'notes/a.md' }] }];
+  for (const props of [{ section: 'notes' as const }, { groups }]) {
+    assert.equal(resolveCourseGroups(docs, props)[0].items[0].preview, undefined);
+    assert.equal(resolveCourseGroups(docs, { ...props, showPreview: true })[0].items[0].preview, '一段描述');
+  }
+});
+
 test('showPreview=false 在两种模式下都关掉摘要', () => {
   const docs = [doc('notes/a.md', { title: '甲', description: '一段描述' })];
 

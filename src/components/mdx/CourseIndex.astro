@@ -19,7 +19,7 @@ const pad = (value: number): string => String(value).padStart(2, '0');
   ) : (
     groups.map((group) => (
       <section class="md3-course-index__group">
-        <header class="md3-course-index__group-head">
+        <header class="md3-course-index__group-head" data-md3-reveal>
           <span class="md3-course-index__group-dot" aria-hidden="true"></span>
           <h2 class="md3-course-index__group-title">{group.title}</h2>
           <span class="md3-course-index__count">{group.items.length} 篇</span>
@@ -27,7 +27,7 @@ const pad = (value: number): string => String(value).padStart(2, '0');
         </header>
         <ol class="md3-course-index__grid">
           {group.items.map((item) => (
-            <li class="md3-course-index__card-wrap">
+            <li class="md3-course-index__card-wrap" data-md3-reveal>
               <a class="md3-course-index__card md3-state-layer" href={item.href} data-md3-ripple>
                 {item.cover && (
                   <span class="md3-course-index__media">
@@ -38,7 +38,6 @@ const pad = (value: number): string => String(value).padStart(2, '0');
                       height={360}
                       class="md3-course-index__cover"
                     />
-                    <span class="md3-course-index__scrim" aria-hidden="true"></span>
                     <span class="md3-course-index__index" aria-hidden="true">{item.code ?? pad(item.number)}</span>
                   </span>
                 )}

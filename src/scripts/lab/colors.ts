@@ -40,16 +40,15 @@ export const mountColorInspector: LabMount = (root, signal) => {
   const groupOf = (card: HTMLElement): string | undefined =>
     card.closest<HTMLElement>('[data-lab-color-group]')?.dataset.labColorGroup;
 
-  const refreshValues = (): void => {
-    const computed = getComputedStyle(document.documentElement);
+  const refreshValues = (tokens?: Record<string, string>): void => {
+    // 主题引擎已广播完整色表。仅首次显示时从 CSS 取值，读完全部变量再写卡片。
+    let computed: CSSStyleDeclaration | undefined;
     values.clear();
     for (const card of cards) {
       const token = tokenOf(card);
       if (!token) continue;
-      const value = normalizeColor(computed.getPropertyValue(token));
-      values.set(token, value);
-      const hexNode = card.querySelector<HTMLElement>('[data-lab-color-hex]');
-      if (hexNode) hexNode.textContent = value;
+      const raw = tokens?.[token] ?? (computed ??= getComputedStyle(document.documentElement)).getPropertyValue(token);
+      values.set(token, normalizeColor(raw));
     }
   };
 
@@ -60,11 +59,13 @@ export const mountColorInspector: LabMount = (root, signal) => {
       if (!token) continue;
       const name = nameOf(token);
       const value = values.get(token) ?? EMPTY_VALUE;
+      const hexNode = card.querySelector<HTMLElement>('[data-lab-color-hex]');
+      if (hexNode && hexNode.textContent !== value) hexNode.textContent = value;
       const readable = value === EMPTY_VALUE ? '' : value;
       const label = mode === 'hex'
         ? `复制 ${name} 的 Hex 值${readable ? ` ${readable}` : ''}`
         : `复制 ${name} 的 CSS 变量${readable ? `，当前值 ${readable}` : ''}`;
-      card.setAttribute('aria-label', label);
+      if (card.getAttribute('aria-label') !== label) card.setAttribute('aria-label', label);
     }
   };
 
@@ -106,6 +107,7 @@ export const mountColorInspector: LabMount = (root, signal) => {
     const copy = isCopyMode(detail.copy) ? detail.copy : undefined;
     if (!filter && !copy) return;
 
+    if (!values.size) refreshValues();
     if (filter) root.dataset.labColorsFilter = filter;
     if (copy) root.dataset.labColorsCopy = copy;
     syncLabels();
@@ -115,10 +117,18 @@ export const mountColorInspector: LabMount = (root, signal) => {
   const handleClick = (event: MouseEvent): void => {
     if (!(event.target instanceof Element)) return;
     const card = event.target.closest<HTMLElement>('[data-lab-color-token]');
-    if (card && root.contains(card)) void copyCardValue(card);
+    if (!card || !root.contains(card)) return;
+    if (!values.size) initialize();
+    void copyCardValue(card);
   };
 
-  const handleThemeChange = (): void => {
+  const handleThemeChange = (event: Event): void => {
+    refreshValues((event as CustomEvent<{ tokens?: Record<string, string> }>).detail?.tokens);
+    syncLabels();
+  };
+
+  const initialize = (): void => {
+    if (signal.aborted || values.size) return;
     refreshValues();
     syncLabels();
   };
@@ -127,7 +137,13 @@ export const mountColorInspector: LabMount = (root, signal) => {
   root.addEventListener('lab:colors-change', handleColorsChange, { signal });
   window.addEventListener('md3:theme-change', handleThemeChange, { signal });
 
-  refreshValues();
-  syncLabels();
-  updateStatus();
+  // 与工具栏使用同一预热距离，换页期间不为屏外色卡强制排版整页。
+  if (!('IntersectionObserver' in window)) return initialize();
+  const observer = new IntersectionObserver((entries) => {
+    if (!entries.some((entry) => entry.isIntersecting)) return;
+    observer.disconnect();
+    initialize();
+  }, { rootMargin: '300px' });
+  observer.observe(root);
+  signal.addEventListener('abort', () => observer.disconnect(), { once: true });
 };

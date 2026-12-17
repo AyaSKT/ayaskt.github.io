@@ -1,195 +1,158 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import ContentImage from '../components/content/ContentImage.astro';
-import Icon from '../components/Icon.astro';
+import DisplayTitle from '../components/DisplayTitle.astro';
+import TimelineCard from '../components/timeline/TimelineCard.astro';
 import { getAllDocs } from '../lib/docs';
-import { buildTimeline } from '../lib/timeline';
+import { buildTimeline, groupTimelineByYear } from '../lib/timeline';
 import { timelineConfig } from '../data/timeline';
-import '../styles/timeline.css';
 
 const entries = buildTimeline(await getAllDocs(), timelineConfig);
-const totalNotes = entries.reduce((count, entry) => count + entry.items.length, 0);
-// 眉标里的等宽时间：2026-12 → 2026 · 12。
-const eyebrow = (period: string): string => period.replace('-', ' · ');
-// 笔记行内的短日期；固定东八区，构建机时区不影响输出。
-const shortDate = new Intl.DateTimeFormat('zh-CN', {
-  month: 'long',
-  day: 'numeric',
-  timeZone: 'Asia/Shanghai',
-});
+const years = groupTimelineByYear(entries);
+const firstCover = entries.find((entry) => entry.cover);
+const stats = [
+  { label: '阶段', value: entries.length },
+  { label: '笔记', value: years.reduce((sum, year) => sum + year.noteCount, 0) },
+  { label: '课程', value: new Set(entries.map((entry) => entry.courseId ?? entry.category)).size },
+  { label: '月份', value: years.reduce((sum, year) => sum + year.months.length, 0) },
+];
+const monthLabels = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
+
+const accentAliases = new Map([
+  ['amber', 'var(--md-sys-color-primary)'],
+  ['frost', 'var(--md-sys-color-tertiary)'],
+  ['rose', 'var(--md-sys-color-error)'],
+]);
+function accentFor(raw = 'amber') {
+  return accentAliases.get(raw) ?? `color-mix(in oklch, ${raw} 45%, var(--md-sys-color-primary))`;
+}
+
+// 为所有月份徽标生成一份共享的八瓣路径。
+const cookie = Array.from({ length: 96 }, (_, i) => {
+  const theta = i * 2 * Math.PI / 96;
+  const r = .82 + .18 * Math.cos(8 * theta);
+  return `${i ? 'L' : 'M'}${(r * Math.cos(theta)).toFixed(3)} ${(r * Math.sin(theta)).toFixed(3)}`;
+}).join('') + 'Z';
 ---
 
 <BaseLayout
   title={timelineConfig.title}
-  description="按月份回看笔记分区：每一段课程与月份的相遇都会落成一个节点，展开即可看到当月写下的全部笔记。"
+  description="按年份、月份和课程浏览学习笔记。"
   breadcrumb={[{ label: '时间线' }]}
-  documentPage
 >
   <div class="timeline-page">
     <header class="timeline-page__head">
-      <span class="timeline-kicker">{timelineConfig.kicker}</span>
-      <h1>{timelineConfig.title}</h1>
-      <p class="timeline-page__lead">
-        按月份回看每一次推进。每个节点是一段课程与一个月份的相遇，展开就能看到当月写下的全部笔记。
-      </p>
-      {entries.length > 0 && (
-        <p class="timeline-page__stats">
-          <span><strong>{entries.length}</strong> 个阶段</span>
-          <span aria-hidden="true">·</span>
-          <span><strong>{totalNotes}</strong> 篇笔记</span>
-        </p>
-      )}
+      <DisplayTitle latin="Chronicle" title={timelineConfig.title} />
+      <dl class="timeline-page__stats">
+        {stats.map(({ label, value }) => (
+          <div><dt>{label}</dt><dd>{value}</dd></div>
+        ))}
+      </dl>
     </header>
 
-    {entries.length === 0 ? (
-      <p class="timeline-empty">时间线还是空的：给笔记补上 updatedAt 与 section 之后，节点会自动出现。</p>
+    {years.length === 0 ? (
+      <p class="timeline-empty">时间线还是空的。给笔记补上 updatedAt 与 section 之后，学习记录就会出现在这里。</p>
     ) : (
-      <div class="timeline" data-timeline style="--timeline-progress:0">
-        <div class="timeline-rail" aria-hidden="true"><span class="timeline-rail__fill"></span></div>
-        <ol class="timeline-list">
-          {entries.map((entry) => (
-            <li
-              class="timeline-entry"
-              data-period={entry.period}
-              data-timeline-reveal="pending"
-              style={entry.accent ? `--timeline-accent: ${entry.accent}` : undefined}
+      <div data-timeline>
+        <svg width="0" height="0" aria-hidden="true" class="timeline-defs">
+          <defs><path id="timeline-cookie" d={cookie} /></defs>
+        </svg>
+        <nav class="timeline-nav" aria-label="按年份浏览">
+          {years.map(({ year, noteCount }, index) => (
+            <a
+              class="md3-state-layer" href={`#year-${year}`}
+              aria-label={`${year} 年，${noteCount} 篇笔记`}
+              aria-current={index === 0 ? 'true' : undefined}
             >
-              <div class="timeline-marker" aria-hidden="true"></div>
-              <article class="timeline-card">
-                {entry.cover && (
-                  <div
-                    class="timeline-card__media"
-                    style={entry.imagePosition
-                      ? `--timeline-image-position: ${entry.imagePosition}`
-                      : undefined}
-                  >
-                    <ContentImage
-                      src={entry.cover}
-                      alt={entry.coverAlt ?? ''}
-                      width={640}
-                      height={360}
-                      class="timeline-card__cover"
-                    />
-                    <span class="timeline-card__scrim" aria-hidden="true"></span>
-                  </div>
-                )}
-                <div class="timeline-card__body">
-                  <div class="timeline-card__head">
-                    <time class="timeline-eyebrow-time" datetime={entry.period}>
-                      {eyebrow(entry.period)}
-                    </time>
-                    <span class="timeline-card__dot" aria-hidden="true"></span>
-                    <span class="timeline-card__count">{entry.items.length} 篇笔记</span>
-                  </div>
-                  {entry.title && <p class="timeline-card__stage">{entry.title}</p>}
-                  <h2 class="timeline-card__title">{entry.course}</h2>
-                  {entry.note && <p class="timeline-card__note">{entry.note}</p>}
-                  <details class="timeline-details" name="timeline-accordion">
-                    <summary>
-                      <span class="timeline-details__label">查看本月笔记</span>
-                      <span class="timeline-details__arrow" aria-hidden="true">
-                        <Icon name="expand_more" size={20} />
-                      </span>
-                    </summary>
-                    <ul class="timeline-notes">
-                      {entry.items.map((note) => (
-                        <li>
-                          <a class="timeline-notes__item" href={note.href}>
-                            <span class="timeline-notes__title">{note.title}</span>
-                            <time class="timeline-notes__date" datetime={note.updatedAt.toISOString()}>
-                              {shortDate.format(note.updatedAt)}
-                            </time>
-                            <span class="timeline-notes__arrow" aria-hidden="true">
-                              <Icon name="chevron_right" size={16} />
-                            </span>
-                          </a>
-                        </li>
-                      ))}
-                    </ul>
-                  </details>
-                </div>
-              </article>
-            </li>
+              {year}<small>{noteCount}</small>
+            </a>
           ))}
-        </ol>
+        </nav>
+
+        {years.map(({ year, noteCount, months }) => (
+          <section class="timeline-year" id={`year-${year}`} aria-labelledby={`year-title-${year}`}>
+            <header class="timeline-year__head" data-timeline-reveal>
+              <h2 id={`year-title-${year}`}>{year}<span class="sr-only"> 年</span></h2>
+              <p>{noteCount} 篇笔记</p>
+            </header>
+            <div class="timeline-months">
+              {months.map(({ period, month, entries: stages }) => (
+                <div class="timeline-month">
+                  <h3
+                    class="timeline-month__head" data-timeline-reveal
+                    style={{ '--tl-accent': accentFor(timelineConfig.dateAccents?.[period] ?? stages[0].accent) }}
+                  >
+                    <time datetime={period} class="sr-only">{year} 年 {month} 月</time>
+                    <span class="timeline-month__badge" aria-hidden="true">
+                      <svg width="56" height="56" viewBox="-1 -1 2 2"><use href="#timeline-cookie" /></svg>
+                      <span>{month}</span>
+                    </span>
+                    <span aria-hidden="true" lang="en">{monthLabels[month - 1]}</span>
+                  </h3>
+                  <div class="timeline-cards">
+                    {stages.map((entry) => (
+                      <TimelineCard entry={entry} accent={accentFor(entry.accent)} eager={entry === firstCover} />
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </section>
+        ))}
       </div>
     )}
   </div>
 
   <script>
-    // 时间线交互：滚动进度写进 --timeline-progress，节点靠 IntersectionObserver 错峰进场。
-    // ClientRouter 切页会复用同一个模块实例，所以每个时间线节点只绑一次；
-    // astro:before-swap 时解绑监听、断开观察器并取消待执行的帧，旧节点不会再被写样式。
     const cleanups = new WeakMap<HTMLElement, () => void>();
 
     function mountTimeline(): void {
       const timeline = document.querySelector<HTMLElement>('[data-timeline]');
-      if (!timeline || cleanups.has(timeline)) return;
+      if (!timeline || cleanups.has(timeline) || typeof IntersectionObserver !== 'function') return;
 
-      const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
-      const stops: Array<() => void> = [];
-      let frame = 0;
+      const sections = [...timeline.querySelectorAll<HTMLElement>('.timeline-year')];
+      const nav = timeline.querySelector<HTMLElement>('.timeline-nav');
+      if (!nav || !sections.length) return;
+      const links = [...nav.querySelectorAll('a')];
+      const visible = new Set<Element>();
+      // 越过吸顶层的章节退出观察区后，第一段仍可见的年份接替它。
+      const offset = getComputedStyle(sections[0]).scrollMarginTop;
+      const chapters = new IntersectionObserver((records) => {
+        for (const { target, isIntersecting } of records) {
+          if (isIntersecting) visible.add(target);
+          else visible.delete(target);
+        }
+        const index = sections.findIndex((section) => visible.has(section));
+        if (index < 0 || links[index].hasAttribute('aria-current')) return;
+        for (const link of links) link.removeAttribute('aria-current');
+        const active = links[index];
+        active.setAttribute('aria-current', 'true');
+        if (nav.scrollWidth > nav.clientWidth) {
+          nav.scrollLeft = active.offsetLeft - (nav.clientWidth - active.offsetWidth) / 2;
+        }
+      }, { rootMargin: `-${offset} 0px 0px` });
+      sections.forEach((section) => chapters.observe(section));
 
-      const revealTargets = [...timeline.querySelectorAll<HTMLElement>('[data-timeline-reveal]')];
-      const reveal = (element: HTMLElement): void => {
-        element.dataset.timelineReveal = 'visible';
-      };
-
-      // 进场：进入视口就把 pending 换成 visible，错峰交给 --timeline-reveal-delay。
-      if (reduceMotion || !('IntersectionObserver' in window)) {
-        revealTargets.forEach(reveal);
-      } else {
-        let stagger = 0;
-        const observer = new IntersectionObserver((records, self) => {
-          for (const record of records) {
-            const target = record.target;
-            if (!record.isIntersecting || !(target instanceof HTMLElement)) continue;
-            target.style.setProperty('--timeline-reveal-delay', `${Math.min(stagger++, 5) * 55}ms`);
-            reveal(target);
-            self.unobserve(target);
+      let reveal: IntersectionObserver | undefined;
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        reveal = new IntersectionObserver((records, observer) => {
+          let stagger = 0;
+          for (const { target, isIntersecting } of records) {
+            if (!isIntersecting || !(target instanceof HTMLElement)) continue;
+            target.style.setProperty('--tl-delay', `${Math.min(stagger++, 5) * 55}ms`);
+            target.dataset.timelineReveal = 'visible';
+            observer.unobserve(target);
           }
-        }, { threshold: .12, rootMargin: '0px 0px -6%' });
-        revealTargets.forEach((target) => observer.observe(target));
-        stops.push(() => observer.disconnect());
+        });
+        for (const target of timeline.querySelectorAll('[data-timeline-reveal]')) reveal.observe(target);
+        timeline.dataset.ready = '';
       }
 
-      const measure = (): void => {
-        frame = 0;
-        // rAF 是异步的，回调里先确认节点还挂在文档上。
-        if (!timeline.isConnected) return;
-        const rect = timeline.getBoundingClientRect();
-        if (rect.height <= 0) return;
-        const viewportBottom = window.innerHeight || document.documentElement.clientHeight;
-        const ratio = (viewportBottom - rect.top) / rect.height;
-        timeline.style.setProperty('--timeline-progress', String(Math.min(1, Math.max(0, ratio))));
-      };
-
-      const schedule = (): void => {
-        if (frame) return;
-        frame = requestAnimationFrame(measure);
-      };
-
-      if (reduceMotion) {
-        // 关掉动效时不留任何 rAF：直接把进度置满。
-        timeline.style.setProperty('--timeline-progress', '1');
-      } else {
-        window.addEventListener('scroll', schedule, { passive: true });
-        window.addEventListener('resize', schedule, { passive: true });
-        // 首屏先算一次，之后只跟着 scroll / resize 走。
-        measure();
-      }
-
-      const detach = (): void => {
-        if (frame) cancelAnimationFrame(frame);
-        frame = 0;
-        window.removeEventListener('scroll', schedule);
-        window.removeEventListener('resize', schedule);
-        document.removeEventListener('astro:before-swap', detach);
-        stops.forEach((stop) => stop());
+      const detach = () => {
+        chapters.disconnect();
+        reveal?.disconnect();
         cleanups.delete(timeline);
       };
-
-      document.addEventListener('astro:before-swap', detach);
+      document.addEventListener('astro:before-swap', detach, { once: true });
       cleanups.set(timeline, detach);
     }
 

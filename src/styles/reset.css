@@ -2,39 +2,84 @@
 *, *::before, *::after { box-sizing: border-box; }
 
 html {
-  background: var(--md-sys-color-background);
-  color: var(--md-sys-color-on-background);
+  background: var(--md-sys-color-surface);
+  color: var(--md-sys-color-on-surface);
   font-family: var(--md-sys-typescale-font-plain);
   font-optical-sizing: auto;
-  scrollbar-color: var(--md-sys-color-outline) var(--md-sys-color-surface);
-  scrollbar-width: thin;
   text-size-adjust: 100%;
 }
 
-body { margin: 0; min-block-size: 100vh; line-height: 1.7; }
+body { margin: 0; min-block-size: 100vh; line-height: 1.75; }
 h1, h2, h3, h4, h5, h6 { text-wrap: balance; }
-p, li, blockquote { text-wrap: pretty; overflow-wrap: break-word; line-break: strict; }
+h1 { font: var(--aw-heading-1); letter-spacing: var(--aw-tracking-display); margin-block: 0 1.5rem; }
+h2 { font: var(--aw-heading-2); letter-spacing: var(--aw-tracking-headline); margin-block: 2.5rem 1rem; }
+h3 { font: var(--aw-heading-3); letter-spacing: var(--aw-tracking-title); margin-block: 2rem .75rem; }
+h4 { font: var(--aw-heading-4); margin-block: 1.5rem .5rem; }
+p, li, blockquote {
+  text-wrap: pretty;
+  text-autospace: normal;
+  text-spacing-trim: trim-start;
+  hanging-punctuation: allow-end;
+  overflow-wrap: break-word;
+  line-break: strict;
+}
 p, ul, ol, blockquote, figure, pre { margin-block: 0 1em; }
 img, video { display: block; max-inline-size: 100%; block-size: auto; }
 svg { vertical-align: middle; flex-shrink: 0; }
 button, input, select, textarea { font: inherit; color: inherit; }
 button { cursor: pointer; }
 button:disabled { cursor: default; }
+code, kbd, pre, samp, .katex { text-autospace: no-autospace; }
 code, kbd, pre, samp { font-family: var(--md-sys-typescale-font-mono); }
 pre, .katex-display { max-inline-size: 100%; overflow-x: auto; overflow-y: hidden; }
-a { color: var(--md-sys-color-primary); text-decoration: none; }
+a { color: inherit; text-decoration: none; }
+:where(p, blockquote, figcaption, .docs-prose-body, .docs-article-footer) a:where([href]):not(:where(
+  nav a, .docs-chapter-index a, .md3-heading-anchor, .md3-button, [data-glass-host], .md3-state-layer,
+  .md3-song-card__link, .lyric-card-music-link, .md3-lyric-cover__frame
+)) {
+  color: var(--aw-link);
+  text-decoration: underline var(--aw-link-hover);
+  text-decoration-thickness: 1px;
+  text-underline-offset: .22em;
+  transition: color 150ms var(--md-sys-motion-easing-standard);
+  &:is(:hover, :focus-visible) {
+    color: var(--aw-link-hover);
+    text-decoration-thickness: 2px;
+  }
+}
 [hidden] { display: none !important; }
 
+/* 统一覆盖组件库的 outline-none 和内置蓝色 ring，保留元素自己的圆角。 */
 :focus-visible {
-  outline: 3px solid var(--md-sys-color-primary);
-  outline-offset: 3px;
+  outline: 2px solid var(--aw-focus-ring) !important;
+  outline-offset: 2px !important;
+  --tw-ring-color: transparent !important;
+  --tw-ring-offset-width: 0px !important;
 }
-
-::selection {
-  background: var(--md-sys-color-primary-container);
-  color: var(--md-sys-color-on-primary-container);
-}
+::selection { background: var(--aw-selection); color: var(--md-sys-color-on-surface); }
 
 /* Islands 的宿主元素不参与布局，玻璃控件才能直接成为父容器的 flex/grid 子项。 */
 astro-island, astro-slot { display: contents; }
+}
+
+/* font 简写会重置字形特性，放到组件字阶之后统一补回。 */
+@layer components {
+:where(h1, h2, h3, .md3-academic__title, .md3-course-index__title, .docs-next-card strong,
+  .md3-song-card__title, .md3-song-card__album, .lyric-card-title, .home-recent__title,
+  .lab-type__sample[class*="--display-"] .lab-type__title-zh, .lab-type__sample[class*="--headline-"] .lab-type__title-zh) {
+  font-feature-settings: "palt";
+  text-wrap: balance;
+}
+:where(time, output, .docs-meta, .docs-metadata-pills, .md3-rail-pane__count, .md3-rail-pane__link-meta,
+  .md3-search-status, .md3-search-group__title, .timeline-page__stats, .timeline-card__head,
+  .home-stage__meta, .home-note__meta, .home-note__stats, .lab-type__meta) {
+  font-variant-numeric: tabular-nums;
+}
+:where(.md3-rail-pane__group-title, .md3-search-status, .md3-search-group__title,
+  .docs-metadata-pills, .md3-code-block__lang, .md3-mermaid-badge, .md3-mindmap__badge, .md3-academic__kicker,
+  .md3-academic__kind, .md3-course-index__index, .timeline-kicker, .timeline-eyebrow-time, .timeline-card__stage,
+  .lab-hero-label, .lab-section-eyebrow, .lab-control-label, .lab-gallery__caption, .lab-type__tag) {
+  letter-spacing: var(--aw-tracking-label);
+  text-transform: uppercase;
+}
 }

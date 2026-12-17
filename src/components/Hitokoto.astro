@@ -1,0 +1,64 @@
+---
+// ClientRouter 切页时会移除 noscript，脚本从组件属性读取同一句备用诗。
+const fallback = '疏影横斜水清浅，暗香浮动月黄昏。';
+---
+<aw-hitokoto data-fallback={fallback}>
+  <p aria-live="polite"><noscript>{fallback}</noscript></p>
+</aw-hitokoto>
+
+<script>
+  class Hitokoto extends HTMLElement {
+    private request?: AbortController;
+
+    async connectedCallback() {
+      let text = this.dataset.fallback;
+      if (!text) return;
+      const controller = this.request = new AbortController();
+      const timeout = window.setTimeout(() => controller.abort(), 5000);
+
+      try {
+        // 每次进入首页只请求一次。短句在窄屏上也能完整显示。
+        const response = await fetch('https://v1.hitokoto.cn/?encode=json&max_length=18', {
+          signal: controller.signal,
+          cache: 'no-store',
+          referrerPolicy: 'no-referrer',
+        });
+        if (!response.ok) return;
+        const { hitokoto } = await response.json();
+        if (controller.signal.aborted || typeof hitokoto !== 'string' || !hitokoto.trim()) return;
+        text = hitokoto.trim();
+      } catch {
+        // 断网或超时使用静态诗句。
+      } finally {
+        window.clearTimeout(timeout);
+        // 等请求结束再显示一次，切页前的旧请求不能覆盖新结果。
+        if (this.isConnected && this.request === controller) {
+          this.querySelector('p')!.textContent = text;
+          delete this.dataset.fallback;
+        }
+      }
+    }
+
+    disconnectedCallback() {
+      this.request?.abort();
+    }
+  }
+
+  if (!customElements.get('aw-hitokoto')) customElements.define('aw-hitokoto', Hitokoto);
+</script>
+
+<style>
+  aw-hitokoto {
+    display: block;
+    max-inline-size: 94%;
+    margin-block-start: clamp(8px, 2.4cqi, 14px);
+    color: var(--md-sys-color-on-surface-variant);
+  }
+  p {
+    margin: 0;
+    min-block-size: 1lh;
+    font: 500 clamp(.875rem, 3.55cqi, 1.0625rem)/1.65 var(--md-sys-typescale-font-editorial);
+    text-wrap: balance;
+    overflow-wrap: anywhere;
+  }
+</style>

@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
-import type { MouseEvent } from 'react';
+import type { CSSProperties, MouseEvent } from 'react';
 
 import { GlassLens } from '@/components/liquid-glass/glass-lens';
 import { Md3GlassButton } from '@/components/md3-glass/Md3GlassButton';
 import { Md3Icon } from '@/components/md3-glass/Md3Icon';
+import type { DocsTocHeading } from '@/lib/doc-toc';
 
 /** 点击后的静默期：平滑滚动还没落定，这段时间不许滚动追踪抢走高亮。 */
 const LOCK_MS = 650;
@@ -14,28 +15,17 @@ const TOPBAR_FALLBACK = 64;
 /** 小于 1px 的位移视为没有发生，避免逐帧重启平滑滚动。 */
 const PIXEL_EPSILON = 1;
 
-export type DocsTocHeading = {
-  /** 2 = h2，3 = h3；h3 再缩进一级。 */
-  depth: number;
-  slug: string;
-  text: string;
-};
-
 export type GlassDocsTocProps = {
-  /** 已由 Astro 端过滤到 h2/h3 的标题，顺序与正文一致。 */
+  /** Astro 已按课程和页面配置筛选并计算嵌套层级。 */
   headings: DocsTocHeading[];
 };
 
 /** 每次现取：用户随时可以在系统里切换减弱动态效果。 */
 const reduceMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-/** 顶栏底边：吸顶时读实际位置，隐藏或未布局时（display: none / 已滚出）按兜底高度算。 */
-function topbarBottom() {
-  return document.querySelector('.md3-topbar')?.getBoundingClientRect().bottom ?? TOPBAR_FALLBACK;
-}
-
 /**
- * 文档右侧本页大纲：纵向 GlassLens 承担选中态，阅读进度、滚动追踪与返回顶部都在岛内完成。
+ * 文档右侧本页大纲：纵向 GlassLens 承担选中态。百分比和进度条交给全站阅读进度脚本，
+ * 滚动时不再为每 1% 的变化重新渲染所有目录项。
  *
  * 外层 `<aside class="docs-toc" data-md3-toc>` 留在 DocsToc.astro：sticky 与网格列由它承担，
  * 岛包装（astro-island 为 display: contents）不参与布局。透镜契约要求容器 `data-glass-host`、
@@ -43,8 +33,6 @@ function topbarBottom() {
  */
 export function GlassDocsToc({ headings }: GlassDocsTocProps) {
   const [activeSlug, setActiveSlug] = useState<string | null>(headings[0]?.slug ?? null);
-  const [percent, setPercent] = useState(0);
-  const rootRef = useRef<HTMLDivElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
   /** 锁定到期的时刻（performance.now()）：早于它不写回激活项。 */
   const lockUntilRef = useRef(0);
@@ -55,9 +43,9 @@ export function GlassDocsToc({ headings }: GlassDocsTocProps) {
     event.preventDefault();
     lockUntilRef.current = performance.now() + LOCK_MS;
     setActiveSlug(slug);
-    window.history.replaceState(null, '', `#${encodeURIComponent(slug)}`);
-    // href 里写的是编码后的 slug：解回来才是标题 id（纯 ASCII slug 上是恒等变换）。
-    const target = document.getElementById(decodeURIComponent(encodeURIComponent(slug)));
+    // 只替换锚点。ClientRouter 需要保留当前历史记录的索引和滚动位置来处理后退。
+    window.history.replaceState(window.history.state, '', `#${encodeURIComponent(slug)}`);
+    const target = document.getElementById(slug);
     // 标题自带 scroll-margin-block-start，落点避让顶栏交给浏览器处理。
     target?.scrollIntoView({ block: 'start', behavior: reduceMotion() ? 'instant' : 'smooth' });
   };
@@ -68,69 +56,62 @@ export function GlassDocsToc({ headings }: GlassDocsTocProps) {
 
   useEffect(() => {
     const list = listRef.current;
-    if (!list || headings.length === 0) return;
+    const toc = list?.closest<HTMLElement>('.docs-toc');
+    if (!list || !toc || !headings.length) return;
+    const topbar = document.querySelector('.md3-topbar');
 
     // 标题与条目一一对应：正文里没渲染出来的标题直接跳过，不参与追踪。
-    const entries = headings.flatMap(({ slug }) => {
+    const links = list.querySelectorAll<HTMLAnchorElement>('a[role="tab"]');
+    const entries = headings.flatMap(({ slug }, index) => {
       const heading = document.getElementById(slug);
-      return heading ? [{ slug, heading }] : [];
-    });
-    if (entries.length === 0) return;
-
-    const links = new Map<string, HTMLAnchorElement>();
-    list.querySelectorAll<HTMLAnchorElement>('a[role="tab"]').forEach((link, index) => {
-      const slug = headings[index]?.slug;
-      if (slug) links.set(slug, link);
+      return heading ? [{ slug, heading, link: links[index] }] : [];
     });
 
     /** 只在当前项跑出目录可视区时挪动滚动祖先，并记住在途目标，避免逐帧重启平滑滚动。 */
     let pendingScroll = -1;
     const revealLink = (link: HTMLAnchorElement) => {
-      const scroller = rootRef.current?.closest<HTMLElement>('.docs-toc');
-      if (!scroller || !scroller.hasAttribute('data-scrollable') || scroller.scrollHeight - scroller.clientHeight < PIXEL_EPSILON) return;
-      const box = scroller.getBoundingClientRect();
+      if (!toc.hasAttribute('data-scrollable') || toc.scrollHeight - toc.clientHeight < PIXEL_EPSILON) return;
+      const viewportTop = toc.getBoundingClientRect().top + toc.clientTop;
+      const viewportBottom = viewportTop + toc.clientHeight;
       const rect = link.getBoundingClientRect();
       let top = Number.NaN;
-      if (rect.top < box.top + SCROLL_INSET) top = scroller.scrollTop + rect.top - box.top - SCROLL_INSET;
-      else if (rect.bottom > box.bottom - SCROLL_INSET) top = scroller.scrollTop + rect.bottom - box.bottom + SCROLL_INSET;
+      if (rect.top < viewportTop + SCROLL_INSET) top = toc.scrollTop + rect.top - viewportTop - SCROLL_INSET;
+      else if (rect.bottom > viewportBottom - SCROLL_INSET) top = toc.scrollTop + rect.bottom - viewportBottom + SCROLL_INSET;
       if (Number.isNaN(top)) {
         pendingScroll = -1;
         return;
       }
-      top = Math.round(Math.max(0, Math.min(top, scroller.scrollHeight - scroller.clientHeight)));
-      if (Math.abs(top - scroller.scrollTop) < PIXEL_EPSILON) {
+      top = Math.round(Math.max(0, Math.min(top, toc.scrollHeight - toc.clientHeight)));
+      if (Math.abs(top - toc.scrollTop) < PIXEL_EPSILON) {
         pendingScroll = -1;
         return;
       }
       if (top === pendingScroll) return;
       pendingScroll = top;
-      scroller.scrollTo({ top, behavior: reduceMotion() ? 'instant' : 'smooth' });
+      toc.scrollTo({ top, behavior: reduceMotion() ? 'instant' : 'smooth' });
     };
 
     const update = () => {
       frameRef.current = 0;
+      if (!entries.length || performance.now() < lockUntilRef.current || !toc.clientHeight) return;
       const scroller = document.scrollingElement;
-      // 进度与激活项在同一帧里结算，避免两条独立的滚动回路互相追赶。
-      if (scroller) {
-        const travel = Math.max(1, scroller.scrollHeight - scroller.clientHeight);
-        const ratio = Math.round((scroller.scrollTop / travel) * 100);
-        setPercent(Math.min(100, Math.max(0, ratio)));
-      }
-      if (performance.now() < lockUntilRef.current) return;
-
-      const threshold = Math.max(topbarBottom() + 12, Math.min(window.innerHeight * 0.24, 170));
+      const barBottom = topbar?.getBoundingClientRect().bottom ?? TOPBAR_FALLBACK;
+      const threshold = Math.max(barBottom + 12, Math.min(window.innerHeight * 0.24, 170));
       const atEnd = scroller !== null
         && scroller.scrollTop > 0
         && scroller.scrollTop + scroller.clientHeight >= scroller.scrollHeight - 2;
-      const found = atEnd
-        ? entries.at(-1)
-        : entries.findLast(({ heading }) => heading.getBoundingClientRect().top <= threshold);
-      // 还没滚过第一个标题时，首项就是当前章节。
-      const landed = found ?? entries[0];
-      if (!landed) return;
-      setActiveSlug((previous) => (previous === landed.slug ? previous : landed.slug));
-      const link = links.get(landed.slug);
-      if (link) revealLink(link);
+      // 标题按正文顺序排列。二分查找最后一个越过阅读线的标题，无需缓存会因
+      // 图片加载和折叠而变化的坐标，百项长目录每帧最多只需读取 7 个位置。
+      let low = atEnd ? entries.length : 0;
+      let high = entries.length;
+      while (low < high) {
+        const mid = (low + high) >>> 1;
+        if (entries[mid].heading.getBoundingClientRect().top <= threshold) low = mid + 1;
+        else high = mid;
+      }
+      const landed = entries[Math.max(0, low - 1)];
+      setActiveSlug(landed.slug);
+      if (landed.link) revealLink(landed.link);
     };
 
     const schedule = () => {
@@ -138,16 +119,17 @@ export function GlassDocsToc({ headings }: GlassDocsTocProps) {
       frameRef.current = requestAnimationFrame(update);
     };
 
-    // 观察器只负责“该复核了”，真正的判定统一在 rAF 里做，避免回调洪水。
-    const observer = new IntersectionObserver(schedule, { rootMargin: '0px 0px -70% 0px' });
-    for (const { heading } of entries) observer.observe(heading);
+    // 观察正文尺寸和侧栏显隐，不再给每个标题额外挂交叉观察。
+    const resize = new ResizeObserver(schedule);
+    resize.observe(document.body);
+    resize.observe(toc);
 
     window.addEventListener('scroll', schedule, { passive: true });
     window.addEventListener('resize', schedule);
     schedule();
 
     return () => {
-      observer.disconnect();
+      resize.disconnect();
       window.removeEventListener('scroll', schedule);
       window.removeEventListener('resize', schedule);
       cancelAnimationFrame(frameRef.current);
@@ -156,23 +138,25 @@ export function GlassDocsToc({ headings }: GlassDocsTocProps) {
   }, [headings]);
 
   return (
-    <div className="docs-toc-inner" ref={rootRef}>
+    <div className="docs-toc-inner">
       <div className="docs-toc-head">
         <h2>本页目录</h2>
-        <strong className="docs-toc-progress" aria-live="off">{percent}%</strong>
+        {/* 直达锚点或恢复阅读位置时，全局脚本可能在这个 client:visible 岛水合前写入进度。 */}
+        <strong className="docs-toc-progress" aria-live="off" data-md3-progress-percent="" suppressHydrationWarning>0%</strong>
         <div className="docs-toc-progress__track" role="presentation" aria-hidden="true">
-          <span className="docs-toc-progress__bar" style={{ inlineSize: `${percent}%` }} />
+          <span className="docs-toc-progress__bar" data-md3-progress-bar="" suppressHydrationWarning />
         </div>
       </div>
       <div
         ref={listRef}
+        hidden={headings.length === 0}
         role="tablist"
         aria-orientation="vertical"
         data-glass-host=""
         className="docs-toc-list relative isolate"
       >
-        <GlassLens value={activeSlug} orientation="vertical" />
-        {headings.map(({ depth, slug, text }) => {
+        {headings.length > 0 && <GlassLens value={activeSlug} orientation="vertical" />}
+        {headings.map(({ level, slug, text }) => {
           const active = slug === activeSlug;
           return (
             <a
@@ -181,7 +165,10 @@ export function GlassDocsToc({ headings }: GlassDocsTocProps) {
               aria-selected={active}
               aria-current={active ? 'location' : undefined}
               href={`#${encodeURIComponent(slug)}`}
-              className={`docs-toc-link${depth === 3 ? ' docs-toc-link--indent' : ''}`}
+              title={text}
+              className="docs-toc-link md3-state-layer"
+              data-level={level}
+              style={{ '--toc-level': level } as CSSProperties}
               onClick={select(slug)}
             >
               {active && (
@@ -203,7 +190,7 @@ export function GlassDocsToc({ headings }: GlassDocsTocProps) {
           size="md"
           icon={<Md3Icon name="arrow_upward" />}
           iconPosition="start"
-          className="bg-[var(--md-sys-color-secondary-container)] text-[var(--md-sys-color-on-secondary-container)]"
+          className="docs-toc-top"
           onClick={toTop}
           aria-label="返回页面顶部"
         >

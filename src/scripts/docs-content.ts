@@ -1,14 +1,9 @@
 import { showMd3Toast } from './motion';
 
-const desktopSidebar = matchMedia('(min-width: 1080px)');
+const desktopSidebar = matchMedia('(min-width: 960px)');
 const mermaidImport = () => import('mermaid').then(({ default: mermaid }) => mermaid);
 type MermaidInstance = Awaited<ReturnType<typeof mermaidImport>>;
 const MERMAID_RENDER_DELAY = 110;
-// MathCopy 用的两个图标（Material Symbols content_copy / check）：运行期直接建 SVG，不新增 icons.ts 条目。
-const mathCopyIconPaths = [
-  'M360-240q-33 0-56.5-23.5T280-320v-480q0-33 23.5-56.5T360-880h360q33 0 56.5 23.5T800-800v480q0 33-23.5 56.5T720-240H360Zm0-80h360v-480H360v480ZM200-80q-33 0-56.5-23.5T120-160v-560h80v560h440v80H200Z',
-  'M382-240 154-468l57-57 171 171 367-367 57 57-424 424Z',
-];
 
 let mermaidPromise: ReturnType<typeof mermaidImport> | undefined;
 // Markmap 只在页面里真的出现 `<md3-mindmap>` 时才加载：普通 .md 页面零下载。
@@ -19,7 +14,6 @@ let mindmapModule: MindmapModule | undefined;
 let renderQueue = Promise.resolve();
 let renderRevision = 0;
 let diagramSequence = 0;
-let tabObserver: ResizeObserver | undefined;
 let asideObserver: ResizeObserver | undefined;
 let asideFrame = 0;
 let stickyAsides: { aside: HTMLElement; content: HTMLElement }[] = [];
@@ -31,6 +25,7 @@ let pointerOrigin: { x: number; y: number } | undefined;
 let printOpenedDetails: HTMLDetailsElement[] = [];
 const copyTimers = new WeakMap<HTMLElement, number>();
 const renderingMermaid = new WeakSet<HTMLElement>();
+const noMathCopy = 'md3-mindmap, .md3-mindmap, [data-no-math-copy], .katex-error';
 
 function decodeMermaid(value: string) {
   return new TextDecoder().decode(Uint8Array.from(atob(value), (character) => character.charCodeAt(0)));
@@ -176,13 +171,6 @@ function enhanceVisibleContent(scope: ParentNode) {
   scheduleMindmap(scope, false);
 }
 
-function positionTabIndicator(tablist: HTMLElement) {
-  const tab = tablist.querySelector<HTMLElement>('[aria-selected="true"]');
-  if (!tab) return;
-  tablist.style.setProperty('--md3-tab-offset', `${tab.offsetLeft}px`);
-  tablist.style.setProperty('--md3-tab-width', `${tab.offsetWidth}px`);
-}
-
 function selectTab(selected: HTMLButtonElement) {
   const group = selected.closest<HTMLElement>('[data-code-group]');
   const tablist = selected.closest<HTMLElement>('[role="tablist"]');
@@ -203,7 +191,6 @@ function selectTab(selected: HTMLButtonElement) {
     left: Math.min(0, selected.offsetLeft - tablist.scrollLeft)
       + Math.max(0, selected.offsetLeft + selected.offsetWidth - tablist.scrollLeft - tablist.clientWidth),
   });
-  positionTabIndicator(tablist);
 }
 
 function showTab(selected: HTMLButtonElement) {
@@ -234,37 +221,6 @@ async function copy(text: string, success: string, button?: HTMLElement | null) 
 // KaTeX 把公式源码放在 annotation[encoding="application/x-tex"] 里：只取一次，复制出去的是 LaTeX。
 function mathTex(scope: Element | null) {
   return scope?.querySelector('.katex annotation[encoding="application/x-tex"]')?.textContent?.trim() ?? '';
-}
-
-function mathCopyButton() {
-  const button = document.createElement('button');
-  button.type = 'button';
-  button.className = 'md3-math-copy-btn md3-state-layer';
-  button.dataset.mathCopy = '';
-  button.dataset.md3Ripple = '';
-  button.setAttribute('aria-label', '复制公式 LaTeX');
-  for (const path of mathCopyIconPaths) {
-    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-    svg.setAttribute('viewBox', '0 0 24 24');
-    svg.setAttribute('fill', 'currentColor');
-    svg.setAttribute('aria-hidden', 'true');
-    svg.setAttribute('focusable', 'false');
-    const shape = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-    shape.setAttribute('d', path);
-    svg.append(shape);
-    button.append(svg);
-  }
-  return button;
-}
-
-// 块级公式右上角挂一枚复制按钮；思维导图、显式排除区与解析失败的公式一律跳过。
-function enhanceMathCopy(scope: ParentNode) {
-  for (const display of scope.querySelectorAll<HTMLElement>('.docs-prose-body .katex-display')) {
-    if (display.closest('.md3-mindmap, [data-no-math-copy]')) continue;
-    if (display.querySelector('.katex-error, [data-math-copy]')) continue;
-    if (!display.querySelector('.katex-mathml annotation[encoding="application/x-tex"]')) continue;
-    display.append(mathCopyButton());
-  }
 }
 
 function restorePrintDetails() {
@@ -315,6 +271,7 @@ document.addEventListener('click', (event) => {
   const mathButton = event.target.closest<HTMLElement>('[data-math-copy]');
   if (mathButton) {
     event.preventDefault();
+    if (mathButton.closest(noMathCopy)) return;
     const tex = mathTex(mathButton.closest('.katex-display'));
     if (tex) void copy(tex, 'LaTeX 已复制', mathButton);
     return;
@@ -326,7 +283,7 @@ document.addEventListener('click', (event) => {
     && !event.target.closest('a, button, summary, input, textarea, select, [contenteditable]')
     && !window.getSelection()?.toString()
     && pointerOrigin && Math.hypot(event.clientX - pointerOrigin.x, event.clientY - pointerOrigin.y) < 8
-    && !formula.closest('.md3-mindmap, [data-no-math-copy], .katex-error')) {
+    && !formula.closest(noMathCopy)) {
     const tex = mathTex(formula);
     if (tex) void copy(tex, 'LaTeX 已复制');
   }
@@ -409,12 +366,16 @@ function scheduleStickyAsides() {
 }
 
 function detachContent() {
+  // 窄屏下侧栏始终隐藏。移动未水合的 client:visible 岛会让每次切页都积累
+  // 可见性观察器，横屏时一起触发。只让正在显示的桌面侧栏参与持久化。
+  if (!desktopSidebar.matches) {
+    currentPage?.querySelector('.docs-sidebar')?.removeAttribute('data-astro-transition-persist');
+  }
   renderRevision += 1;
   clearTimeout(mermaidTimer);
   // Already-loaded mindmap module tears its instances down; a module still in flight
   // relies on each element's own disconnectedCallback().
   mindmapModule?.destroyAllMindmaps();
-  tabObserver?.disconnect();
   asideObserver?.disconnect();
   asideObserver = undefined;
   window.removeEventListener('resize', scheduleStickyAsides);
@@ -430,22 +391,7 @@ function initContent() {
   if (!page || page === currentPage) return;
   currentPage = page;
   renderMermaid();
-  enhanceVisibleContent(page);
-  enhanceMathCopy(page);
-
-  tabObserver = new ResizeObserver((entries) => {
-    const tablists = new Set<HTMLElement>();
-    for (const { target } of entries) {
-      const tablist = target.closest<HTMLElement>('[role="tablist"]');
-      if (tablist) tablists.add(tablist);
-    }
-    for (const tablist of tablists) positionTabIndicator(tablist);
-  });
-  for (const tablist of page.querySelectorAll<HTMLElement>('[data-code-group] [role="tablist"]')) {
-    positionTabIndicator(tablist);
-    tabObserver.observe(tablist);
-    tablist.querySelectorAll('[role="tab"]').forEach((tab) => tabObserver?.observe(tab));
-  }
+  scheduleMindmap(page, false);
 
   // 侧栏与 TOC 各观察自己的内容盒（nav / inner）：断点显隐与折叠都由它触发重新测量。
   const asidePairs: [string, string][] = [
@@ -461,11 +407,8 @@ function initContent() {
     asideObserver = new ResizeObserver(scheduleStickyAsides);
     for (const { content } of stickyAsides) asideObserver.observe(content);
     window.addEventListener('resize', scheduleStickyAsides);
-    measureStickyAsides();
-    // 字体落定会改变标题换行与内容高度：补量一次，切页后不写旧节点。
-    void document.fonts?.ready.then(() => {
-      if (currentPage === page) measureStickyAsides();
-    });
+    // 首次显示和字体换行都会由 ResizeObserver 通知，避免换页中同步排版。
+    scheduleStickyAsides();
   }
 }
 

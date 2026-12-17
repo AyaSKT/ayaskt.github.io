@@ -1,0 +1,37 @@
+---
+import { DEFAULT_THEME, THEME_STORAGE_KEY } from '../lib/theme-presets';
+import '../styles/scrollbars.css';
+---
+<script>
+  import '../scripts/scrollbars';
+</script>
+<script is:inline define:vars={{ storageKey: THEME_STORAGE_KEY, defaults: DEFAULT_THEME }}>
+  if (!window.md3RestoreTheme) {
+    let runtimeTheme;
+    window.addEventListener('md3:theme-change', (event) => { runtimeTheme = event.detail; });
+    window.md3RestoreTheme = (root) => {
+      let saved = runtimeTheme;
+      try { saved ??= JSON.parse(localStorage.getItem(storageKey) || 'null'); } catch {}
+      const system = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      const mode = saved?.mode === 'light' || saved?.mode === 'dark' ? saved.mode : system;
+      root.dataset.theme = mode;
+      root.dataset.monetSeed = /^#[0-9a-f]{6}$/i.test(saved?.seed) ? saved.seed.toUpperCase() : defaults.seed;
+      root.dataset.monetVariant = saved?.variant ?? defaults.variant;
+      const curated = saved ? (typeof saved.curated === 'string' ? saved.curated : undefined) : defaults.curated;
+      if (curated) root.dataset.monetCurated = curated;
+      else delete root.dataset.monetCurated;
+      root.dataset.contrast = ['standard', 'medium', 'high'].includes(saved?.contrast) ? saved.contrast : defaults.contrast;
+      root.style.setProperty('--md3-monet-seed', root.dataset.monetSeed);
+      // 默认标准色随样式表更新，旧缓存只恢复偏好，避免首帧闪回旧配色。
+      if (!runtimeTheme && curated === defaults.curated && root.dataset.contrast === 'standard') return;
+      const tokens = saved?.resolvedMode === mode ? saved.tokens : saved?.alternateTokens;
+      for (const [key, value] of Object.entries(tokens ?? {})) {
+        if (/^--md-sys-color-[a-z-]+$/.test(key) && typeof value === 'string' && /^#[0-9a-f]{6}$/i.test(value)) {
+          root.style.setProperty(key, value);
+        }
+      }
+    };
+    document.addEventListener('astro:before-swap', (event) => window.md3RestoreTheme(event.newDocument.documentElement));
+  }
+  window.md3RestoreTheme(document.documentElement);
+</script>

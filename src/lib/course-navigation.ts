@@ -55,22 +55,28 @@ function buildCourseNodes(
   course: CourseSpec,
   nodes: readonly CourseNode[],
   byId: ReadonlyMap<string, DocTreeSource>,
+  stubs: DocTreeSource[],
 ): DocTreeNode[] {
   return nodes.flatMap((node, index): DocTreeNode[] => {
     if (node.kind === 'group') {
-      const children = buildCourseNodes(course, node.children, byId);
+      const children = buildCourseNodes(course, node.children, byId, stubs);
+      if (!children.length) return [];
       return [{
         id: `${COURSE_GROUP_PREFIX}${course.id}:${node.id}`,
         label: node.label,
         order: index,
         section: course.section,
-        directory: children.length > 0,
+        directory: true,
         children,
       }];
     }
     const doc = byId.get(node.id);
     // 课程数据与文档对不上时先跳过，交给迁移脚本的校验去报错，页面不因此整站失败。
     if (!doc) return [];
+    if (doc.data.stub) {
+      stubs.push(doc);
+      return [];
+    }
     return [{
       id: doc.id,
       label: node.label ?? doc.data.title,
@@ -88,8 +94,13 @@ function buildCourseNodes(
 function buildCourseTree(
   course: CourseSpec,
   byId: ReadonlyMap<string, DocTreeSource>,
+  stubs: DocTreeSource[],
 ): DocTreeNode {
-  const children = buildCourseNodes(course, course.children, byId);
+  // 迁移时带入的课程总览已经由课程根节点承担，只提升这层的子项。
+  const groups = course.children.flatMap((node) =>
+    node.kind === 'group' && (node.label.endsWith('课程总览') || node.label === course.title)
+      ? node.children : [node]);
+  const children = buildCourseNodes(course, groups, byId, stubs);
   return {
     id: course.landingId,
     label: course.title,
@@ -189,11 +200,21 @@ export function buildCourseNavigation(
   const claimed = new Set<string>();
 
   for (const course of courses) {
-    const root = buildCourseTree(course, byId);
+    const stubs: DocTreeSource[] = [];
+    const root = buildCourseTree(course, byId, stubs);
     trees.set(course.id, [root]);
     collectClaimed(root, byId, claimed);
     const courseDocs = docs.filter((doc) => claimed.has(doc.id));
-    collectCoursePages(root, courseDocs, sectionCrumb(course, byRoute), pages);
+    const section = sectionCrumb(course, byRoute);
+    collectCoursePages(root, courseDocs, section, pages);
+    // 占位页仍可通过原网址访问，但不进入目录、前后篇或其他分区的兜底树。
+    for (const stub of stubs) {
+      claimed.add(stub.id);
+      pages.set(stub.id, {
+        tree: [root],
+        breadcrumb: [section, { label: root.label, href: root.href }, { label: stub.data.title }],
+      });
+    }
   }
 
   const fallbackDocs = docs.filter((doc) => !claimed.has(doc.id));

@@ -30,7 +30,7 @@
     background: #fff;
     color: #000;
   }
-  .md3-sheet { margin: 0; }
+  .md3-sheet { margin: 0; background: #fff; }
   .md3-main { padding: 0; }
   .docs-layout {
     display: block;
@@ -48,6 +48,7 @@
   /* 面包屑之外的页头元素保留，但标题不抢跑在页面顶部。 */
   .md3-article-header { margin-block-end: 16px; padding-block-end: 0; }
   .docs-prose-body :is(h2, h3, h4, h5, h6) { break-after: avoid; }
+  .docs-prose-body > :is(h2, h3, h4) { margin-block-start: 1.25em; }
   .md3-prose :is(h1, h2, h3, h4) { break-inside: avoid; }
 
   /* 折叠块由脚本在 beforeprint 展开：这里只去掉标记并避免跨页切断。 */
@@ -57,26 +58,32 @@
   .md3-academic__morph-badge,
   .md3-academic__state-pill { display: none; }
 
-  .md3-table-wrap {
+  .md3-table-wrap,
+  .docs-prose-body .katex-display {
     overflow: visible;
+    border: 0;
     border-radius: 0;
     background: none;
   }
+  .docs-prose-body .katex-display { padding: 0; break-inside: avoid; }
   .md3-table-wrap table { inline-size: 100%; }
   .md3-table-wrap :is(th, td) { overflow-wrap: anywhere; }
   pre,
-  .astro-code {
-    overflow: visible;
+  .md3-code-block .astro-code {
+    /* Shiki 在 pre 上内联了 overflow-x: auto，打印时必须覆盖。 */
+    overflow: visible !important;
     white-space: pre-wrap;
     overflow-wrap: anywhere;
   }
+  .astro-code code, .astro-code .line { inline-size: 100%; }
+  .md3-code-block .astro-code .line { padding-inline: 0; opacity: 1; }
+  .md3-code-block, .md3-code-group { overflow: visible; }
 
-  /* 学术容器在纸面上去底色与竖条，只留排版层级。 */
+  /* 学术容器在纸面上去底色，只留排版层级。 */
   .md3-academic,
-  details.md3-details.md3-academic[data-academic='solution'] > .md3-academic__body {
+  details.md3-details.md3-academic[data-academic='solution'] {
     background: none;
     break-inside: avoid;
   }
-  .md3-academic::before { display: none; }
 }
 }

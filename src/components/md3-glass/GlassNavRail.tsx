@@ -1,12 +1,10 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
-import type { MouseEvent } from 'react';
+import type { MouseEvent, ReactNode } from 'react';
 
 import { GlassLens } from '@/components/liquid-glass/glass-lens';
-import { Md3Flower } from '@/components/md3-glass/Md3Flower';
 import { Md3GlassButton } from '@/components/md3-glass/Md3GlassButton';
 import { Md3Icon } from '@/components/md3-glass/Md3Icon';
 import { useMonetTheme } from '@/components/md3-glass/useMonetTheme';
-import { site } from '@/config/site';
 import {
   navScopeCovers,
   resolveActiveNavItem,
@@ -56,13 +54,15 @@ const OPTIMISTIC_TIMEOUT = 1800;
 const PANE_ID = 'md3-rail-pane';
 
 export type GlassNavRailProps = {
+  /** 由 Astro 渲染的头像首页链接。 */
+  children: ReactNode;
   /** 首屏的 pathname（SSR 与 hydration 快照）。 */
   pathname: string;
   /** 一级 7 项与四个二级面板，构建期由 lib/nav-rail 生成。 */
   menu: NavRailMenuData;
 };
 
-export function GlassNavRail({ pathname, menu }: GlassNavRailProps) {
+export function GlassNavRail({ children, pathname, menu }: GlassNavRailProps) {
   const currentPath = useSyncExternalStore(subscribePath, getPathname, () => pathname);
   const mobile = useSyncExternalStore(subscribeMobile, getMobile, () => false);
   const { mode } = useMonetTheme();
@@ -276,15 +276,12 @@ export function GlassNavRail({ pathname, menu }: GlassNavRailProps) {
   return (
     <div className="md3-rail-glass" ref={railRef}>
       <div className="md3-rail-scroll">
-        <a className="md3-rail-brand md3-state-layer" href="/" aria-label={site.name}>
-          <Md3Flower />
-          <Md3Icon name="auto_awesome" size={23} />
-        </a>
+        {children}
         <Md3GlassButton
           {...searchTrigger}
           size="lg"
           aria-label="搜索文档"
-          title="搜索文档 (⌘K)"
+          data-tooltip="搜索文档 ⌘K"
           className="md3-rail-glass__search max-[959px]:!hidden w-12 !px-0 rounded-2xl bg-[var(--md-sys-color-tertiary-container)] text-[var(--md-sys-color-on-tertiary-container)]"
         >
           <Md3Icon name="search" />
@@ -328,6 +325,7 @@ export function GlassNavRail({ pathname, menu }: GlassNavRailProps) {
                 type="button"
                 className="md3-rail-tab"
                 aria-label={item.label}
+                aria-current={activeItem?.id === item.id ? 'location' : undefined}
                 aria-expanded={expanded}
                 aria-controls={PANE_ID}
                 data-expanded={expanded ? 'true' : undefined}
@@ -340,25 +338,25 @@ export function GlassNavRail({ pathname, menu }: GlassNavRailProps) {
             );
           })}
         </nav>
-        <div className="flex flex-col items-center gap-2 mt-auto max-[959px]:!hidden">
+        <div className="md3-rail-actions">
           <Md3GlassButton
             {...studioTrigger}
             size="md"
             aria-label="打开莫奈调色盘"
-            title="莫奈调色盘"
+            data-tooltip="莫奈调色盘"
             className="relative w-10 !px-0 bg-[var(--md-sys-color-surface-container-high)] text-[var(--md-sys-color-on-surface-variant)]"
           >
             <Md3Icon name="palette" />
             <span
               aria-hidden
-              className="absolute right-0.5 top-0.5 size-2.5 rounded-full bg-[var(--md3-monet-seed,#D97757)]"
+              className="absolute right-0.5 top-0.5 size-2.5 rounded-full bg-[var(--md3-monet-seed)]"
             />
           </Md3GlassButton>
           <Md3GlassButton
             {...themeToggle}
             size="md"
             aria-label={themeLabel}
-            title={themeLabel}
+            data-tooltip={themeLabel}
             className="relative w-10 !px-0 bg-[var(--md-sys-color-surface-container-high)] text-[var(--md-sys-color-on-surface-variant)]"
           >
             {mode === 'dark' ? <Md3Icon name="light_mode" /> : <Md3Icon name="dark_mode" />}
@@ -379,7 +377,6 @@ export function GlassNavRail({ pathname, menu }: GlassNavRailProps) {
         className="md3-rail-pane"
         data-open={openPanel ? 'true' : undefined}
         aria-label={renderedPanel ? `${renderedPanel.title}二级导航` : '二级导航'}
-        aria-hidden={openPanel ? undefined : 'true'}
         inert={!openPanel}
       >
         {renderedPanel && (
@@ -411,14 +408,9 @@ export function GlassNavRail({ pathname, menu }: GlassNavRailProps) {
                   className="md3-rail-pane__group"
                   aria-labelledby={`${PANE_ID}-${section.id}`}
                 >
-                  <div className="md3-rail-pane__group-head">
-                    <h3 id={`${PANE_ID}-${section.id}`} className="md3-rail-pane__group-title">
-                      {section.label}
-                    </h3>
-                    {section.prompt && (
-                      <span className="md3-rail-pane__group-prompt">{section.prompt}</span>
-                    )}
-                  </div>
+                  <h3 id={`${PANE_ID}-${section.id}`} className="md3-rail-pane__group-title">
+                    {section.label}
+                  </h3>
                   {section.links.length > 0 ? (
                     <ul className="md3-rail-pane__list">
                       {section.links.map((link) => (
