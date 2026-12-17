@@ -1,3 +1,6 @@
+/* 切页更新主样式时，共享色板可能排到它前面，层序仍与 tailwind.css 一致。 */
+@layer theme, base, md3, components, utilities;
+
 @layer theme {
 /* Default curated palette · meadow-mist (花间雾蓝) · #6F8E9D · contrast 0. */
 

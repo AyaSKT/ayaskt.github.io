@@ -4,6 +4,49 @@ import { chromium, firefox, webkit } from 'playwright';
 import { preview } from 'astro';
 import sharp from 'sharp';
 
+async function checkNavigationStyles(browser, baseURL) {
+  const page = await browser.newPage({ baseURL, viewport: { width: 1440, height: 900 }, colorScheme: 'dark' });
+  page.setDefaultTimeout(10000);
+  await page.route('https://**', route => route.abort());
+  await page.goto('/docs/year4/mc');
+  const layout = await page.evaluate(() => [...document.styleSheets]
+    .find(sheet => sheet.href && [...sheet.cssRules].some(rule => rule.cssText.includes('.docs-layout')))
+    ?.ownerNode.getAttribute('href'));
+  assert.ok(layout, '缺少文档布局样式表');
+
+  // 模拟发布时 HTML 与静态资源缓存不同步。第一次主样式 404，下一页同一地址恢复。
+  const next = '/_astro/replacement.css';
+  let available = false;
+  await page.route('**/docs/year4/mc/lecture-3-*', async route => {
+    const response = await route.fetch();
+    await route.fulfill({ response, body: (await response.text()).replace(layout, next) });
+  });
+  await page.route(url => url.pathname === next, route => available
+    ? route.continue({ url: new URL(layout, baseURL).href })
+    : route.fulfill({ status: 404, contentType: 'text/html', body: 'Not found' }));
+  await page.evaluate(() => {
+    window.styledSwaps = [];
+    document.addEventListener('astro:after-swap', () => window.styledSwaps.push(
+      getComputedStyle(document.querySelector('.md3-rail')).position === 'fixed'
+      && getComputedStyle(document.querySelector('.docs-layout')).display === 'grid'));
+  });
+  const buttonPadding = [];
+  for (const chapter of ['lecture-3-i', 'lecture-3-ii']) {
+    const path = '/docs/year4/mc/' + chapter;
+    await page.locator(`.docs-sidebar a[href="${path}"]`).click();
+    await page.waitForURL('**' + path);
+    assert.equal(await page.evaluate(() => window.styledSwaps.at(-1)), true, '切页瞬间不能丢失导航和正文布局');
+    const obsolete = available ? layout : next;
+    await page.locator(`link[rel="stylesheet"][href^="${obsolete}"]`).waitFor({ state: 'detached' });
+    const expected = available ? next : layout;
+    assert.ok(await page.locator(`link[rel="stylesheet"][href^="${expected}"]`).evaluate(el => el.sheet?.cssRules.length));
+    buttonPadding.push(await page.locator('.docs-meta button').evaluate(el => getComputedStyle(el).paddingInlineStart));
+    available = true;
+  }
+  assert.equal(buttonPadding[1], buttonPadding[0], '样式表换序后基础重置不能覆盖打印按钮的内边距');
+  await page.close();
+}
+
 async function checkMobileRail(browser, baseURL) {
   const page = await browser.newPage({
     baseURL,
@@ -33,12 +76,18 @@ async function checkMobileRail(browser, baseURL) {
       const rect = selector => document.querySelector(selector).getBoundingClientRect();
       const rail = rect('.md3-rail');
       const material = getComputedStyle(document.querySelector('.md3-rail'), '::before');
+      const sample = document.createElement('canvas').getContext('2d');
+      sample.fillStyle = material.backgroundColor;
+      sample.fillRect(0, 0, 1, 1);
+      const alpha = sample.getImageData(0, 0, 1, 1).data[3] / 255;
       const years = rect('.timeline-nav');
       const tools = rect('.md3-topbar-actions');
       const controls = [...document.querySelectorAll('.timeline-nav a, .md3-topbar-actions button, .md3-rail-tab')];
       return {
         inset: Math.min(rail.left, innerWidth - rail.right, innerHeight - rail.bottom),
-        acrylic: material.backgroundImage.includes('gradient') && material.backgroundImage.includes('url(')
+        alpha,
+        acrylic: alpha > 0 && alpha < .7 && (material.backdropFilter || material.webkitBackdropFilter).includes('blur(')
+          && material.backgroundImage.includes('gradient') && material.backgroundImage.includes('url(')
           && material.pointerEvents === 'none',
         hit: controls.every(control => {
           const box = control.getBoundingClientRect();
@@ -79,6 +128,25 @@ async function checkMobileRail(browser, baseURL) {
   assert.equal(await page.locator('.md3-rail-tab[aria-current]').innerText(), '第三年');
   assert.deepEqual(errors, []);
   await page.close();
+}
+
+async function checkCourseLyric(page) {
+  const aligned = await page.locator('[data-course-landing] .docs-prose-body > .md3-lyric-card').evaluate(card => {
+    const rect = selector => card.querySelector(selector).getBoundingClientRect();
+    const lyrics = rect('.lyric-card-body');
+    const cover = rect('.lyric-card-album-cover-frame');
+    const title = rect('.lyric-card-title');
+    const artist = rect('.lyric-card-artist');
+    if (card.scrollWidth > card.clientWidth + 1 || title.bottom > artist.top) return false;
+    if (matchMedia('(max-width: 640px)').matches) {
+      return title.top >= lyrics.bottom && Math.abs(title.right - artist.right) < 1
+        && title.right <= cover.left && cover.left - title.right <= 20;
+    }
+    const center = r => r.left + r.width / 2;
+    return title.top >= cover.bottom && [title, artist].every(r =>
+      r.left >= lyrics.right && Math.abs(center(r) - center(cover)) < 1);
+  });
+  assert.ok(aligned, '课程歌词的曲名与歌手应和右侧封面排在一起');
 }
 
 async function checkLyricCover(browser, baseURL) {
@@ -146,6 +214,7 @@ test('生产构建的页面动效和可交互性', async (t) => {
     await t.test(engine.name(), async (t) => {
       const browser = await engine.launch(engine === chromium ? { ignoreDefaultArgs: ['--hide-scrollbars'] } : {});
       t.after(() => browser.close());
+      await t.test('切页时主样式加载失败保留原布局，恢复后切换到新样式', () => checkNavigationStyles(browser, baseURL));
       await t.test('移动端悬浮导航、笔记分区与时间线', () => checkMobileRail(browser, baseURL));
       await t.test('触屏歌词封面、注音和歌曲署名', () => checkLyricCover(browser, baseURL));
       const page = await browser.newPage({ baseURL, viewport: { width: 1440, height: 900 } });
@@ -218,6 +287,7 @@ test('生产构建的页面动效和可交互性', async (t) => {
           || scrollY + innerHeight >= document.documentElement.scrollHeight - 1;
       });
       await navigate('#library a[href="/docs/year4/mc"]', 'detail');
+      await checkCourseLyric(page);
       await page.evaluate(() => { window.sidebar = document.querySelector('.docs-sidebar'); });
       await navigate('.docs-sidebar a[href="/docs/year4/mc/lecture-1"]', 'lesson');
       assert.ok(await page.evaluate(() => window.sidebar === document.querySelector('.docs-sidebar')));
@@ -259,10 +329,25 @@ test('生产构建的页面动效和可交互性', async (t) => {
       await page.emulateMedia({ reducedMotion: 'reduce', colorScheme: 'dark' });
       await page.setViewportSize({ width: 390, height: 844 });
       await page.waitForFunction(() => document.documentElement.dataset.theme === 'dark');
+      await checkCourseLyric(page);
       await modal('[data-md3-drawer-open]');
       await navigate('.md3-rail-tab[href="/"]', 'still');
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
       assert.equal(await page.evaluate(() => document.getAnimations().some(a => a.animationName === 'md3-arrive')), false);
+      // 标题的链接覆盖整张主卡，但不能挡住单篇讲义。
+      const recentTargets = await page.locator('.home-update--lead').evaluate(card => {
+        card.scrollIntoView({ block: 'center', behavior: 'instant' });
+        const course = card.querySelector('h3 a');
+        const hit = (x, y) => document.elementFromPoint(x, y)?.closest('a');
+        const box = card.getBoundingClientRect();
+        return hit(box.right - 12, box.top + box.height / 2) === course
+          && [...card.querySelectorAll('.media-card__cover, h3, .home-update__stage, .home-update__more, .home-update__notes a')]
+            .every(el => {
+              const rect = el.getBoundingClientRect();
+              return hit(rect.left + rect.width / 2, rect.top + rect.height / 2) === (el.matches('a') ? el : course);
+            });
+      });
+      assert.ok(recentTargets, '近期更新主卡的课程链接或讲义链接被遮挡');
       // 封面与玻璃层在悬停、键盘展开和移动端都沿用同一组圆角。
       const checkCover = async (selector, expected) => {
         const frame = page.locator(selector).first();

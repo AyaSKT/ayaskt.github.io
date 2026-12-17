@@ -396,7 +396,7 @@ test('时间线精确基线：23 个阶段、166 条笔记，且跳过 legacy �
   }
 });
 
-test('首页展示时间线前四组，主卡取最新三篇，书架保留全部 15 个入口与分类筛选', async () => {
+test('近期更新卡片指向课程 README，主卡单独链接最新三篇，书架保留 15 个入口与分类筛选', async () => {
   const home = await readDist('index.html');
   const $ = load(home);
   const recent = $('[data-home-recent]');
@@ -405,7 +405,7 @@ test('首页展示时间线前四组，主卡取最新三篇，书架保留全�
   assert.equal(recent.find('h2').attr('aria-label'), '近期更新');
   assert.equal(recent.find('.home-section__link[href="/timeline"]').text(), '全部 166 篇 →');
   assert.equal(recent.find('.md3-shape-morph, a a, [href*="/legacy"]').length, 0);
-  assert.equal(recent.find('[tabindex]').length, 1);
+  assert.equal(recent.find('[tabindex], [aria-hidden="true"][href]').length, 0);
   assert.equal(recent.find('article.home-update--lead').length, 1);
   assert.equal(recent.find('.home-recent__rest > a.home-update').length, 3);
   const updates = recent.find('.home-update');
@@ -421,15 +421,18 @@ test('首页展示时间线前四组，主卡取最新三篇，书架保留全�
     assert.equal(card.find('.home-update__body > h3:first-child').length, 1);
     const course = card.find('.home-update__title > span').toArray().map((span) => $(span).text()).join(' ');
     assert.equal(course, group.find('.timeline-card__title').text());
+    const landing = LANDING_PAGES.find(path => notes.every(note => note.href.startsWith(`/${path}/`)));
+    assert.ok(landing, `${course} 缺少对应的课程首页`);
     if (i > 0) {
-      assert.equal(card.attr('href'), notes[0].href);
+      assert.equal(card.attr('href'), '/' + landing);
       assert.equal(card.find('.home-update__more').text(), notes.length + ' 篇笔记 →');
       assert.equal(card.find('.home-update__stage').text(), group.find('.timeline-card__stage').text());
       continue;
     }
-    assert.equal(card.find('a.media-card__cover[tabindex="-1"][aria-hidden="true"]').attr('href'), notes[0].href);
-    assert.equal(card.find('h3 a').attr('href'), notes[0].href);
-    assert.equal(card.find('.home-update__more[href="/timeline"]').text(), '另外 2 篇 →');
+    assert.equal(card.find('.media-card__cover[aria-hidden="true"]').length, 1);
+    assert.equal(card.find('h3 a').attr('href'), '/' + landing);
+    assert.equal(card.find('.home-update__more').text(), '另外 2 篇 →');
+    assert.equal(card.find('a').length, 4, '主卡应只有课程首页和三条讲义链接');
     assert.equal(card.find('.home-update__stage').text(), 'Lecture 11 - 15 · 呼唤春日的暴风雨 我大哭不止');
     const links = card.find('.home-update__notes li > a');
     assert.equal(links.length, 3);

@@ -99,8 +99,67 @@ document.addEventListener('astro:before-preparation', (event) => {
   };
 });
 
+// WebKit 会缓存失败的预加载。只在失败后换一个请求地址，成功后继续复用它。
+const styleRetries = new Map<string, string>();
+let pendingStyles: HTMLLinkElement[] = [];
+
+function retryStyleOnNextPage(link: HTMLLinkElement) {
+  const url = new URL(link.href);
+  url.searchParams.set('retry', String(Date.now()));
+  styleRetries.set(url.pathname, url.pathname + url.search);
+}
+
+// 各路由共享布局样式。发布前后，缓存的 HTML 可能指向已经下线的 CSS。
+// Astro 预加载失败仍会换页，且仅按 href 判断是否复用，不能让失效链接占住下一次重试。
+function keepLayoutStyles(next: Document) {
+  // 连点时撤下上一页尚未全部就绪的新样式，避免半套样式残留。
+  for (const link of pendingStyles) link.remove();
+  pendingStyles = [];
+  const styles = (doc: Document) => Array.from(
+    doc.head.querySelectorAll<HTMLLinkElement>('link[rel="stylesheet"][href^="/_astro/"]:not([media])'),
+  );
+  const current = styles(document).filter(link => {
+    if (link.sheet?.cssRules.length) return true;
+    retryStyleOnNextPage(link);
+    link.remove();
+    return false;
+  });
+  const incoming = styles(next);
+  for (const link of incoming) {
+    const retry = styleRetries.get(new URL(link.href).pathname);
+    if (retry) link.setAttribute('href', retry);
+  }
+  const replaced = current.filter(link => !incoming.some(other => other.href === link.href));
+  if (!replaced.length) return;
+
+  // 在新 head 中补上同址链接，换页时 Astro 会保留已生效的原节点。
+  for (const link of replaced) next.head.append(link.cloneNode());
+  const added = incoming.filter(link => !current.some(other => other.href === link.href));
+  if (!added.length) return;
+  pendingStyles = added;
+  const results = added.map(link => new Promise<boolean>(resolve => {
+    link.media = 'not all';
+    link.addEventListener('load', () => resolve(!!link.sheet?.cssRules.length), { once: true });
+    link.addEventListener('error', () => resolve(false), { once: true });
+  }));
+  void Promise.all(results).then(loaded => {
+    if (pendingStyles !== added) return;
+    pendingStyles = [];
+    if (loaded.every(Boolean)) {
+      for (const link of added) link.removeAttribute('media');
+      for (const link of replaced) link.remove();
+    } else {
+      added.forEach((link, index) => {
+        if (!loaded[index]) retryStyleOnNextPage(link);
+        link.remove();
+      });
+    }
+  });
+}
+
 document.addEventListener('astro:before-swap', (event) => {
   const { viewTransition, newDocument } = event as TransitionBeforeSwapEvent;
+  if (import.meta.env.PROD) keepLayoutStyles(newDocument);
   // 连点或浏览器取消快照时，新页面的 CSS 仍独立完成入场。
   void viewTransition.ready.catch(() => {});
   active = viewTransition;

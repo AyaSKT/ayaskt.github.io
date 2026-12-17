@@ -530,7 +530,8 @@ body:has(dialog[open]) .md3-reading-progress { margin-inline-end: var(--md3-scro
   .md3-rail {
     /* 上方笔记面板保持高遮盖度，只有底部胶囊透出背后的颜色。 */
     --rail-surface: color-mix(in srgb, var(--aw-glass-fill) 28%, var(--md-sys-color-surface-container-low));
-    --rail-acrylic: color-mix(in srgb, var(--aw-glass-fill) 92%, transparent);
+    --rail-acrylic: color-mix(in srgb, var(--md-sys-color-surface-container-lowest) 52%, transparent);
+    --rail-backdrop: blur(18px) saturate(155%) contrast(.85) brightness(1.12);
     inset: auto var(--rail-inset) var(--rail-bottom);
     inline-size: auto;
     max-inline-size: 384px;
@@ -541,6 +542,10 @@ body:has(dialog[open]) .md3-reading-progress { margin-inline-end: var(--md3-scro
     padding: 6px;
     transition: none;
   }
+  :root[data-theme='dark'] .md3-rail {
+    /* 深色模式滚过白底插图时，只压低玻璃背后的亮度。 */
+    --rail-backdrop: blur(18px) saturate(155%) brightness(.68);
+  }
   .md3-rail::before {
     position: absolute;
     z-index: 1;
@@ -549,11 +554,11 @@ body:has(dialog[open]) .md3-reading-progress { margin-inline-end: var(--md3-scro
     /* 固定小纹理叠在单层磨砂上。只模糊胶囊背后的画面，不影响图标与选中透镜。 */
     background:
       url('../assets/rail-grain.svg') center / 56px 56px repeat,
-      linear-gradient(155deg, color-mix(in srgb, var(--md-sys-color-surface-bright) 48%, transparent),
-        transparent 55%, color-mix(in srgb, var(--md-sys-color-primary-container) 22%, transparent)),
+      linear-gradient(155deg, color-mix(in srgb, var(--md-sys-color-surface-bright) 18%, transparent),
+        transparent 55%, color-mix(in srgb, var(--md-sys-color-primary-container) 12%, transparent)),
       var(--rail-acrylic);
-    -webkit-backdrop-filter: blur(28px) saturate(155%);
-    backdrop-filter: blur(28px) saturate(155%);
+    -webkit-backdrop-filter: var(--rail-backdrop);
+    backdrop-filter: var(--rail-backdrop);
     box-shadow: var(--aw-glass-stroke),
       inset 0 0 0 1px color-mix(in srgb, var(--md-sys-color-outline-variant) 36%, transparent),
       inset 0 -1px 2px color-mix(in srgb, var(--md-sys-color-shadow) 7%, transparent),
@@ -561,9 +566,8 @@ body:has(dialog[open]) .md3-reading-progress { margin-inline-end: var(--md3-scro
     content: '';
     pointer-events: none;
   }
-  /* WebKit 和 Firefox 的固定层可能只有底色、没有模糊。加深磨砂底色，避免文字重叠。 */
-  @supports (-webkit-backdrop-filter: blur(1px)) or (-moz-appearance: none) or (not (backdrop-filter: blur(1px))) {
-    .md3-rail::before { background-color: color-mix(in srgb, var(--md-sys-color-surface-container-high) 94%, transparent); }
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .md3-rail::before { background-color: var(--md-sys-color-surface-container-high); }
   }
   :root[data-contrast='high'] .md3-rail::before { background-color: var(--md-sys-color-surface-container-high); }
   @media (prefers-reduced-transparency: reduce), (forced-colors: active) {
@@ -862,6 +866,7 @@ body:has(dialog[open]) .md3-reading-progress { margin-inline-end: var(--md3-scro
   .md3-rail-tabs { flex-direction: row; gap: 2px; block-size: 100%; margin: 0; padding: 0; }
   .md3-rail-tab {
     flex: 1 1 0;
+    color: var(--md-sys-color-on-surface);
     display: flex;
     flex-direction: column;
     justify-content: center;

@@ -54,7 +54,8 @@ const libraryCards = hasCourses ? courses.map((course) => {
 
 const timeline = buildTimeline(docs, timelineConfig);
 const totalNotes = timeline.reduce((sum, entry) => sum + entry.items.length, 0);
-const [lead, ...rest] = recentTimelineCards(timeline);
+const courseHrefs = new Map(courses.map(({ id, landingId }) => [id, docById.get(landingId)?.href]));
+const [lead, ...rest] = recentTimelineCards(timeline, courseHrefs);
 const year = formatDay(new Date()).slice(0, 4);
 const [author, workspace] = site.name.split(' ');
 const [, workspaceZh] = site.nameZh.split(' ');

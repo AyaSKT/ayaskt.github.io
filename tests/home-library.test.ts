@@ -64,7 +64,7 @@ test('首页按东八区的学年推算起止年，日期缺失时保留默认�
   assert.equal(academicYearRange([]), '2023—2027');
 });
 
-test('只取时间线前四组，组内取最新链接与三篇笔记，不修改课程顺序', () => {
+test('近期更新前四组链接到对应课程首页，最近三篇讲义各自保留原链接和顺序', () => {
   const docs = [1, 2, 5, 3, 4].map((day) => makeDoc({
     id: `year4/adc/${day}.md`, courseId: 'adc', updatedAt: new Date(Date.UTC(2026, 11, day, 18)),
   }));
@@ -80,19 +80,23 @@ test('只取时间线前四组，组内取最新链接与三篇笔记，不修�
       'mc::2026-12': { course: '移动通信 MC', order: 2 },
     },
   });
-  const cards = recentTimelineCards(entries);
+  const landings = new Map([['adc', '/docs/year4/advanced-communications'], ['mc', '/docs/year4/mc']]);
+  const cards = recentTimelineCards(entries, landings);
   assert.deepEqual(cards.map(({ code, period }) => [code, period]), [
     ['ADC', '2026-12'], ['MC', '2026-12'], ['MC', '2026-11'], ['MC', '2026-10'],
   ]);
   const [lead] = cards;
-  assert.equal(lead.href, '/docs/year4/adc/5');
+  assert.deepEqual(cards.map(({ href }) => href), [
+    '/docs/year4/advanced-communications', '/docs/year4/mc', '/docs/year4/mc', '/docs/year4/mc',
+  ]);
   assert.equal(lead.items.length, 5);
   assert.deepEqual(lead.notes.map(({ href }) => href), [5, 4, 3].map(day => `/docs/year4/adc/${day}`));
   assert.equal(lead.notes[0].date, '2026-12-06');
   assert.deepEqual(entries[0].items.map(({ id }) => id), docs.map(({ id }) => id));
-  assert.equal(recentTimelineCards([{ ...entries[0], items: [] }])[0].href, '/timeline');
+  assert.equal(recentTimelineCards(entries, new Map())[0].href, '/docs/year4/adc/5');
+  assert.equal(recentTimelineCards([{ ...entries[0], items: [] }], new Map())[0].href, '/timeline');
   for (const count of [0, 1, 2, 3]) {
-    assert.deepEqual(recentTimelineCards(entries.slice(0, count)), cards.slice(0, count));
+    assert.deepEqual(recentTimelineCards(entries.slice(0, count), landings), cards.slice(0, count));
   }
 });
 

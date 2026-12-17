@@ -197,11 +197,11 @@
   transition: background-color 150ms var(--md-sys-motion-easing-standard);
 }
 @media (hover: hover) {
-  a.home-card:hover, .home-update--lead:has(.media-card__cover:hover, .home-update__title:hover) {
+  a.home-card:hover, .home-update--lead:has(.home-update__title:hover) {
     background-color: var(--card-hover);
   }
 }
-a.home-card:active, .home-update--lead:has(.media-card__cover:active, .home-update__title:active) {
+a.home-card:active, .home-update--lead:has(.home-update__title:active) {
   background-color: var(--card-pressed);
 }
 @media (forced-colors: active) {
@@ -218,16 +218,27 @@ a.home-card:active, .home-update--lead:has(.media-card__cover:active, .home-upda
 .home-recent__rest { display: contents; }
 .home-update {
   --update-accent: color-mix(in oklch, var(--update-color, var(--md-sys-color-primary)) 35%, var(--md-sys-color-primary));
+  --update-radius: 24px;
   --cover-height: 23cqi;
   grid-column: span 6;
   min-inline-size: 0;
-  border-radius: 24px;
+  border-radius: var(--update-radius);
 }
 .home-update--lead:only-child { grid-column: 1 / -1; }
 .home-update--lead {
+  position: relative;
+  isolation: isolate;
   --card-base: color-mix(in oklch, var(--update-accent) 6%, var(--md-sys-color-surface-container));
   --card-hover: color-mix(in oklch, var(--card-base), var(--md-sys-color-on-surface) 6%);
   --card-pressed: color-mix(in oklch, var(--card-base), var(--md-sys-color-on-surface) 10%);
+}
+/* 首卡由课程标题链接覆盖，讲义链接单独置于上层，保留原生点击和键盘导航。 */
+.home-update--lead .home-update__title::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: var(--update-radius);
 }
 .home-recent__rest .home-update:first-child {
   align-self: center;
@@ -244,7 +255,7 @@ a.home-card:active, .home-update--lead:has(.media-card__cover:active, .home-upda
 }
 .home-update--text {
   align-self: center;
-  border-radius: var(--md-sys-shape-corner-extra-large);
+  --update-radius: var(--md-sys-shape-corner-extra-large);
 }
 .media-card__cover {
   display: block;
@@ -321,6 +332,8 @@ a.home-card:active, .home-update--lead:has(.media-card__cover:active, .home-upda
   list-style: none;
 }
 .home-update__notes a {
+  position: relative;
+  z-index: 2;
   display: flex;
   align-items: baseline;
   gap: 14px;
@@ -335,12 +348,13 @@ a.home-card:active, .home-update--lead:has(.media-card__cover:active, .home-upda
 .home-update__notes span { overflow-wrap: anywhere; }
 @media (hover: hover) {
   .home-update__notes a:hover { background-color: color-mix(in oklch, currentColor 8%, transparent); }
-  .home-update__more:hover { color: var(--md-sys-color-on-surface); }
+  a.home-update:hover .home-update__more,
+  .home-update--lead:has(.home-update__title:hover) .home-update__more { color: var(--md-sys-color-on-surface); }
 }
 .home-update__notes a:active { background-color: color-mix(in oklch, currentColor 12%, transparent); }
 @media (pointer: coarse) {
   .home-update__notes a { min-block-size: 44px; padding-block: 11px; }
-  a.home-update__more { min-block-size: 44px; }
+  .home-update--lead .home-update__more { min-block-size: 44px; }
 }
 @container (width < 860px) {
   .home-recent__rest .home-update:nth-child(n+2) { grid-column: span 6; --cover-height: 24cqi; }

@@ -129,14 +129,18 @@ export function splitCourse(course: string) {
     : { name: course.trim(), code: '' };
 }
 
-/** 保留时间线的月份与组序，只在副本中按实际更新时间挑选入口和最近三篇。 */
-export function recentTimelineCards(entries: readonly TimelineEntry[]) {
+/** 卡片指向课程首页，缺少首页时沿用最近一篇讲义。组内按更新时间挑选三篇，不改时间线顺序。 */
+export function recentTimelineCards(
+  entries: readonly TimelineEntry[],
+  courseHrefs: ReadonlyMap<string, string | undefined>,
+) {
   return entries.slice(0, 4).map((entry) => {
     const notes = [...entry.items].sort((a, b) => b.updatedAt.getTime() - a.updatedAt.getTime());
+    const landing = entry.courseId ? courseHrefs.get(entry.courseId) : undefined;
     return {
       ...entry,
       ...splitCourse(entry.course),
-      href: notes[0]?.href ?? '/timeline',
+      href: landing ?? notes[0]?.href ?? '/timeline',
       notes: notes.slice(0, 3).map((note) => ({ ...note, date: formatDay(note.updatedAt) })),
     };
   });

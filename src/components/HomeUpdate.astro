@@ -16,7 +16,6 @@ const height = cover && typeof cover !== 'string' ? Math.round(width * cover.hei
 // 时间线里的宽幅通信框图需要展示全图，保留两边的信号标注。
 const diagram = cover && typeof cover !== 'string' && cover.width / cover.height > 2.2;
 const Card = lead ? 'article' : 'a';
-const Cover = lead ? 'a' : 'div';
 const Title = lead ? 'a' : 'span';
 
 const aliases = new Map([
@@ -34,15 +33,9 @@ const raw = accent && (aliases.get(accent) ?? accent);
   data-md3-reveal
 >
   {cover && (
-    <Cover
-      class="media-card__cover"
-      data-diagram={diagram || undefined}
-      href={lead ? href : undefined}
-      tabindex={lead ? -1 : undefined}
-      aria-hidden="true"
-    >
+    <div class="media-card__cover" data-diagram={diagram || undefined} aria-hidden="true">
       <ContentImage src={cover} alt={coverAlt ?? ''} position={imagePosition} {width} {height} />
-    </Cover>
+    </div>
   )}
   <div class="home-update__body">
     <h3>
@@ -70,7 +63,7 @@ const raw = accent && (aliases.get(accent) ?? accent);
           </ol>
         )}
         {remaining > 0 && (
-          <a class="home-update__more" href="/timeline">另外 {remaining} 篇 <span aria-hidden="true">→</span></a>
+          <span class="home-update__more">另外 {remaining} 篇 <span aria-hidden="true">→</span></span>
         )}
       </>
     ) : (
