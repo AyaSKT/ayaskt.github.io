@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { chromium, firefox, webkit } from 'playwright';
 import { preview } from 'astro';
+import sharp from 'sharp';
 
 async function checkMobileRail(browser, baseURL) {
   const page = await browser.newPage({
@@ -216,9 +217,24 @@ test('生产构建的页面动效和可交互性', async (t) => {
       const cover = page.locator('.md3-lyric-cover__frame').first();
       await cover.focus();
       await checkCover('.md3-lyric-cover__frame', '20px');
+      await cover.blur();
       await page.setViewportSize({ width: 1440, height: 900 });
       await cover.hover();
       await checkCover('.md3-lyric-cover__frame', '28px');
+
+      // 相同的圆角半径也可能漏光。用纯白封面检查暗色蒙层的弧线是否比内侧更亮。
+      await cover.evaluate(async el => {
+        const white = 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="16" height="9"><rect width="16" height="9" fill="white"/></svg>';
+        await Promise.all([...el.querySelectorAll('img')].map(img => {
+          img.src = white;
+          return img.decode();
+        }));
+      });
+      const corner = await sharp(await cover.screenshot({ scale: 'css' }))
+        .extract({ left: 0, top: 0, width: 28, height: 28 }).greyscale().raw().toBuffer();
+      const inside = corner.at(-1);
+      assert.ok(inside < 150 && Math.max(...corner) <= inside + 8, `歌词封面圆角过亮，峰值 ${Math.max(...corner)}，内侧 ${inside}`);
+
       await page.goto('/docs/syntax/music-player');
       await checkCover('.md3-song-card__cover-frame', '16px');
       assert.deepEqual(errors, []);

@@ -431,18 +431,26 @@ md3-confetti { display: contents; }
   transform: scale(1.08);
 }
 
-/* 第 3 层：毛玻璃，只负责把底片磨平，颜色跟着 data-text-tone 走。 */
+/* 第 3 层先上色再模糊。底色只由外框裁切，避免玻璃圆角的抗锯齿露出亮底片。 */
+.md3-lyric-cover__frame::before,
 .md3-lyric-cover__glass {
   position: absolute;
-  border-radius: inherit;
   inset: 0;
   z-index: 2;
-  background: var(--lyric-cover-glass);
-  -webkit-backdrop-filter: var(--aw-glass-blur);
-  backdrop-filter: var(--aw-glass-blur);
   opacity: 0;
   pointer-events: none;
   transition: opacity 320ms var(--md-sys-motion-easing-standard);
+}
+
+.md3-lyric-cover__frame::before {
+  content: "";
+  background: var(--lyric-cover-glass);
+}
+
+.md3-lyric-cover__glass {
+  border-radius: inherit;
+  -webkit-backdrop-filter: var(--aw-glass-blur);
+  backdrop-filter: var(--aw-glass-blur);
 }
 
 /* 第 4 层：居中歌词，默认透明且不吃指针，展开后从下方 8px 处浮上来。 */
@@ -472,6 +480,7 @@ md3-confetti { display: contents; }
   transform: scale(1.012);
 }
 
+.md3-lyric-cover__frame:is(:hover, :focus-within)::before,
 .md3-lyric-cover__frame:is(:hover, :focus-within) :is(.md3-lyric-cover__backdrop, .md3-lyric-cover__glass) {
   opacity: 1;
 }
@@ -629,6 +638,7 @@ md3-confetti { display: contents; }
 @media (forced-colors: active) {
   .md3-lyric-card rt { color: Highlight; }
 
+  .md3-lyric-cover__frame::before,
   .md3-lyric-cover__glass,
   .md3-lyric-cover__backdrop { display: none; }
 
@@ -683,7 +693,8 @@ md3-confetti { display: contents; }
     transform: none;
     object-fit: contain;
   }
-  .md3-lyric-cover__backdrop { display: none; }
+  .md3-lyric-cover__frame::before,
+  .md3-lyric-cover__backdrop,
   .md3-lyric-cover__glass { display: none; }
   .md3-lyric-cover__content {
     position: static;
