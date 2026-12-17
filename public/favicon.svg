@@ -1,9 +1,67 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 37 36" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round">
-  <style>
-    svg { color: #446371; }
-    @media (prefers-color-scheme: dark) {
-      svg { color: #abcbdb; }
-    }
-  </style>
-  <path d="M2 15v12m5-17v21M12 6v27m5-30v27M22 1v25m5-22v18m5-14v10"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 960" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <title>Ayaskt</title>
+  <!-- Hair and ribbons -->
+  <path fill="#73666d" d="M121 490Q134 228 446 189C753 151 851 313 858 596L863 760Q863 889 704 899L327 905C230 903 165 837 147 733Q118 761 61 773Q32 779 48 757C113 676 109 610 121 490Z"/>
+  <path fill="#b18d8a" d="M593 222C825 168 885 294 922 408L947 468Q955 492 922 488L866 480C927 625 916 805 808 866L718 798Z"/>
+  <path fill="#a2405f" d="M182 352Q120 381 55 531Q45 556 65 552Q103 546 145 574L198 445ZM738 263L801 249Q869 288 899 404Q904 424 884 418Q865 411 852 412Q838 380 825 419Q807 437 773 415Z"/>
+  <!-- Collar and bow -->
+  <path fill="#535561" d="M306 910Q348 811 560 787H658Q818 787 898 895C936 946 739 951 606 951C439 951 291 947 306 910Z"/>
+  <path fill="#fefefe" d="M383 843Q430 797 502 766L636 745Q685 735 706 783Q778 795 824 839Q782 856 728 904Q715 915 694 911H509Q493 914 472 900Q420 860 383 843Z"/>
+  <path fill="#fef3ed" d="M151 493Q183 274 428 257Q706 239 701 499L652 725L660 768Q656 808 587 835Q531 817 513 779C301 795 139 661 151 493Z"/>
+  <g fill="#a2405f">
+    <path d="M567 867C480 812 449 812 449 868V894C449 951 480 951 567 907ZM607 867C694 812 725 812 725 868V894C725 951 694 951 607 907Z"/>
+    <path stroke="#130c1a" stroke-opacity=".35" fill="none" stroke-width="14" d="M511 873L540 884M663 873L634 884"/>
+    <rect x="555" y="854" width="64" height="67" rx="21"/>
+  </g>
+  <!-- Fringe -->
+  <path fill="#b18d8a" d="M150 339Q77 372 48 466Q41 494 31 470C-10 379 87 289 199 240C320 133 502 117 628 166C781 212 844 359 791 535C752 661 644 718 562 718Q535 718 555 698C664 600 721 435 613 378Q496 329 451 281C398 367 409 434 442 503Q451 522 428 524C346 518 286 454 250 357C143 484 154 719 298 824Q335 850 299 846C175 830 98 726 101 558Q102 435 150 339Z"/>
+  <!-- Glasses and expression -->
+  <g transform="translate(410 508) rotate(-21)">
+    <g fill="#ffe6dd">
+      <ellipse cx="-119" cy="67" rx="53" ry="31"/>
+      <ellipse cx="148" cy="67" rx="53" ry="31"/>
+    </g>
+    <g stroke="#130c1a" stroke-width="21">
+      <circle cx="-148" r="120"/>
+      <circle cx="148" r="120"/>
+      <path d="M-28 6Q0-11 28 6"/>
+    </g>
+    <g stroke="#130c1a" stroke-width="27">
+      <path d="M-201-10C-177 29-117 29-91-10M96-10C122 29 182 29 206-10"/>
+      <path stroke-width="17" d="M-179 10L-195 30M184 10L200 30"/>
+    </g>
+    <path fill="#f08f8c" d="M-60 141Q-66 123-45 123H34Q52 123 51 142Q47 238 12 238Q-24 238-60 141Z"/>
+    <path fill="#fefefe" d="M2 123H36L27 151Q24 160 18 151Z"/>
+  </g>
+  <!-- Broken heart and cat clip -->
+  <g transform="translate(629 281) rotate(-14) scale(.84)" stroke="#130c1a" stroke-width="16">
+    <path d="M0-19C-44-73-106 0 0 50C106 0 44-73 0-19L-16 6H12L0 50"/>
+  </g>
+  <g transform="translate(776 271) rotate(-9)">
+    <path fill="#e1dfe0" d="M-64-12L-67-54Q-67-70-51-60L-23-42Q0-49 23-42L51-60Q67-70 67-54L64-12C104 65-104 65-64-12Z"/>
+    <path stroke="#130c1a" stroke-width="10" d="M-44-6C-44 13-22 13-22-6M22-6C22 13 44 13 44-6"/>
+  </g>
+  <!-- Turtle -->
+  <g fill="#acc894">
+    <ellipse cx="264" cy="250" rx="59" ry="38" transform="rotate(-46 264 250)"/>
+    <ellipse cx="482" cy="232" rx="61" ry="39" transform="rotate(49 482 232)"/>
+    <ellipse cx="638" cy="181" rx="51" ry="35" transform="rotate(21 638 181)"/>
+    <path id="shell" fill="#50986a" d="M290 132C311 37 395 4 491 8C592 9 661 53 693 130C741 173 686 200 589 203Q559 204 545 216Q501 250 359 194Z"/>
+    <clipPath id="shell-edge"><use href="#shell"/></clipPath>
+    <path clip-path="url(#shell-edge)" stroke="#130c1a" stroke-opacity=".34" stroke-width="13" fill="none" d="M438-5L492 57L562 65L609 129L704 126M492 57L447 121Q489 197 591 167L609 129M562 65L610 6"/>
+    <g transform="translate(307 148) rotate(-16)">
+      <ellipse rx="155" ry="112"/>
+      <ellipse fill="#e5a7aa" cx="-108" cy="41" rx="25" ry="17"/>
+      <ellipse fill="#e5a7aa" cx="108" cy="41" rx="25" ry="17"/>
+      <g fill="#130c1a">
+        <circle cx="-88" cy="6" r="17"/>
+        <circle cx="88" cy="6" r="17"/>
+      </g>
+      <g fill="#fefefe">
+        <circle cx="-83" r="5"/>
+        <circle cx="93" r="5"/>
+      </g>
+      <path stroke="#130c1a" stroke-width="13" fill="none" d="M-30 52Q0 32 30 52"/>
+    </g>
+  </g>
 </svg>

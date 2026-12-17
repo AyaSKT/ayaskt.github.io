@@ -10,10 +10,6 @@
   margin-inline: auto;
   padding-block-end: 72px;
 }
-@media (max-width: 959px) {
-  /* shell.css 的移动悬浮按钮层在正文上方预留了 64px。 */
-  .timeline-page { --tl-top: calc(64px + env(safe-area-inset-top)); }
-}
 
 .timeline-page__head {
   display: grid;
@@ -202,14 +198,59 @@
   .timeline-year h2 { font-size: clamp(64px, 10vw, 96px); }
   .timeline-months { grid-column: auto; justify-self: start; }
 }
-@media (max-width: 720px) {
-  .timeline-page { --tl-card-size: min(60vw, 336px); }
+@media screen and (max-width: 959px) {
+  .timeline-page {
+    --tl-top: calc(64px + env(safe-area-inset-top));
+    --tl-offset: calc(var(--tl-top) + 16px);
+    --tl-tools: 388px;
+  }
+  /* 年份与右上角工具共用 shell 预留的一行。整行托底，滚动时封面不会穿过两组控件。 */
+  .timeline-page::before {
+    content: '';
+    position: fixed;
+    inset: 0 0 auto;
+    block-size: var(--tl-top);
+    z-index: 2;
+    background: var(--md-sys-color-surface);
+  }
+  .md3-sheet:has(> .md3-main > .timeline-page) .md3-topbar-actions { anchor-name: --tl-actions; }
+  .timeline-nav {
+    position: fixed;
+    inset: 0 var(--tl-tools) auto 0;
+    right: anchor(--tl-actions left, var(--tl-tools));
+    block-size: var(--tl-top);
+    padding: calc(12px + env(safe-area-inset-top)) 8px 12px 12px;
+    margin: 0;
+    container: tl-years / inline-size;
+    background: none;
+    backdrop-filter: none;
+  }
+  .timeline-nav a {
+    flex: 1 0 auto;
+    min-inline-size: 44px;
+    max-inline-size: 106px;
+    padding-inline: 12px;
+    justify-content: center;
+  }
+  .timeline-nav + .timeline-year { margin-block-start: 0; }
+  /* 年份小计在章节标题和链接的无障碍名称里仍然可读。 */
+  @container tl-years (width < 288px) {
+    .timeline-nav small { display: none; }
+    .timeline-nav a { flex-basis: 44px; padding-inline: 4px; font-size: 14px; }
+  }
   .timeline-months { inline-size: 100%; }
-  .timeline-cards { grid-template-columns: minmax(0, var(--tl-card-size)); }
+  .timeline-month { grid-template-columns: 48px minmax(0, 1fr); gap: 12px; }
+  .timeline-month__head { position: sticky; inset-block-start: var(--tl-offset); }
   .timeline-month__badge svg { width: 48px; height: 48px; }
 }
-@media (max-width: 600px) {
+@media screen and (width < 600px) {
+  /* 搜索收为图标后，右侧为 3 个 40px 按钮、两个 8px 间距和 12px 页边距。 */
+  .timeline-page { --tl-tools: 148px; --tl-margin: 16px; }
+  .timeline-cards { grid-template-columns: minmax(0, 1fr); gap: 20px; }
   .timeline-year h2 { font-size: 56px; }
+  .timeline-month { grid-template-columns: 40px minmax(0, 1fr); gap: 10px; }
+  .timeline-month__badge svg { width: 40px; height: 40px; }
+  .timeline-month__badge { font-size: 19px; }
 }
 
 /* 月份和阶段各自从主题角色派生。控件底色更深，文字再向 on-surface 收一档。 */
@@ -355,6 +396,16 @@
 }
 .timeline-notes__item:active { background: color-mix(in srgb, currentColor 12%, transparent); }
 .timeline-notes__item:active time { color: inherit; }
+
+@media screen and (max-width: 959px) {
+  .timeline-details summary, .timeline-notes__item { block-size: 44px; }
+  /* 竖屏单列和横屏双列的卡片都可能很窄。 */
+  .timeline-card { container: tl-card / inline-size; }
+  @container tl-card (width < 320px) {
+    .timeline-card__body { padding: 14px 16px 16px; }
+    .timeline-card__title { font-size: 18px; line-height: 26px; }
+  }
+}
 
 @media screen and (prefers-reduced-motion: no-preference) {
   html:has([data-timeline]), .timeline-nav { scroll-behavior: smooth; }

@@ -21,3 +21,14 @@ test('开发模式可以加载首页引用的样式和脚本模块', async () =>
     assert.ok(body.trim(), `${src} 模块为空`);
   }
 });
+
+test('开发模式可以加载首页长虹玻璃渲染器引用的着色器', async () => {
+  // 入口脚本即使返回 200，Vite 的预打包依赖仍可能因缓存被覆盖而返回 504。
+  const renderer = await fetch(new URL('/src/scripts/fluted-glass/renderer.ts', home));
+  assert.equal(renderer.status, 200);
+  const shader = (await renderer.text()).match(/\bfrom\s+['"]([^'"]*paper-design[^'"]*)['"]/)?.[1];
+  assert.ok(shader, '未找到 Paper 着色器模块');
+  const result = await fetch(new URL(shader, renderer.url));
+  assert.equal(result.status, 200, `${shader} 返回 ${result.status} ${result.statusText}`);
+  assert.match(result.headers.get('content-type') ?? '', /javascript/, shader);
+});

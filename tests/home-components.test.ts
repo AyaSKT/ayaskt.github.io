@@ -10,6 +10,8 @@ import { createServer } from 'vite';
 test('空友链不渲染标题或占位，单条友链可独立渲染', async () => {
   // 只在进程内加载 .astro，不监听端口，也不启动内容同步或 HMR。
   const config = await getViteConfig({
+    // noDiscovery 仍会预打包 Astro 指定的依赖，隔离缓存以免覆盖正在运行的开发服务。
+    cacheDir: 'node_modules/.vite-home-components',
     server: { middlewareMode: true, hmr: false, watch: null },
     optimizeDeps: { noDiscovery: true },
   }, { configFile: false, logLevel: 'silent' })({ mode: 'test', command: 'serve' });

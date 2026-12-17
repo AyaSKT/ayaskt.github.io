@@ -3,6 +3,80 @@ import { test } from 'node:test';
 import { chromium, firefox, webkit } from 'playwright';
 import { preview } from 'astro';
 
+async function checkMobileRail(browser, baseURL) {
+  const page = await browser.newPage({
+    baseURL,
+    viewport: { width: 393, height: 780 },
+    hasTouch: true,
+    isMobile: browser.browserType() !== firefox,
+    colorScheme: 'dark',
+    reducedMotion: 'reduce',
+  });
+  page.setDefaultTimeout(10000);
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  await page.route('https://**', route => route.abort());
+  await page.goto('/timeline', { waitUntil: 'domcontentloaded' });
+  const tabs = page.locator('.md3-rail-tab:visible');
+  const notes = page.getByRole('button', { name: '笔记', exact: true });
+  const pane = page.locator('.md3-rail-pane[data-open]');
+  const sections = pane.getByRole('radio');
+  await notes.waitFor();
+  assert.deepEqual(await tabs.allInnerTexts(), ['首页', '时间线', '笔记', '实验室']);
+
+  // 滚动到原来被年份导航切开的封面，检查固定层位置和实际点击命中。
+  await page.locator('.timeline-card').filter({ hasText: '工程项目管理与财务' }).first().scrollIntoViewIfNeeded();
+  for (const [width, height] of [[320, 640], [844, 390], [393, 780]]) {
+    await page.setViewportSize({ width, height });
+    const layout = await page.evaluate(() => {
+      const rect = selector => document.querySelector(selector).getBoundingClientRect();
+      const rail = rect('.md3-rail');
+      const years = rect('.timeline-nav');
+      const tools = rect('.md3-topbar-actions');
+      const controls = [...document.querySelectorAll('.timeline-nav a, .md3-topbar-actions button, .md3-rail-tab')];
+      return {
+        inset: Math.min(rail.left, innerWidth - rail.right, innerHeight - rail.bottom),
+        hit: controls.every(control => {
+          const box = control.getBoundingClientRect();
+          return control.contains(document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2));
+        }),
+        sameRow: years.right <= tools.left + 1 && tools.top >= years.top && tools.bottom <= years.bottom + 1,
+        overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      };
+    });
+    assert.ok(layout.inset >= 10 && layout.hit && layout.sameRow && layout.overflow === 0, JSON.stringify(layout));
+  }
+
+  await notes.tap();
+  await pane.waitFor();
+  assert.deepEqual(await sections.allInnerTexts(), ['第四年', '第三年', '早期', '杂项']);
+  const row = await sections.first().boundingBox();
+  const links = new Set();
+  for (const name of ['第四年', '早期', '杂项', '第三年']) {
+    const group = pane.getByRole('radio', { name });
+    await group.tap();
+    assert.equal(await group.getAttribute('aria-checked'), 'true');
+    assert.ok(Math.abs((await group.boundingBox()).y - row.y) < 1, '切换分区时选择器不应跳动');
+    for (const href of await pane.locator('a').evaluateAll(items => items.map(item => item.href))) links.add(href);
+  }
+  assert.equal(links.size, 18, '课程、杂项和外链均需可达');
+  await pane.locator('a[href="/docs/year3/dsp"]').tap();
+  await page.waitForURL('**/docs/year3/dsp');
+  await pane.waitFor({ state: 'hidden' });
+  assert.equal(await notes.getAttribute('aria-current'), 'location');
+  await notes.tap();
+  await pane.waitFor();
+  assert.equal(await pane.locator('[aria-checked="true"]').innerText(), '第三年');
+  await page.keyboard.press('Escape');
+  assert.ok(await notes.evaluate(el => el === document.activeElement));
+  await page.setViewportSize({ width: 1280, height: 840 });
+  await page.locator('.md3-rail-tabs[data-orientation="vertical"]').waitFor();
+  assert.equal(await tabs.count(), 7);
+  assert.equal(await page.locator('.md3-rail-tab[aria-current]').innerText(), '第三年');
+  assert.deepEqual(errors, []);
+  await page.close();
+}
+
 // npm run build && npm run test:motion。只访问本地静态产物，外部诗句和歌曲不参与测试。
 test('生产构建的页面动效和可交互性', async (t) => {
   const server = await preview({ configFile: false, logLevel: 'silent', server: { host: '127.0.0.1', port: 0 } });
@@ -12,6 +86,7 @@ test('生产构建的页面动效和可交互性', async (t) => {
     await t.test(engine.name(), async (t) => {
       const browser = await engine.launch(engine === chromium ? { ignoreDefaultArgs: ['--hide-scrollbars'] } : {});
       t.after(() => browser.close());
+      await t.test('移动端悬浮导航、笔记分区与时间线', () => checkMobileRail(browser, baseURL));
       const page = await browser.newPage({ baseURL, viewport: { width: 1440, height: 900 } });
       page.setDefaultTimeout(10000);
       const errors = [];
@@ -88,6 +163,20 @@ test('生产构建的页面动效和可交互性', async (t) => {
       await page.goBack();
       await page.waitForFunction(() => document.querySelector('.docs-layout[data-course-landing]') && document.documentElement.hasAttribute('data-reverse'));
       await page.locator('.md3-rail-tab[aria-label="第四年"]').click();
+      // 分段检查展开过程，避免仅检查停稳后的面板而漏掉回弹时的缝隙。
+      const maxGap = await page.locator('.md3-rail-pane[data-open]').evaluate(pane => {
+        const edge = document.querySelector('.md3-rail-scroll').getBoundingClientRect().right;
+        const slide = pane.getAnimations().find(animation => animation.transitionProperty === 'translate');
+        if (!slide) throw new Error('未检测到侧栏的滑入动画');
+        const duration = slide.effect.getTiming().duration;
+        let gap = 0;
+        for (let i = 0; i <= 24; i++) {
+          slide.currentTime = duration * i / 24;
+          gap = Math.max(gap, pane.getBoundingClientRect().left - edge);
+        }
+        return gap;
+      });
+      assert.ok(maxGap < 0.5, `侧栏展开时与图标栏之间出现 ${maxGap}px 的缝隙`);
       await navigate('.md3-rail-pane a[href="/docs/year4/adc"]', 'course');
       assert.ok(await page.evaluate(() => window.sidebar !== document.querySelector('.docs-sidebar')));
       // 使用物理坐标点击，不能依赖 locator 等待动画结束。连点时中间页面可以取消，

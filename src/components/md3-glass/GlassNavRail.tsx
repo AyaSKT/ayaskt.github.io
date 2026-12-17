@@ -1,9 +1,11 @@
-import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import type { MouseEvent, ReactNode } from 'react';
 
 import { GlassLens } from '@/components/liquid-glass/glass-lens';
+import { GlassTabs } from '@/components/liquid-glass/glass-tabs';
 import { Md3GlassButton } from '@/components/md3-glass/Md3GlassButton';
 import { Md3Icon } from '@/components/md3-glass/Md3Icon';
+import { monetTabsClassName, monetTabsHighlightClassName } from '@/components/md3-glass/tabsTheme';
 import { useMonetTheme } from '@/components/md3-glass/useMonetTheme';
 import {
   navScopeCovers,
@@ -58,7 +60,7 @@ export type GlassNavRailProps = {
   children: ReactNode;
   /** 首屏的 pathname（SSR 与 hydration 快照）。 */
   pathname: string;
-  /** 一级 7 项与四个二级面板，构建期由 lib/nav-rail 生成。 */
+  /** 桌面七项与移动四项共用同一份分区和课程数据。 */
   menu: NavRailMenuData;
 };
 
@@ -73,28 +75,28 @@ export function GlassNavRail({ children, pathname, menu }: GlassNavRailProps) {
   const [renderedGroupId, setRenderedGroupId] = useState<NavRailGroupId | null>(null);
   const railRef = useRef<HTMLDivElement>(null);
   const paneRef = useRef<HTMLElement>(null);
-  const triggerRefs = useRef(new Map<NavRailGroupId, HTMLButtonElement>());
 
+  const groups = useMemo(() => menu.items.filter((item): item is NavRailGroupPanel => item.kind === 'group'), [menu]);
+  const sections = useMemo(() => groups.map(({ id, label }) => ({ value: id, label })), [groups]);
   const activeItem = resolveActiveNavItem(currentPath, menu);
+  const currentGroup = groups.find(group => group.id === activeItem?.id);
+  // 复用当前分区的位置，SSR 时就能通过媒体查询显示四项和唯一选中态。
+  const notesSlot = currentGroup ?? groups[0];
   const activeId = optimisticId ?? activeItem?.id ?? null;
+  const notesSelected = mobile && (openGroupId !== null || groups.some(group => group.id === activeId));
+  const lensId = notesSelected ? 'notes' : activeId;
   const orientation = mobile ? 'horizontal' : 'vertical';
   const themeLabel = mode === 'dark' ? '切换到浅色' : '切换到深色';
-  const openPanel = openGroupId
-    ? menu.items.find(
-      (item): item is NavRailGroupPanel => item.kind === 'group' && item.id === openGroupId,
-    ) ?? null
-    : null;
-  const renderedPanel = renderedGroupId
-    ? menu.items.find(
-      (item): item is NavRailGroupPanel => item.kind === 'group' && item.id === renderedGroupId,
-    ) ?? null
-    : null;
+  const isOpen = openGroupId !== null;
+  const renderedPanel = groups.find(group => group.id === renderedGroupId);
 
   /** 收起第二栏；`restoreFocus` 用于 Escape 与关闭按钮，把焦点还给触发按钮。 */
   const closePane = (restoreFocus = false) => {
-    const active = openGroupId;
+    if (restoreFocus) {
+      const trigger = railRef.current?.querySelector<HTMLButtonElement>('.md3-rail-tab[aria-expanded="true"]');
+      trigger?.focus({ preventScroll: true });
+    }
     setOpenGroupId(null);
-    if (restoreFocus && active) triggerRefs.current.get(active)?.focus();
   };
 
   // 真实路由落定（换页完成）时退回真实态，并收起任何展开的面板。
@@ -201,11 +203,11 @@ export function GlassNavRail({ children, pathname, menu }: GlassNavRailProps) {
     return () => document.removeEventListener('keydown', onKeyDown, true);
   }, [openGroupId]);
 
-  // 打开后把焦点交给关闭按钮，键盘用户可以直接收起。
+  // 仅打开时移动焦点，切换学年时焦点留在分段控件上。
   useEffect(() => {
-    if (!openGroupId) return;
+    if (!isOpen) return;
     paneRef.current?.querySelector<HTMLButtonElement>('[data-md3-pane-close]')?.focus({ preventScroll: true });
-  }, [openGroupId]);
+  }, [isOpen]);
 
   /** 修饰键与中键是新标签打开：当前页不该先亮起来，也不收起面板，直接交给浏览器。 */
   const plainClick = (event: MouseEvent<HTMLElement>) =>
@@ -217,16 +219,15 @@ export function GlassNavRail({ children, pathname, menu }: GlassNavRailProps) {
     setOpenGroupId(null);
   };
 
-  const selectPanelLink = (event: MouseEvent<HTMLAnchorElement>, groupId: NavRailGroupId) => {
-    if (!plainClick(event)) return;
-    setOptimisticId(groupId);
-    setOpenGroupId(null);
+  const showGroup = (id: NavRailGroupId) => {
+    setOpenGroupId(id);
+    setRenderedGroupId(id);
   };
 
-  /** 同组再点收起，切组直接换面板；两者都不改当前页高亮。 */
   const toggleGroup = (id: NavRailGroupId) => {
-    setOpenGroupId((current) => (current === id ? null : id));
-    setRenderedGroupId(id);
+    if (isOpen && (mobile || openGroupId === id)) return closePane();
+    // 课程内重开直接回到对应分区，其他页面记住上次浏览的分区。
+    showGroup(mobile ? currentGroup?.id ?? renderedGroupId ?? id : id);
   };
 
   const renderPanelLink = (link: NavRailMenuLink, group: NavRailGroupPanel) => {
@@ -265,7 +266,7 @@ export function GlassNavRail({ children, pathname, menu }: GlassNavRailProps) {
         href={link.href}
         aria-current={current ? 'page' : undefined}
         data-active={inCourse ? 'true' : undefined}
-        onClick={(event) => selectPanelLink(event, group.id)}
+        onClick={(event) => selectLink(event, group.id)}
       >
         <span className="md3-rail-pane__link-title">{link.title}</span>
         {meta}
@@ -292,9 +293,11 @@ export function GlassNavRail({ children, pathname, menu }: GlassNavRailProps) {
           data-orientation={orientation}
           data-glass-host=""
         >
-          <GlassLens value={activeId} orientation={orientation} dragEnabled={false} />
+          <GlassLens value={lensId} orientation={orientation} dragEnabled={false} />
           {menu.items.map((item) => {
-            const selected = activeId === item.id;
+            const notes = item === notesSlot;
+            if (mobile && item.kind === 'group' && !notes) return null;
+            const selected = lensId === (mobile && notes ? 'notes' : item.id);
             const highlight = selected ? (
               <span aria-hidden data-glass-highlight="" className="md3-rail-tab__highlight" />
             ) : null;
@@ -314,17 +317,14 @@ export function GlassNavRail({ children, pathname, menu }: GlassNavRailProps) {
                 </a>
               );
             }
-            const expanded = openGroupId === item.id;
+            const expanded = mobile ? isOpen : openGroupId === item.id;
             return (
               <button
-                key={item.id}
-                ref={(node) => {
-                  if (node) triggerRefs.current.set(item.id, node);
-                  else triggerRefs.current.delete(item.id);
-                }}
+                key={mobile ? 'notes' : item.id}
                 type="button"
                 className="md3-rail-tab"
-                aria-label={item.label}
+                data-notes-slot={notes ? '' : undefined}
+                aria-label={mobile ? '笔记' : item.label}
                 aria-current={activeItem?.id === item.id ? 'location' : undefined}
                 aria-expanded={expanded}
                 aria-controls={PANE_ID}
@@ -332,8 +332,9 @@ export function GlassNavRail({ children, pathname, menu }: GlassNavRailProps) {
                 onClick={() => toggleGroup(item.id)}
               >
                 {highlight}
-                <Md3Icon name={item.icon} size={24} className="md3-rail-tab__icon" />
-                <span className="md3-rail-tab__label">{item.label}</span>
+                <Md3Icon name={mobile ? 'menu_book' : item.icon} size={24} className="md3-rail-tab__icon" />
+                {!mobile && <span className="md3-rail-tab__label">{item.label}</span>}
+                {notes && <span className="md3-rail-tab__label md3-rail-tab__notes-label">笔记</span>}
               </button>
             );
           })}
@@ -375,15 +376,15 @@ export function GlassNavRail({ children, pathname, menu }: GlassNavRailProps) {
         id={PANE_ID}
         ref={paneRef}
         className="md3-rail-pane"
-        data-open={openPanel ? 'true' : undefined}
-        aria-label={renderedPanel ? `${renderedPanel.title}二级导航` : '二级导航'}
-        inert={!openPanel}
+        data-open={isOpen ? 'true' : undefined}
+        aria-label={mobile ? '笔记' : renderedPanel ? `${renderedPanel.title}二级导航` : '二级导航'}
+        inert={!isOpen}
       >
         {renderedPanel && (
           <div className="md3-rail-pane__inner">
             <header className="md3-rail-pane__head">
-              <h2 className="md3-rail-pane__title">{renderedPanel.title}</h2>
-              <span className="md3-rail-pane__count">{renderedPanel.count} {renderedPanel.unitLabel ?? '篇'}</span>
+              <h2 className="md3-rail-pane__title">{mobile ? '笔记' : renderedPanel.title}</h2>
+              {!mobile && <span className="md3-rail-pane__count">{renderedPanel.count} {renderedPanel.unitLabel ?? '篇'}</span>}
               <button
                 type="button"
                 className="md3-rail-pane__close md3-state-layer"
@@ -426,6 +427,19 @@ export function GlassNavRail({ children, pathname, menu }: GlassNavRailProps) {
                 <p className="md3-rail-pane__empty">暂无已迁移笔记</p>
               )}
             </div>
+            {mobile && (
+              <div className="md3-rail-pane__sections">
+                <GlassTabs
+                  aria-label="笔记分区"
+                  options={sections}
+                  value={renderedPanel.id}
+                  onValueChange={showGroup}
+                  size="lg"
+                  className={monetTabsClassName}
+                  highlightClassName={monetTabsHighlightClassName}
+                />
+              </div>
+            )}
           </div>
         )}
       </aside>

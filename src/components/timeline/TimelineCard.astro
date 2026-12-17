@@ -34,7 +34,7 @@ const source = cover && typeof cover !== 'string' && cover.format !== 'svg'
         <source
           type="image/webp"
           srcset={source.srcSet.attribute}
-          sizes="(max-width: 720px) min(60vw, 336px, 100vw - 128px), (max-width: 1023px) min(28vw, 234px), min(23.5vw, 336px)"
+          sizes="(width < 600px) calc(100vw - 82px), (max-width: 959px) calc(46vw - 38px), (max-width: 1023px) min(28vw, 234px), min(23.5vw, 336px)"
         />
       )}
       <ContentImage

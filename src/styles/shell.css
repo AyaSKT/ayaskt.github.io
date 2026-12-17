@@ -9,7 +9,8 @@ body:has(dialog[open]) {
 }
 body:has(dialog[open]) .md3-reading-progress { margin-inline-end: var(--md3-scrollbar-gap, 0px); }
 @media (max-width: 959px) {
-  body:has(dialog[open]) :is(.md3-rail, .md3-topbar) { margin-inline-end: var(--md3-scrollbar-gap, 0px); }
+  body:has(dialog[open]) .md3-topbar { margin-inline-end: var(--md3-scrollbar-gap, 0px); }
+  body:has(dialog[open]) .md3-rail { inset-inline-end: calc(var(--rail-inset) + var(--md3-scrollbar-gap, 0px)); }
 }
 
 /* 全出血画布：surface 主画布直接贴合视口，不再有外围留白、外圆角与外投影，层次只由色调表达。 */
@@ -497,7 +498,13 @@ body:has(dialog[open]) .md3-reading-progress { margin-inline-end: var(--md3-scro
   }
 }
 @media (max-width: 959px) {
-  :root { --md3-bottom-clearance: calc(82px + env(safe-area-inset-bottom)); }
+  :root {
+    --rail-inset: max(16px, env(safe-area-inset-left), env(safe-area-inset-right));
+    --rail-bottom: max(12px, env(safe-area-inset-bottom));
+    --rail-height: 68px;
+    --md3-bottom-clearance: calc(var(--rail-bottom) + var(--rail-height) + 12px);
+  }
+  html { scroll-padding-block-end: var(--md3-bottom-clearance); }
   .md3-sheet { margin: 0; padding-block-end: var(--md3-bottom-clearance); min-block-size: 100dvh; border-radius: 0; box-shadow: none; }
   /* 顶栏退化为透明穿透的悬浮按钮层：左上目录、右上搜索与主题，首屏留白由 .md3-main 提供。 */
   .md3-topbar {
@@ -518,21 +525,28 @@ body:has(dialog[open]) .md3-reading-progress { margin-inline-end: var(--md3-scro
   .md3-topbar > * { pointer-events: auto; }
   .md3-main { padding-block-start: calc(64px + env(safe-area-inset-top)); }
   .md3-reading-progress { inset: 0 0 auto 0; }
-  /* 底部导航：玻璃底座与悬浮面板共用一套材质。
-     底色与毛玻璃放在伪元素上：backdrop-filter 会为 fixed 子元素生成新的包含块，
-     底部面板与遮罩必须相对视口定位，不能挂在 .md3-rail 本体。 */
+  /* 用自动边距居中，把毛玻璃留在伪元素上。笔记面板和遮罩仍然
+     相对视口定位，透镜的光影也能越过胶囊外沿。 */
   .md3-rail {
-    inset: auto 0 0;
+    /* 部分移动浏览器在固定层上不绘制背景模糊。保留透光，同时压低正文的对比度。 */
+    --rail-surface: color-mix(in srgb, var(--aw-glass-fill) 28%, var(--md-sys-color-surface-container-low));
+    inset: auto var(--rail-inset) var(--rail-bottom);
     inline-size: auto;
+    max-inline-size: 384px;
+    block-size: var(--rail-height);
+    margin-inline: auto;
+    border-radius: var(--md-sys-shape-corner-full);
     display: block;
-    padding: 8px 8px calc(28px + env(safe-area-inset-bottom));
+    padding: 6px;
     transition: none;
   }
   .md3-rail::before {
     position: absolute;
-    z-index: -1;
+    z-index: 1;
     inset: 0;
     border-radius: inherit;
+    background-color: var(--rail-surface);
+    box-shadow: var(--aw-glass-stroke), var(--aw-glass-shadow);
     content: '';
     pointer-events: none;
   }
@@ -667,6 +681,8 @@ body:has(dialog[open]) .md3-reading-progress { margin-inline-end: var(--md3-scro
 }
 .md3-rail-tab:has([data-glass-highlight]) .md3-rail-tab__label { color: var(--md-sys-color-on-surface); font-weight: 700; }
 
+.md3-rail-tab__notes-label { display: none; }
+
 /* 展开分组只提示状态，当前页仍保留唯一高亮。 */
 .md3-rail-tab[data-expanded='true']:not(:has([data-glass-highlight])) {
   background: var(--md-sys-color-surface-container-high);
@@ -699,7 +715,8 @@ body:has(dialog[open]) .md3-reading-progress { margin-inline-end: var(--md3-scro
   opacity: 1;
   visibility: visible;
   pointer-events: auto;
-  transition: translate var(--md-sys-motion-duration-slow-spatial) var(--md-sys-motion-spring-slow-spatial),
+  /* 桌面面板紧贴图标栏，位移曲线越过终点会短暂露出页面底色。 */
+  transition: translate var(--md-sys-motion-duration-slow-spatial) var(--md-sys-motion-spring-slow-effects),
     opacity var(--md-sys-motion-duration-default-effects) var(--md-sys-motion-spring-default-effects);
 }
 /* 内层保持展开宽度，避免宽度动画途中文字被逐字挤压换行。 */
@@ -814,22 +831,49 @@ body:has(dialog[open]) .md3-reading-progress { margin-inline-end: var(--md3-scro
 }
 
 @media (max-width: 959px) {
-  .md3-rail-glass { display: block; block-size: auto; }
-  .md3-rail-scroll { display: block; inline-size: auto; block-size: auto; padding: 0; background: transparent; gap: 0; overflow: visible; }
-  /* 7 列等宽紧凑：320–959px 不溢出不换行，字号随列宽收一档。 */
-  .md3-rail-tabs { flex-direction: row; justify-content: space-between; gap: 2px; inline-size: 100%; margin-block-start: 0; padding-block-end: 0; }
-  .md3-rail-tab { flex: 1 1 0; inline-size: auto; min-inline-size: 0; max-inline-size: none; }
-  .md3-rail-tab__label { font-size: var(--aw-size-caption); }
-  /* 底栏上方弹出底部面板 + 柔和半透明遮罩，遮罩点一下收起；偏移统一走 --md3-bottom-clearance。 */
+  .md3-rail-glass { display: block; block-size: 100%; }
+  .md3-rail-scroll { display: block; inline-size: auto; block-size: 100%; padding: 0; background: transparent; overflow: visible; }
+  /* React 接管前同样只显示一个笔记入口，避免首帧七列挤成四列。 */
+  .md3-rail-tabs button:not([data-notes-slot]),
+  [data-notes-slot] .md3-rail-tab__label:not(.md3-rail-tab__notes-label) { display: none; }
+  .md3-rail-tabs { flex-direction: row; gap: 2px; block-size: 100%; margin: 0; padding: 0; }
+  .md3-rail-tab {
+    flex: 1 1 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 2px;
+    inline-size: auto;
+    min-inline-size: 0;
+    block-size: 100%;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .md3-rail-tab__label {
+    display: block;
+    position: relative;
+    inset: auto;
+    translate: none;
+    z-index: 20;
+    font-size: var(--aw-size-label);
+    line-height: 16px;
+    color: inherit;
+  }
+  .md3-rail-tab:has([data-glass-highlight]) .md3-rail-tab__label { color: inherit; }
+  .md3-rail-tab__highlight { box-shadow: var(--aw-glass-stroke); }
+  /* 笔记面板悬浮在底栏上方，长目录只滚动面板正文。 */
   .md3-rail-pane {
     position: fixed;
     z-index: 3;
-    inset: auto 8px calc(var(--md3-bottom-clearance) + 8px);
+    inset: auto var(--rail-inset) var(--md3-bottom-clearance);
     inline-size: auto;
+    max-inline-size: 420px;
+    margin-inline: auto;
     block-size: auto;
-    max-block-size: min(62dvh, calc(100dvh - 96px));
-    border-radius: var(--md-sys-shape-corner-large) var(--md-sys-shape-corner-large)
-      var(--md-sys-shape-corner-extra-large) var(--md-sys-shape-corner-extra-large);
+    max-block-size: min(66dvh, calc(100dvh - var(--md3-bottom-clearance) - env(safe-area-inset-top) - 12px));
+    border-radius: var(--md-sys-shape-corner-extra-large);
+    background-color: var(--rail-surface);
+    box-shadow: var(--aw-glass-stroke), var(--aw-glass-shadow);
     opacity: 0;
     translate: 0 32px;
     visibility: hidden;
@@ -846,13 +890,31 @@ body:has(dialog[open]) .md3-reading-progress { margin-inline-end: var(--md3-scro
     transition: opacity 280ms var(--md-sys-motion-easing-standard), translate var(--md-sys-motion-duration-slow-spatial) var(--md-sys-motion-spring-slow-spatial), visibility 0s linear 0s;
   }
   .md3-rail-pane__inner { inline-size: auto; block-size: auto; max-block-size: inherit; opacity: 1; translate: none; transition: none; }
-  /* 遮罩只在展开时出现：第二栏与遮罩都常驻 DOM，必须门控，否则关闭时会挡住底部栏。 */
+  .md3-rail-pane__head { padding: 10px 12px 2px 22px; }
+  .md3-rail-pane__close { inline-size: 44px; block-size: 44px; }
+  /* 分区选择器留在拇指附近，切换长短不同的课表时不移动。 */
+  .md3-rail-pane__sections { flex: none; padding: 4px 12px 12px; }
+  .md3-rail-pane__body { padding-block-start: 0; margin-block-end: 4px; }
+  .md3-rail-pane__link {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-block-size: 48px;
+  }
+  .md3-rail-pane__link-meta { flex: none; }
+  .md3-rail-pane__group + .md3-rail-pane__group { margin-block-start: 8px; }
+  .md3-rail-pane__group-title { margin-block: 6px 0; }
+  @media (max-height: 440px) {
+    .md3-rail-pane__head { padding-block: 0; }
+  }
+  /* 遮罩只在展开时出现；底栏本身在遮罩上方，仍可直接切换页面。 */
   .md3-rail:has(.md3-rail-pane[data-open="true"]) .md3-rail-scrim {
     display: block;
     position: fixed;
-    z-index: 2;
-    /* 底栏保持可点：遮罩只盖底栏以上的视口，切换分组仍是一次点击。 */
-    inset: 0 0 var(--md3-bottom-clearance);
+    z-index: 0;
+    inset: 0;
+    touch-action: none;
     background: color-mix(in srgb, var(--md-sys-color-scrim) 32%, transparent);
     animation: md3-scrim-enter 180ms var(--md-sys-motion-easing-standard);
   }
@@ -893,4 +955,11 @@ body:has(dialog[open]) .md3-reading-progress { margin-inline-end: var(--md3-scro
 /* 与 GlassTabs 的宽度工具类同层，四个算法选项在小屏也能等宽显示。 */
 @layer utilities {
   .monet-setting [role='radio'] { padding-inline: 4px; }
+  .md3-rail-pane__sections [role='radio'] {
+    flex: 1 1 0;
+    min-inline-size: 0;
+    block-size: 44px;
+    padding-inline: 2px;
+    font-size: clamp(13px, 3.6vw, 14px);
+  }
 }
