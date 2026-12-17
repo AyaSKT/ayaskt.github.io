@@ -19,7 +19,7 @@ const hasTranslation = Boolean(translation) || Astro.slots.has('translation');
 
 {(hasOriginal || hasTranslation) && (
   <div class="md3-lyric-line">
-    {/* 两行都用 white-space: pre-line：行内不能留排版换行，否则会凭空多出一行。 */}
+    {/* 原文与译文都保留显式换行，模板内不额外插入空白。 */}
     {hasOriginal && (
       <div class="md3-lyric-line__original">{tokens.map((token) =>
         token.kind === 'ruby' ? (

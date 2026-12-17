@@ -3,8 +3,7 @@
  *
  * - 只有纯函数，import 的 `ImageMetadata` 是纯类型（编译期擦除），
  *   因此测试脚本与构建期代码都能直接调用，不需要 astro 运行期；
- * - `parseRubyShorthand` 的切分口径与 `lib/doc-text` 现有的 stripRuby 完全一致，
- *   整合阶段 doc-text 可以直接改为复用本文件的 `rubyBaseText`。
+ * - 页面和搜索索引共用读音解析，拆分基字不会改变可检索的原文。
  */
 import type { ImageMetadata } from 'astro';
 
@@ -57,9 +56,12 @@ const HAN = /\p{Script=Han}/u;
 
 /**
  * 歌词读音标注：`青空(あおぞら)`、`|時間(じかん)`、`｜時間(じかん)`。
- * 读音部分只允许假名、长音符与间隔符；与 `lib/doc-text` 的 RUBY 保持同一份口径。
+ * 读音部分只允许假名、长音符与间隔符。
  */
 const RUBY = /[|｜]?([^\s()（）|｜]+)[(（]([\p{Script=Hiragana}\p{Script=Katakana}\u30fc\u30fb]+)[)）]/gu;
+
+// 无显式边界时只给词尾的连续汉字注音。保留「一ヶ月」等词里的小假名。
+const HAN_SUFFIX = /[\p{Script=Han}ヶヵ〆]*\p{Script=Han}$/u;
 
 /** 与语言主标签对应的默认标题风格；表外语言一律落到 auto。 */
 const LANG_TITLE_STYLE: Readonly<Record<string, TitleStyle>> = {
@@ -119,10 +121,14 @@ export function parseRubyShorthand(text: string): RubyToken[] {
   const pattern = new RegExp(RUBY.source, RUBY.flags);
   let cursor = 0;
   for (const match of text.matchAll(pattern)) {
-    const [whole, base, reading] = match;
-    if (!whole || !base || !reading || !HAN.test(base)) continue;
+    const [whole, candidate, reading] = match;
+    if (!whole || !candidate || !reading || !HAN.test(candidate)) continue;
     const index = match.index ?? 0;
     if (index > cursor) pushText(tokens, text.slice(cursor, index));
+    // 「の下(した)」中的「の」应能在窄屏单独换行。显式标注和以送假名结尾的词保留原边界。
+    const explicit = whole.startsWith('|') || whole.startsWith('｜');
+    const base = explicit ? candidate : HAN_SUFFIX.exec(candidate)?.[0] ?? candidate;
+    pushText(tokens, candidate.slice(0, candidate.length - base.length));
     tokens.push({ kind: 'ruby', base, reading });
     cursor = index + whole.length;
   }

@@ -735,6 +735,14 @@ a[data-external='true']::after {
   .docs-toc { display: block; padding-inline: 8px 4px; }
 }
 @media (max-width: 959px) {
+  /* 让浮动工具栏有连续的阅读背景，滚动中的标题和歌词不穿过按钮间隙。 */
+  .md3-topbar--document::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: calc(-12px - env(safe-area-inset-top)) -12px -12px;
+    background: var(--md-sys-color-surface);
+  }
   .docs-prose-body :is(h1, h2, h3, h4, h5, h6) { scroll-margin-block-start: calc(72px + env(safe-area-inset-top)); }
 }
 @media (max-width: 760px) {

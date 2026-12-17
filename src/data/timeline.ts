@@ -14,7 +14,7 @@ import timelineCover9 from '../content/docs/year3/epmf/attachments/index/1779869
 import timelineCover4 from '../content/docs/year3/it/attachments/index/1783151674756.jpg';
 import timelineCover3 from '../content/docs/year4/adc/attachments/index/1793780893664.jpg';
 import timelineCover1 from '../content/docs/year4/adc/attachments/index/spring-storm-cover.jpg';
-import timelineCover2 from '../content/docs/year4/mc/attachments/index/wireless-transceiver.png';
+import timelineCover2 from '../content/docs/year4/mc/attachments/lecture-1/shinuna-cover.webp';
 import type { TimelineConfig } from '../lib/timeline';
 
 export const timelineConfig: TimelineConfig = {
@@ -60,14 +60,14 @@ export const timelineConfig: TimelineConfig = {
     'mc::2026-12': {
       course: '移动通信 MC',
       title: 'Lecture 1 - 5',
-      description: '无线通信 Wireless Communication',
+      description: '我已充分了解 愿予以帮助 将你留下吧',
       cover: timelineCover2,
-      imageAlt: 'MC 2026年12月笔记封面',
+      imageAlt: '粉发少女用一朵粉色的花遮住右眼',
       imagePosition: 'center',
       accent: 'blue',
       order: 2,
       noteIds: [
-        'year4/mc/lecture-1.md',
+        'year4/mc/lecture-1.mdx',
         'year4/mc/lecture-2-ii.md',
         'year4/mc/lecture-2-i.md',
         'year4/mc/lecture-3-ii.md',

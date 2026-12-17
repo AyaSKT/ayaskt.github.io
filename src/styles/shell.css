@@ -528,8 +528,9 @@ body:has(dialog[open]) .md3-reading-progress { margin-inline-end: var(--md3-scro
   /* 用自动边距居中，把毛玻璃留在伪元素上。笔记面板和遮罩仍然
      相对视口定位，透镜的光影也能越过胶囊外沿。 */
   .md3-rail {
-    /* 部分移动浏览器在固定层上不绘制背景模糊。保留透光，同时压低正文的对比度。 */
+    /* 上方笔记面板保持高遮盖度，只有底部胶囊透出背后的颜色。 */
     --rail-surface: color-mix(in srgb, var(--aw-glass-fill) 28%, var(--md-sys-color-surface-container-low));
+    --rail-acrylic: color-mix(in srgb, var(--aw-glass-fill) 92%, transparent);
     inset: auto var(--rail-inset) var(--rail-bottom);
     inline-size: auto;
     max-inline-size: 384px;
@@ -545,10 +546,32 @@ body:has(dialog[open]) .md3-reading-progress { margin-inline-end: var(--md3-scro
     z-index: 1;
     inset: 0;
     border-radius: inherit;
-    background-color: var(--rail-surface);
-    box-shadow: var(--aw-glass-stroke), var(--aw-glass-shadow);
+    /* 固定小纹理叠在单层磨砂上。只模糊胶囊背后的画面，不影响图标与选中透镜。 */
+    background:
+      url('../assets/rail-grain.svg') center / 56px 56px repeat,
+      linear-gradient(155deg, color-mix(in srgb, var(--md-sys-color-surface-bright) 48%, transparent),
+        transparent 55%, color-mix(in srgb, var(--md-sys-color-primary-container) 22%, transparent)),
+      var(--rail-acrylic);
+    -webkit-backdrop-filter: blur(28px) saturate(155%);
+    backdrop-filter: blur(28px) saturate(155%);
+    box-shadow: var(--aw-glass-stroke),
+      inset 0 0 0 1px color-mix(in srgb, var(--md-sys-color-outline-variant) 36%, transparent),
+      inset 0 -1px 2px color-mix(in srgb, var(--md-sys-color-shadow) 7%, transparent),
+      var(--aw-glass-shadow);
     content: '';
     pointer-events: none;
+  }
+  /* WebKit 和 Firefox 的固定层可能只有底色、没有模糊。加深磨砂底色，避免文字重叠。 */
+  @supports (-webkit-backdrop-filter: blur(1px)) or (-moz-appearance: none) or (not (backdrop-filter: blur(1px))) {
+    .md3-rail::before { background-color: color-mix(in srgb, var(--md-sys-color-surface-container-high) 94%, transparent); }
+  }
+  :root[data-contrast='high'] .md3-rail::before { background-color: var(--md-sys-color-surface-container-high); }
+  @media (prefers-reduced-transparency: reduce), (forced-colors: active) {
+    .md3-rail::before {
+      background: var(--md-sys-color-surface-container-high);
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
   }
   .md3-rail-brand, .md3-rail-actions { display: none; }
   .monet-studio {
@@ -860,7 +883,10 @@ body:has(dialog[open]) .md3-reading-progress { margin-inline-end: var(--md3-scro
     color: inherit;
   }
   .md3-rail-tab:has([data-glass-highlight]) .md3-rail-tab__label { color: inherit; }
-  .md3-rail-tab__highlight { box-shadow: var(--aw-glass-stroke); }
+  .md3-rail-tab__highlight {
+    background: color-mix(in srgb, var(--md-sys-color-secondary-container) 90%, transparent);
+    box-shadow: var(--aw-glass-stroke);
+  }
   /* 笔记面板悬浮在底栏上方，长目录只滚动面板正文。 */
   .md3-rail-pane {
     position: fixed;

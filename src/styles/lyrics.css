@@ -23,6 +23,7 @@ md3-confetti { display: contents; }
   --lyric-card-top-rail-block-space: 0px;
   position: relative;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   grid-template-rows: minmax(0, 1fr) auto;
   gap: 14px;
   min-height: 132px;
@@ -63,11 +64,14 @@ md3-confetti { display: contents; }
   gap: 8px;
   max-width: min(68%, 360px);
 }
+.lyric-card-top-rail:has(> [hidden]:only-child) { display: none; }
 
 /* 注音开关：只是一行会下划线的假名文字，常态透明，读完再点。 */
 .lyric-card-furigana-toggle {
   position: relative;
   display: inline-flex;
+  flex: none;
+  inline-size: max-content;
   align-items: center;
   justify-content: center;
   min-height: 32px;
@@ -139,7 +143,7 @@ md3-confetti { display: contents; }
 /* 底栏：左边只有图标外链，右边是右对齐的曲名与歌手。 */
 .lyric-card-footer {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.45fr);
+  grid-template-columns: auto minmax(0, 1fr);
   align-items: end;
   gap: 10px;
 }
@@ -167,6 +171,7 @@ md3-confetti { display: contents; }
 /* 外链只有图标：28px 的点击盒，图标 18px，不给文字胶囊的位置。 */
 .lyric-card-music-link {
   display: grid;
+  flex: none;
   place-items: center;
   inline-size: 28px;
   block-size: 28px;
@@ -176,18 +181,21 @@ md3-confetti { display: contents; }
   transition: background 150ms var(--md-sys-motion-easing-standard);
 }
 
-.lyric-card-music-link img {
+/* 使用链接自己的前景色，让浅色主题和不同明暗的封面都能看清图标。 */
+.lyric-card-music-link > span {
   display: block;
   inline-size: 18px;
   block-size: 18px;
-  opacity: .8;
+  background-color: currentColor;
+  mask: var(--music-icon) center / contain no-repeat;
+  opacity: .85;
   transition: opacity 150ms var(--md-sys-motion-easing-standard);
 }
 
 .lyric-card-music-link:is(:hover, :focus-visible) {
   background: color-mix(in srgb, currentColor 10%, transparent);
 }
-.lyric-card-music-link:is(:hover, :focus-visible) img { opacity: 1; }
+.lyric-card-music-link:is(:hover, :focus-visible) > span { opacity: 1; }
 
 .lyric-card-header {
   display: grid;
@@ -225,13 +233,10 @@ md3-confetti { display: contents; }
 /* 窄屏与触屏没有悬停：注音与外链常显，碰得着的目标一律 44px 起。 */
 @media (max-width: 640px), (hover: none) {
   .lyric-card-furigana-toggle:not([hidden]) {
-    inline-size: 44px;
+    min-inline-size: 44px;
     min-block-size: 44px;
-    padding: 0;
-    font-size: var(--aw-size-caption);
-    line-height: 1.1;
+    font-size: var(--aw-size-label);
     letter-spacing: .02em;
-    white-space: normal;
     text-align: center;
     opacity: 1;
     pointer-events: auto;
@@ -279,8 +284,10 @@ md3-confetti { display: contents; }
 
 .md3-lyric-line {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 2px;
   min-inline-size: 0;
+  text-wrap: balance;
 }
 
 .md3-lyric-line + .md3-lyric-line { margin-top: 14px; }
@@ -290,7 +297,8 @@ md3-confetti { display: contents; }
   font-size: var(--aw-size-title);
   font-weight: 600;
   line-height: 1.82;
-  white-space: pre-line;
+  /* 日文全角空格也能在行尾断行，放大文字时不让其挂出卡片。 */
+  white-space: break-spaces;
   color: var(--lyric-text-1, var(--md-sys-color-on-surface));
   overflow-wrap: anywhere;
 }
@@ -343,6 +351,14 @@ md3-confetti { display: contents; }
   color: var(--md-sys-color-on-surface);
   break-inside: avoid;
 }
+@media screen {
+  .md3-lyric-cover {
+    container: lyric-cover / inline-size;
+    max-inline-size: var(--lyric-cover-max-width, 100%);
+    margin-inline: auto;
+    scroll-margin-block-start: calc(76px + env(safe-area-inset-top));
+  }
+}
 
 /* light：深色磨砂配恒亮文字，适合本来就亮的照片。 */
 .md3-lyric-cover[data-text-tone='light'] {
@@ -385,10 +401,8 @@ md3-confetti { display: contents; }
 .md3-lyric-cover__frame {
   position: relative;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   inline-size: 100%;
-  max-inline-size: var(--lyric-cover-max-width, 100%);
-  margin-inline: auto;
-  aspect-ratio: var(--lyric-cover-aspect, auto);
   border: 0;
   border-radius: var(--md-sys-shape-corner-extra-large);
   overflow: hidden;
@@ -397,22 +411,23 @@ md3-confetti { display: contents; }
 }
 
 /* 可聚焦的封面让键盘也能展开歌词；焦点环只在键盘路径上出现。 */
-/* 第 1 层：前景照片，展开时退成一张暗底片。 */
+/* 第 1 层与歌词共用网格单元。照片提供首选比例，歌词较长时可撑高整张卡。 */
 .md3-lyric-cover__image {
   grid-area: 1 / 1;
   z-index: 1;
+  min-inline-size: 0;
   inline-size: 100%;
   block-size: 100%;
+  aspect-ratio: var(--lyric-cover-aspect, auto 16 / 9);
   border-radius: inherit;
-  object-fit: contain;
+  object-fit: cover;
   transition:
     opacity 320ms var(--md-sys-motion-easing-standard),
     filter 320ms var(--md-sys-motion-easing-standard),
     transform 320ms var(--md-sys-motion-easing-standard);
 }
 
-/* 第 2 层：同一张照片的模糊副本，铺满并放大一点，避免模糊后露出边缘。
-   后三层都脱离文档流：封面高度只由照片（或显式比例）决定，歌词多少都撑不歪它。 */
+/* 第 2 层：同一张照片的模糊副本，铺满并放大一点，避免模糊后露出边缘。 */
 .md3-lyric-cover__backdrop {
   position: absolute;
   border-radius: inherit;
@@ -453,22 +468,23 @@ md3-confetti { display: contents; }
   backdrop-filter: var(--aw-glass-blur);
 }
 
-/* 第 4 层：居中歌词，默认透明且不吃指针，展开后从下方 8px 处浮上来。 */
+/* 第 4 层参与排版，避免把署名裁在固定高度的内部滚动区里。
+   收起时隐藏整层，触屏首次轻点封面不会误触透明的外链。 */
 .md3-lyric-cover__content {
-  position: absolute;
-  inset: 0;
+  position: relative;
+  grid-area: 1 / 1;
   z-index: 3;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   align-items: center;
-  align-items: safe center;
-  padding: clamp(10px, 2vw, 20px) clamp(18px, 4vw, 38px);
-  overflow: auto;
-  overscroll-behavior: contain;
+  padding: clamp(16px, 3vw, 24px) clamp(18px, 4vw, 38px);
   color: var(--lyric-cover-ink);
+  visibility: hidden;
   opacity: 0;
   pointer-events: none;
   transform: translate3d(0, 8px, 0);
   transition:
+    visibility 0s linear 300ms,
     opacity 300ms var(--md-sys-motion-easing-standard),
     transform 300ms var(--md-sys-motion-easing-standard);
 }
@@ -486,16 +502,23 @@ md3-confetti { display: contents; }
 }
 
 .md3-lyric-cover__frame:is(:hover, :focus-within) .md3-lyric-cover__content {
+  visibility: visible;
   opacity: 1;
   pointer-events: auto;
   transform: translate3d(0, 0, 0);
-  transition-delay: 60ms;
+  transition-delay: 0s, 60ms, 60ms;
+}
+
+/* 触屏会先模拟悬停，再派发点击。此时只有聚焦后的控件才允许命中。 */
+@media screen and (hover: none) {
+  .md3-lyric-cover__frame:not(:focus-within) .md3-lyric-cover__content { visibility: hidden; }
 }
 
 /* 内嵌卡片让出底色，墨色统一继承蒙层，避免卡片自己的 on-surface 压到深底上。 */
 .md3-lyric-cover__content .md3-lyric-card {
   background: transparent;
   min-height: 0;
+  grid-template-rows: auto auto;
   gap: 8px;
   margin: 0;
   padding: 0;
@@ -510,12 +533,60 @@ md3-confetti { display: contents; }
   color: inherit;
 }
 
+.md3-lyric-cover__frame:is(:hover, :focus-within)
+  :is(.lyric-card-furigana-toggle:not([hidden]), .lyric-card-music-links) {
+  opacity: 1;
+  pointer-events: auto;
+  transform: none;
+}
+
 .md3-lyric-cover__content :is(.md3-lyric-line__original, .md3-lyric-line__translation) { color: inherit; }
 
 /* 蒙层上的读音跟随正文墨色，主色在深底上对比不足。 */
 .md3-lyric-cover__content rt {
   color: inherit;
   opacity: .78;
+}
+
+/* 按卡片宽度切换，双侧栏或自定义 maxWidth 也能使用紧凑排版。
+   注音和音乐链接共用底行，歌词占满可用宽度，署名按剩余空间换行。 */
+@container lyric-cover (width <= 600px) {
+  .md3-lyric-cover__content { padding: 16px clamp(14px, 5cqi, 24px); }
+  .md3-lyric-cover__content .md3-lyric-card {
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 12px 6px;
+  }
+  .md3-lyric-cover__content .lyric-card-body { grid-area: 1 / 1 / 2 / -1; padding: 0; }
+  .md3-lyric-cover__content .lyric-card-top-rail {
+    position: static;
+    grid-area: 2 / 1;
+    align-self: center;
+    max-width: none;
+  }
+  .md3-lyric-cover__content .lyric-card-footer { grid-area: 2 / 2; align-items: center; }
+  .md3-lyric-cover__content .lyric-card-header { gap: 2px; }
+  .md3-lyric-cover__content .lyric-card-title { font-size: var(--aw-size-reading); line-height: 1.4; }
+  .md3-lyric-cover__content .lyric-card-music-links { gap: 0; }
+  .md3-lyric-cover__content .md3-lyric-line__translation { opacity: .85; }
+}
+
+/* 小屏或放大字号时，把长署名与操作分行，不让音乐链接挤窄曲名。 */
+@container lyric-cover (width < 20rem) {
+  .md3-lyric-card:has([data-furigana-toggle]:not([hidden])):has(.lyric-card-music-links) {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 8px;
+    .lyric-card-footer { display: contents; }
+    .lyric-card-header {
+      grid-area: 2 / 1 / 3 / -1;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: end;
+      align-items: baseline;
+      gap: 2px 10px;
+    }
+    .lyric-card-top-rail { grid-area: 3 / 1; justify-self: start; }
+    .lyric-card-music-links { grid-area: 3 / 2; }
+  }
 }
 
 /* ---------- 降级与无障碍 ---------- */
@@ -581,6 +652,8 @@ md3-confetti { display: contents; }
   .md3-lyric-cover__frame { border-radius: var(--md-sys-shape-corner-large-increased); }
   [data-course-landing] .docs-prose-body > .md3-lyric-card {
     grid-template-columns: minmax(0, 1fr);
+    /* WebKit 动态缩窄时首行按歌词换行后的内容高度重新计算。 */
+    grid-template-rows: max-content auto;
     gap: 1rem;
   }
   [data-course-landing] .docs-prose-body > .md3-lyric-card .lyric-card-top-rail {
@@ -594,6 +667,7 @@ md3-confetti { display: contents; }
   }
   [data-course-landing] .docs-prose-body > .md3-lyric-card .lyric-card-body {
     grid-area: 1 / 1 / 2 / -1;
+    align-self: start;
   }
   [data-course-landing] .docs-prose-body > .md3-lyric-card .lyric-card-top-rail:has(.lyric-card-album-cover-frame) {
     grid-area: 2 / 2;
@@ -636,6 +710,7 @@ md3-confetti { display: contents; }
 }
 
 @media (forced-colors: active) {
+  .lyric-card-music-link > span { forced-color-adjust: none; background-color: LinkText; }
   .md3-lyric-card rt { color: Highlight; }
 
   .md3-lyric-cover__frame::before,
@@ -686,6 +761,7 @@ md3-confetti { display: contents; }
   }
   .md3-lyric-cover__image {
     display: block;
+    aspect-ratio: auto;
     block-size: auto;
     max-block-size: 45mm;
     opacity: 1;
@@ -698,6 +774,7 @@ md3-confetti { display: contents; }
   .md3-lyric-cover__glass { display: none; }
   .md3-lyric-cover__content {
     position: static;
+    visibility: visible;
     display: block;
     opacity: 1;
     pointer-events: auto;

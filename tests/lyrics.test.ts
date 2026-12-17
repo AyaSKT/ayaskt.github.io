@@ -23,6 +23,29 @@ test('汉字读音拆成 ruby token，其余文本原样保留', () => {
   ]);
 });
 
+test('隐式注音只合并末尾汉字，前面的假名与标点仍可换行', () => {
+  assert.deepEqual(parseRubyShorthand('寒空(さむぞら)の下(した)で、どこか期待（きたい）'), [
+    { kind: 'ruby', base: '寒空', reading: 'さむぞら' },
+    { kind: 'text', value: 'の' },
+    { kind: 'ruby', base: '下', reading: 'した' },
+    { kind: 'text', value: 'で、どこか' },
+    { kind: 'ruby', base: '期待', reading: 'きたい' },
+  ]);
+});
+
+test('显式混写、词尾送假名和小假名计量词保留完整基字', () => {
+  for (const [source, base, reading] of [
+    ['|心の声(こころのこえ)', '心の声', 'こころのこえ'],
+    ['｜取り戻す（とりもどす）', '取り戻す', 'とりもどす'],
+    ['話す(はなす)', '話す', 'はなす'],
+    ['一ヶ月(いっかげつ)', '一ヶ月', 'いっかげつ'],
+    ['日々(ひび)', '日々', 'ひび'],
+  ]) {
+    assert.deepEqual(parseRubyShorthand(source), [{ kind: 'ruby', base, reading }]);
+    assert.equal(rubyBaseText(source), base);
+  }
+});
+
 test('半角与全角竖线都声明基字边界，自身不进入 token', () => {
   for (const source of ['|時間(じかん)に', '｜時間(じかん)に']) {
     assert.deepEqual(parseRubyShorthand(source), [

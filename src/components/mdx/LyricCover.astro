@@ -90,3 +90,14 @@ const rootStyle = [
     </div>
   </div>
 </md3-lyric-cover>
+
+<script>
+  // Safari 轻触不可聚焦的正文时可能保留原焦点，离开封面后应还原照片。
+  document.addEventListener('pointerdown', (event) => {
+    if (event.pointerType !== 'touch' || !(event.target instanceof Node)) return;
+    const active = document.activeElement;
+    if (!(active instanceof HTMLElement)) return;
+    const frame = active.closest('.md3-lyric-cover__frame');
+    if (frame && !frame.contains(event.target)) active.blur();
+  }, { passive: true });
+</script>

@@ -32,11 +32,14 @@ async function checkMobileRail(browser, baseURL) {
     const layout = await page.evaluate(() => {
       const rect = selector => document.querySelector(selector).getBoundingClientRect();
       const rail = rect('.md3-rail');
+      const material = getComputedStyle(document.querySelector('.md3-rail'), '::before');
       const years = rect('.timeline-nav');
       const tools = rect('.md3-topbar-actions');
       const controls = [...document.querySelectorAll('.timeline-nav a, .md3-topbar-actions button, .md3-rail-tab')];
       return {
         inset: Math.min(rail.left, innerWidth - rail.right, innerHeight - rail.bottom),
+        acrylic: material.backgroundImage.includes('gradient') && material.backgroundImage.includes('url(')
+          && material.pointerEvents === 'none',
         hit: controls.every(control => {
           const box = control.getBoundingClientRect();
           return control.contains(document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2));
@@ -45,7 +48,7 @@ async function checkMobileRail(browser, baseURL) {
         overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
       };
     });
-    assert.ok(layout.inset >= 10 && layout.hit && layout.sameRow && layout.overflow === 0, JSON.stringify(layout));
+    assert.ok(layout.inset >= 10 && layout.acrylic && layout.hit && layout.sameRow && layout.overflow === 0, JSON.stringify(layout));
   }
 
   await notes.tap();
@@ -78,6 +81,62 @@ async function checkMobileRail(browser, baseURL) {
   await page.close();
 }
 
+async function checkLyricCover(browser, baseURL) {
+  const page = await browser.newPage({
+    baseURL,
+    viewport: { width: 393, height: 785 },
+    hasTouch: true,
+    isMobile: browser.browserType() !== firefox,
+    colorScheme: 'dark',
+    reducedMotion: 'reduce',
+  });
+  page.setDefaultTimeout(10000);
+  await page.route('https://**', route => route.abort());
+  await page.goto('/docs/year4/adc/lecture-15', { waitUntil: 'domcontentloaded' });
+  const frame = page.locator('.md3-lyric-cover__frame').first();
+  const toggle = frame.locator('[data-furigana-toggle]');
+  await page.waitForFunction(() => customElements.get('md3-lyric-card') !== undefined);
+  await frame.evaluate(el => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
+  await page.evaluate(() => document.fonts.ready);
+
+  // 正好点在收起时的音乐链接位置，首击只能打开歌词，不能跳出站点。
+  const tap = await frame.locator('.lyric-card-music-link').first().evaluate(el => {
+    const box = el.getBoundingClientRect();
+    return [box.left + box.width / 2, box.top + box.height / 2];
+  });
+  await page.touchscreen.tap(...tap);
+  await toggle.waitFor();
+  assert.equal(page.context().pages().length, 1);
+  assert.equal(await frame.locator('.lyric-card-artist').innerText(), 'MyGO!!!!!');
+
+  for (const width of [393, 320, 768]) {
+    await page.setViewportSize({ width, height: 785 });
+    for (const pressed of ['true', 'false']) {
+      await toggle.tap();
+      assert.equal(await toggle.getAttribute('aria-pressed'), pressed);
+      const fits = await frame.evaluate(el => {
+        const box = el.getBoundingClientRect();
+        const content = el.querySelector('.md3-lyric-cover__content');
+        const button = el.querySelector('[data-furigana-toggle]');
+        const label = document.createRange();
+        label.selectNodeContents(button);
+        const layers = el.querySelectorAll('.md3-lyric-line, .lyric-card-title, .lyric-card-artist, .lyric-card-music-link, [data-furigana-toggle]');
+        return content.scrollHeight <= content.clientHeight + 1
+          && label.getBoundingClientRect().height < 24
+          && button.clientHeight >= 44
+          && [...layers].every(layer => {
+            const r = layer.getBoundingClientRect();
+            return r.left >= box.left && r.right <= box.right && r.top >= box.top && r.bottom <= box.bottom - 8;
+          });
+      });
+      assert.ok(fits, `歌词卡越界或注音按钮折行，宽度 ${width}，注音 ${pressed}`);
+    }
+  }
+  await page.touchscreen.tap(10, 100);
+  await toggle.waitFor({ state: 'hidden' });
+  await page.close();
+}
+
 // npm run build && npm run test:motion。只访问本地静态产物，外部诗句和歌曲不参与测试。
 test('生产构建的页面动效和可交互性', async (t) => {
   const server = await preview({ configFile: false, logLevel: 'silent', server: { host: '127.0.0.1', port: 0 } });
@@ -88,6 +147,7 @@ test('生产构建的页面动效和可交互性', async (t) => {
       const browser = await engine.launch(engine === chromium ? { ignoreDefaultArgs: ['--hide-scrollbars'] } : {});
       t.after(() => browser.close());
       await t.test('移动端悬浮导航、笔记分区与时间线', () => checkMobileRail(browser, baseURL));
+      await t.test('触屏歌词封面、注音和歌曲署名', () => checkLyricCover(browser, baseURL));
       const page = await browser.newPage({ baseURL, viewport: { width: 1440, height: 900 } });
       page.setDefaultTimeout(10000);
       const errors = [];

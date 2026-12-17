@@ -54,7 +54,7 @@ export const courses: readonly CourseSpec[] = [
         id: '移动通信-mc-课程总览',
         label: '移动通信 MC 课程总览',
         children: [
-          { kind: 'doc', id: 'year4/mc/lecture-1.md', label: '1 无线通信系统导论' },
+          { kind: 'doc', id: 'year4/mc/lecture-1.mdx', label: '1 无线通信系统导论' },
           { kind: 'doc', id: 'year4/mc/lecture-2-i.md', label: '2 I 无线信道与大尺度路径损耗' },
           { kind: 'doc', id: 'year4/mc/lecture-2-ii.md', label: '2 II 小尺度衰落与多径传播' },
           { kind: 'doc', id: 'year4/mc/lecture-3-i.md', label: '3 I 数字调制技术' },

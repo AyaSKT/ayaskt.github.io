@@ -29,7 +29,6 @@ import cover from './attachments/demo-cover.png';
   title="夜行"
   artist="示例作者"
   lang="ja"
-  furigana="open"
   albumCover={cover}
   albumCoverAlt="夜行单曲封面"
   qqUrl="https://y.qq.com/"
@@ -68,7 +67,7 @@ import cover from './attachments/demo-cover.png';
 
 ## 封面式歌词
 
-`LyricCover` 把同一张卡片压进一张全出血封面：静态态只露一张无框照片，指针悬停或键盘聚焦时，前景褪成模糊底片、一层毛玻璃从封面里浮上来，完整歌词、译文与注音延迟浮现，指针移开又安静地退回去。封面不摆任何显式按钮，读者的意图早就写在指针和焦点里。系统开启「减少动效」或浏览器不支持背景模糊时，磨砂层退成不透明底，文字对比度不打折。
+`LyricCover` 平时只显示封面图。将指针悬停在封面上、用键盘聚焦或在触屏上轻点，即可查看歌词和译文。歌词卡片和封面的假名注音默认收起。原文有注音时，点击「ふりがな」即可显示或隐藏读音。
 
 <LyricCover
   image={cover}
@@ -76,7 +75,6 @@ import cover from './attachments/demo-cover.png';
   title="夜行"
   artist="示例作者"
   lang="ja"
-  furigana="open"
   textTone="light"
   aspectRatio="16 / 9"
 >

@@ -97,7 +97,7 @@ const footerVisible = Boolean(formatted.text) || Boolean(artist) || links.length
               rel="noopener noreferrer"
               aria-label={`在${link.label}打开这首作品`}
             >
-              <img src={link.icon} alt="" width={18} height={18} loading="lazy" decoding="async" />
+              <span aria-hidden="true" style={{ '--music-icon': `url(${link.icon})` }}></span>
             </a>
           ))}
         </div>
