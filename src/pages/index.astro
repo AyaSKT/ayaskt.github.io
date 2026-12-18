@@ -14,14 +14,13 @@ import GlassHomeLibraryFilter from '../components/md3-glass/GlassHomeLibraryFilt
 import GlassHomeMonetVariants from '../components/md3-glass/GlassHomeMonetVariants';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { site, sectionOrder } from '../config/site';
-import { courses } from '../data/courses';
 import { friends } from '../data/friends';
 import { timelineConfig } from '../data/timeline';
 import { buildTimeline } from '../lib/timeline';
-import { getAllDocs, getDocHref, getReadingStats } from '../lib/docs';
+import { getLibrary, getDocHref, getReadingStats } from '../lib/docs';
 import { courseSummary, formatDay, recentTimelineCards, semesterLabel, splitCourse } from '../lib/home-library';
 
-const docs = await getAllDocs();
+const { docs, courses } = await getLibrary();
 const docById = new Map(docs.map((doc) => [doc.id, doc]));
 // 课程目录是首页的主线；只有课程数据为空时才退回「文档平铺」，保持旧行为。
 const hasCourses = courses.length > 0;

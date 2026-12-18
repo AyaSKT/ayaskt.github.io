@@ -1,12 +1,15 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { load } from 'cheerio';
 import { access, readdir, readFile } from 'node:fs/promises';
-import { join } from 'node:path';
+import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { load } from 'cheerio';
+import { site } from '../../src/config/site.ts';
+import { parseFrontmatter } from '@astrojs/markdown-remark';
+import { courses } from '../../src/data/courses.ts';
 
 /**
- * 全站迁移的构建回归：只读 dist 产物，不 mock、不写快照。
+ * 全站迁移的构建回归。用源文件和手写课纲交叉核对静态产物，新增笔记时无需修改篇数快照。
  * 每个用例验证一条迁移契约（页面规模、标签解析、课程作用域、导航轨、时间线、搜索索引）。
  */
 const DIST = fileURLToPath(new URL('../../dist/', import.meta.url));
@@ -82,42 +85,69 @@ const DEMO_PAGES = [
   'docs/syntax/native-components',
 ];
 
-/** 15 个落地页：13 门课程 + 金曲 + 更新日志。 */
-const LANDING_PAGES = [
-  'docs/year4/mc',
-  'docs/year4/adc',
-  'docs/year4/cc',
-  'docs/year3/cps',
-  'docs/year3/it',
-  'docs/year3/aiml',
-  'docs/year3/dsp',
-  'docs/year3/emft',
-  'docs/year3/ccd',
-  'docs/year3/epmf',
-  'docs/early/ms',
-  'docs/early/cad',
-  'docs/early/ep',
-  'docs/misc/golden-songs',
-  'docs/misc/changelog',
-];
+const DOCS = fileURLToPath(new URL('../../src/content/docs/', import.meta.url));
+const COURSE_INDEX = /^(year[34]|early)\/[^/]+\/index\.mdx?$/i;
+const INDEX_FILE = /(^|\/)index\.mdx?$/i;
+const DEMO_NOTES = new Set(['notes/calculus.md', 'notes/linear-algebra.md', 'notes/probability.md']);
+const OLD_MS = /^early\/ms\/b4p[1-4]\.md$/;
+const search = JSON.parse(await readDist('search-index.json'));
+const byId = new Map(search.map((entry) => [entry.id, entry]));
+const sources = new Map();
+for (const path of await readdir(DOCS, { recursive: true })) {
+  const id = path.replaceAll('\\', '/');
+  if (!/\.mdx?$/.test(id) || /(^|\/)(?:\.|attachments\/)/.test(id)) continue;
+  const { frontmatter } = parseFrontmatter(await readFile(join(DOCS, path), 'utf8'));
+  sources.set(id, frontmatter);
+}
 
-/** 3 条 DT5EDU 站外入口：只在导航轨岛的序列化 props 里出现。 */
-const DT5EDU_LINKS = [
-  'https://mp.weixin.qq.com/s/-9nZpf5RWmMm46bBMuBrLg',
-  'https://mp.weixin.qq.com/s/-_oFpk5asMRE_D6sqlMCsw',
-  'https://mp.weixin.qq.com/s/Xqwg9KBZHkuYoXQAH-DfGw',
+// 首篇讲义可自动创建课程首页，索引中也会有这些虚拟文档。
+const coursePages = search.filter(({ id }) => COURSE_INDEX.test(id));
+const libraryPages = [
+  ...coursePages,
+  ...courses.filter(({ section }) => section === 'misc').map(({ landingId }) => byId.get(landingId)),
 ];
+const publishedNotes = search.filter(({ id, section }) => {
+  const data = sources.get(id);
+  return ['year3', 'year4', 'early', 'notes'].includes(section) && !INDEX_FILE.test(id)
+    && !data?.legacy && !data?.stub && !/^(year[34]|early)\/[^/]+\/legacy\//.test(id);
+});
 
-test('全站页面规模达标，示范页与 15 个落地页都在产物里', async () => {
+function notesFor(landing) {
+  return publishedNotes.filter(({ section, href }) =>
+    landing === '/docs/notes' ? section === 'notes' : href.startsWith(landing + '/'));
+}
+
+// 站外入口只出现在导航轨岛的序列化 props 中。地址与数量随课纲变化。
+const externalLinks = courses.flatMap(course => course.externalLinks ?? []);
+
+test('所有发布的 Markdown、搜索词条与静态页面一一对应，草稿不会上线', async () => {
+  assert.equal(byId.size, search.length, '搜索索引中出现重复文档 id');
+  for (const entry of publishedNotes) {
+    if (/^(year[34]|early)\/[^/]+\//.test(entry.id)) {
+      assert.ok(coursePages.some(({ href }) => entry.href.startsWith(href + '/')), `${entry.id} 缺少课程首页`);
+    }
+  }
+  for (const [id, data] of sources) {
+    // 同目录已有正式讲义时，草稿首页可能被同路径的自动目录替代。
+    if (data.draft && COURSE_INDEX.test(id) && byId.has(id)) {
+      assert.equal(byId.get(id).body, '', `${id} 的草稿正文进入了索引`);
+      continue;
+    }
+    assert.equal(byId.has(id), data.draft !== true, id);
+  }
+  for (const { id } of search) {
+    if (!sources.has(id)) assert.match(id, COURSE_INDEX, '无源文件的页面应为自动生成的课程首页');
+    const folder = id.split('/')[0];
+    if (['year3', 'year4', 'early', 'notes'].includes(folder)) assert.equal(byId.get(id).section, folder, id);
+  }
   const docsPages = await collectHtml(join(DIST, 'docs'));
-  assert.ok(docsPages.length >= 220, `dist/docs 下只有 ${docsPages.length} 个 HTML，少于源文档的 220 篇`);
+  assert.deepEqual(docsPages.map((file) => relative(DIST, file).replaceAll('\\', '/')).sort(),
+    search.map(({ href }) => href.slice(1) + '/index.html').sort());
 
   for (const relative of DEMO_PAGES) {
     assert.ok(await exists(join(relative, 'index.html')), `示范页 /${relative.replace(/^docs\//, '')} 没有产物`);
   }
-  for (const relative of LANDING_PAGES) {
-    assert.ok(await exists(join(relative, 'index.html')), `落地页 ${relative} 没有产物`);
-  }
+  for (const { landingId } of courses) assert.ok(byId.has(landingId), `缺少原有落地页 ${landingId}`);
 });
 
 test('全站不再残留未解析的组件标签与冒号指令正文', async () => {
@@ -140,7 +170,7 @@ test('每个文档页恰好只有一个 H1', async () => {
     const count = (html.match(/<h1(?=[\s>])/g) ?? []).length;
     assert.equal(count, 1, `${file} 有 ${count} 个 <h1>，应该恰好 1 个`);
   }
-  assert.ok(checked >= 220, `只检查到 ${checked} 个文档页，少于 220`);
+  assert.equal(checked, search.length);
 });
 
 test('图片产物是带真实魔数的 WebP，且全站没有缩略图残留', async () => {
@@ -207,21 +237,43 @@ test('同一课纲复用桌面侧栏，跨课更换，移动抽屉保留每页�
   assert.notEqual(await sidebarKey('docs/year4/cc'), landing);
 });
 
-test('桌面与抽屉共用中文课程目录，讲义页保留原题', async () => {
-  const links = (nav) => [...nav.matchAll(/<a\b[^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/g)]
-    .map(([, href, body]) => [href, body.replace(/<[^>]+>/g, '').trim()]);
-  for (const route of LANDING_PAGES.filter((path) => !path.startsWith('docs/misc/'))) {
-    const html = await page(route);
-    const desktop = links(sidebarOf(html));
-    const drawer = links(sliceRegion(html, '<dialog class="docs-drawer', '</dialog>'));
-    assert.ok(desktop.length > 1, `${route} 缺少课程讲义`);
-    assert.deepEqual(drawer, desktop, route);
-    for (const [href, label] of desktop) assert.match(label, /\p{Script=Han}/u, href);
+test('讲义和独立笔记在各自首页与桌面、移动目录各出现一次，保留手写课纲的中文标题', async () => {
+  const labels = new Map();
+  function collectLabels(nodes) {
+    for (const node of nodes) {
+      if (node.kind === 'group') collectLabels(node.children);
+      else if (node.label) labels.set(node.id, node.label);
+    }
   }
-  const html = await page('docs/year4/adc/lecture-11');
-  const sidebar = new Map(links(sidebarOf(html)));
-  assert.equal(sidebar.get('/docs/year4/adc/lecture-11'), '11 解调与检测');
-  assert.match(html, /<h1>11 Demodulation and Detection<\/h1>/);
+  for (const course of courses) collectLabels(course.children);
+
+  for (const { href } of [...coursePages, { href: '/docs/notes' }]) {
+    const $ = load(await page(href));
+    const links = (selector) => $(selector).toArray().map((el) => {
+      const link = $(el);
+      link.find('small').remove(); // 徽标不是目录标题的一部分。
+      return [link.attr('href'), link.text().trim()];
+    });
+    const desktop = links('aside.docs-sidebar a');
+    assert.deepEqual(links('.docs-drawer a'), desktop, href);
+    const notes = notesFor(href);
+    const expected = notes.map((entry) => entry.href).sort();
+    const cards = $('.docs-prose-body .md3-course-index__card').toArray().map((el) => $(el).attr('href'));
+    assert.deepEqual(cards.sort(), expected, href + ' 目录卡片缺失或重复');
+    for (const { id, href: target } of notes) {
+      const matches = desktop.filter(([path]) => path === target);
+      assert.equal(matches.length, 1, target);
+      const label = matches[0][1];
+      assert.ok(label, target);
+      if (labels.has(id)) {
+        assert.match(label, /\p{Script=Han}/u, target);
+        assert.equal(label, labels.get(id), target);
+      }
+    }
+  }
+  const adc = load(await page('docs/year4/adc/lecture-11'));
+  assert.equal(adc('aside.docs-sidebar [aria-current="page"]').text().trim(), '11 解调与检测');
+  assert.equal(adc('h1').text(), '11 Demodulation and Detection');
 });
 
 test('课程导航首次渲染时全部展开，课程总览与空的占位组不占一层', async () => {
@@ -229,7 +281,8 @@ test('课程导航首次渲染时全部展开，课程总览与空的占位组�
   for (const nav of [sidebarOf(html), sliceRegion(html, '<dialog class="docs-drawer', '</dialog>')]) {
     assert.match(nav, /href="\/docs\/year3\/epmf\/block-1\/lecture-1"/);
     assert.match(nav, /href="\/docs\/year3\/epmf\/block-4\/lecture-16"/);
-    assert.doesNotMatch(nav, /课程总览|其他|block-3-additional-reading|course-revisit|aria-expanded="false"/);
+    assert.doesNotMatch(nav, /href="\/docs\/year3\/epmf\/block-3\/(block-3-additional-reading|course-revisit)"|aria-expanded="false"/);
+    assert.doesNotMatch(nav, /aria-label="收起[^"]*课程总览"/);
   }
   assert.doesNotMatch(sliceRegion(html, '<nav class="docs-breadcrumb"', '</nav>'), /课程总览/);
 });
@@ -246,7 +299,7 @@ test('笔记页保留搜索元数据，章节索引跳过自身，正文列表�
   assert.match(epmf, /<ul class="docs-chapter-index">\s*<li><a href="#lec-16-/);
 });
 
-test('导航轨课程模式：15 个落地页与 3 条外链，一级 7 项且高亮跟随当前页', async () => {
+test('导航轨包含所有课程、独立笔记与外链，一级项与配置一致且高亮跟随当前页', async () => {
   // 二级面板在 SSR 时刻意不渲染（renderedGroupId 初始为 null），课程与外链只存在于岛的 props JSON；
   // 该 JSON 里的引号被转义成 &quot;、布尔值序列化成 [0,true]，因此外链标记按真实序列化写法匹配。
   const railOf = (html) => {
@@ -274,21 +327,21 @@ test('导航轨课程模式：15 个落地页与 3 条外链，一级 7 项且�
   const cases = [
     ['/', await readDist('index.html'), '首页'],
     ['/docs/year4/adc/lecture-11', await page('docs/year4/adc/lecture-11'), '第四年'],
+    ['/docs/notes/calculus', await page('docs/notes/calculus'), '杂项'],
   ];
 
   for (const [name, html, expectedTab] of cases) {
     const rail = railOf(html);
-    for (const landing of LANDING_PAGES) {
-      const href = `/${landing}`;
+    for (const { href } of [...libraryPages, { href: '/docs/notes' }]) {
       assert.ok(rail.includes(href), `${name} 的导航轨缺少落地页入口 ${href}`);
     }
-    for (const link of DT5EDU_LINKS) {
-      assert.ok(rail.includes(link), `${name} 的导航轨缺少 DT5EDU 外链 ${link}`);
+    for (const { href } of externalLinks) {
+      assert.ok(rail.includes(href.replaceAll('&', '&amp;')), `${name} 的导航轨缺少课程外链 ${href}`);
     }
-    assert.ok(externalTrue(rail) >= 3, `${name} 的导航轨 props 里只有 ${externalTrue(rail)} 条外链标记，少于 3 条`);
+    assert.equal(externalTrue(rail), externalLinks.length, `${name} 的导航轨外链标记与课纲不符`);
 
     const tabs = tabsOf(rail);
-    assert.equal((tabs.match(/md3-rail-tab"/g) ?? []).length, 7, `${name} 的一级项不是 7 个`);
+    assert.equal((tabs.match(/md3-rail-tab"/g) ?? []).length, site.navigation.length, `${name} 的一级导航与配置不符`);
     const { aria, text } = highlightedTab(tabs);
     assert.equal(aria, expectedTab, `${name} 高亮 tab 的 aria-label 是「${aria}」，应为「${expectedTab}」`);
     assert.equal(text, expectedTab, `${name} 高亮 tab 的可见文字是「${text}」，应为「${expectedTab}」`);
@@ -296,7 +349,7 @@ test('导航轨课程模式：15 个落地页与 3 条外链，一级 7 项且�
 });
 
 test('课程 README 释放右栏，具体讲义与非课程页保留本页目录', async () => {
-  for (const relative of LANDING_PAGES.filter((path) => !path.startsWith('docs/misc/')).concat('docs/year3/cps/legacy')) {
+  for (const relative of [...coursePages.map(({ href }) => href), '/docs/year3/cps/legacy']) {
     const html = await page(relative);
     assert.match(html, /data-course-landing/, relative);
     assert.doesNotMatch(html, /<aside class="docs-toc"|data-md3-toc/, relative);
@@ -368,20 +421,19 @@ test('更新日志目录只到 H2，版本标题保留而 H3 小节被裁掉', a
   assert.ok(!toc.includes('修复'), '/docs/misc/changelog 的目录仍收录 H3「修复」');
 });
 
-test('时间线精确基线：23 个阶段、166 条笔记，且跳过 legacy 与 MS 课程', async () => {
-  // 正文限定在 <main> 内：导航轨 props 会带上全部课程落地 href（含 /docs/early/ms），不算时间线内容。
-  const timeline = await page('timeline');
-  const main = sliceRegion(timeline, '<main id="main"', '</main>');
-  assert.ok(main.length > 0, '/timeline 的正文切片为空：选择器 main#main 没命中');
+test('时间线收录每篇正式笔记且不重复，统计与正文一致', async () => {
+  const $ = load(await page('timeline'));
+  const expected = publishedNotes.filter(({ id }) => !DEMO_NOTES.has(id) && !OLD_MS.test(id));
+  const links = $('.timeline-notes__item').toArray().map((item) => $(item).attr('href'));
+  assert.deepEqual(links.sort(), expected.map(({ href }) => href).sort(), '时间线漏收、重复收录或误收了文档');
 
-  const $ = load(main);
-  const entries = $('article.timeline-card').length;
-  const notes = $('.timeline-notes__item').length;
-  assert.equal(entries, 23, `/timeline 渲染了 ${entries} 个阶段，基线是 23 个`);
-  assert.equal(notes, 166, `/timeline 渲染了 ${notes} 条笔记，基线是 166 条`);
-
-  assert.ok(main.includes('呼唤春日的暴风雨'), '/timeline 缺少 ADC 阶段的诗意描述');
-  assert.deepEqual($('.timeline-page__stats dd').map((_, el) => Number($(el).text())).get(), [23, 166, 12, 14]);
+  const entries = $('article.timeline-card');
+  const coursesInTimeline = coursePages.filter((course) =>
+    expected.some(({ href }) => href.startsWith(course.href + '/')));
+  const months = new Set(entries.map((_, el) => $(el).attr('data-period')).get());
+  assert.deepEqual($('.timeline-page__stats dd').map((_, el) => Number($(el).text())).get(),
+    [entries.length, expected.length, coursesInTimeline.length, months.size]);
+  assert.match($('.timeline-card__note').text(), /呼唤春日的暴风雨/);
   const titles = $('.timeline-card__title');
   for (const [name, code] of [['移动通信', 'MC'], ['通信原理与系统', 'CPS'], ['工程项目管理与财务', 'EPM&F']]) {
     const title = titles.filter((_, el) => $(el).text() === `${name} ${code}`).first();
@@ -391,25 +443,22 @@ test('时间线精确基线：23 个阶段、166 条笔记，且跳过 legacy �
   for (const time of $('.timeline-notes time')) {
     assert.equal($(time).text(), date.format(new Date($(time).attr('datetime'))).replace('/', '.'));
   }
-  for (const gone of ['/docs/year3/cps/legacy', '/docs/early/ms', '/docs/notes/']) {
-    assert.ok(!main.includes(gone), `/timeline 仍收录了应排除的 ${gone}`);
-  }
 });
 
-test('近期更新卡片指向课程 README，主卡单独链接最新三篇，书架保留 15 个入口与分类筛选', async () => {
+test('近期更新展示时间线前四组，主卡链接组内最新三篇，书架列出所有课程', async () => {
   const home = await readDist('index.html');
   const $ = load(home);
   const recent = $('[data-home-recent]');
   const timeline = load(await page('timeline'));
   const groups = timeline('article.timeline-card').slice(0, 4);
   assert.equal(recent.find('h2').attr('aria-label'), '近期更新');
-  assert.equal(recent.find('.home-section__link[href="/timeline"]').text(), '全部 166 篇 →');
-  assert.equal(recent.find('.md3-shape-morph, a a, [href*="/legacy"]').length, 0);
+  assert.equal(recent.find('.home-section__link[href="/timeline"]').text(), `全部 ${timeline('.timeline-notes__item').length} 篇 →`);
+  assert.equal(recent.find('.md3-shape-morph, a a, [href^="/docs/year3/cps/legacy/"]').length, 0);
   assert.equal(recent.find('[tabindex], [aria-hidden="true"][href]').length, 0);
   assert.equal(recent.find('article.home-update--lead').length, 1);
-  assert.equal(recent.find('.home-recent__rest > a.home-update').length, 3);
+  assert.equal(recent.find('.home-recent__rest > a.home-update').length, groups.length - 1);
   const updates = recent.find('.home-update');
-  assert.equal(updates.length, 4);
+  assert.equal(updates.length, groups.length);
   for (let i = 0; i < updates.length; i++) {
     const card = updates.eq(i);
     const group = groups.eq(i);
@@ -421,27 +470,29 @@ test('近期更新卡片指向课程 README，主卡单独链接最新三篇，�
     assert.equal(card.find('.home-update__body > h3:first-child').length, 1);
     const course = card.find('.home-update__title > span').toArray().map((span) => $(span).text()).join(' ');
     assert.equal(course, group.find('.timeline-card__title').text());
-    const landing = LANDING_PAGES.find(path => notes.every(note => note.href.startsWith(`/${path}/`)));
-    assert.ok(landing, `${course} 缺少对应的课程首页`);
+    const landing = coursePages.find((page) => notes.every((note) => note.href.startsWith(page.href + '/')));
+    const target = landing?.href ?? notes[0].href;
     if (i > 0) {
-      assert.equal(card.attr('href'), '/' + landing);
+      assert.equal(card.attr('href'), target);
       assert.equal(card.find('.home-update__more').text(), notes.length + ' 篇笔记 →');
       assert.equal(card.find('.home-update__stage').text(), group.find('.timeline-card__stage').text());
       continue;
     }
-    assert.equal(card.find('.media-card__cover[aria-hidden="true"]').length, 1);
-    assert.equal(card.find('h3 a').attr('href'), '/' + landing);
-    assert.equal(card.find('.home-update__more').text(), '另外 2 篇 →');
-    assert.equal(card.find('a').length, 4, '主卡应只有课程首页和三条讲义链接');
-    assert.equal(card.find('.home-update__stage').text(), 'Lecture 11 - 15 · 呼唤春日的暴风雨 我大哭不止');
+    assert.equal(card.find('h3 a').attr('href'), target);
+    const count = Math.min(3, notes.length);
+    const remaining = notes.length - count;
+    assert.equal(card.find('.home-update__more').text(), remaining ? `另外 ${remaining} 篇 →` : '');
+    assert.equal(card.find('a').length, 1 + count);
+    const stage = [group.find('.timeline-card__stage').text(), group.find('.timeline-card__note span').text()];
+    assert.equal(card.find('.home-update__stage').text(), stage.filter(Boolean).join(' · '));
     const links = card.find('.home-update__notes li > a');
-    assert.equal(links.length, 3);
+    assert.equal(links.length, count);
     for (const [j, { href, title, updated }] of notes.slice(0, 3).entries()) {
       const link = links.eq(j);
       assert.equal(link.attr('href'), href);
       assert.equal(link.find('span').text(), title);
-      const meta = sliceRegion(await page(href), 'class="docs-meta"', '</div>');
-      assert.equal(Date.parse(meta.match(/<time datetime="([^"]+)"/)?.[1]), updated, href);
+      const footer = sliceRegion(await page(href), 'class="docs-article-footer"', '</footer>');
+      assert.equal(Date.parse(footer.match(/<time datetime="([^"]+)"/)?.[1]), updated, href);
       const day = new Date(updated + 8 * 3600_000).toISOString().slice(0, 10);
       assert.equal(link.find('time').attr('datetime'), day);
       assert.equal(link.find('time').text(), day.slice(5).replace('-', '.'));
@@ -450,19 +501,23 @@ test('近期更新卡片指向课程 README，主卡单独链接最新三篇，�
 
   const library = sliceRegion(home, 'id="library"', '</section>');
   assert.match(library, /GlassHomeLibraryFilter/);
-  const cards = [...library.matchAll(/<a\b[^>]*\bdata-home-note="([^"]+)"[^>]*>/g)];
-  assert.equal(cards.length, LANDING_PAGES.length);
-  for (const relative of LANDING_PAGES) {
-    assert.ok(cards.some(([tag, section]) => tag.includes(`href="/${relative}"`) &&
-      tag.includes('home-note') && section === relative.split('/')[1]), `书架缺少 ${relative} 或分区错误`);
+  const cards = $('#library a.home-note[data-home-note]').toArray();
+  assert.deepEqual(cards.map((node) => $(node).attr('href')).sort(), libraryPages.map(({ href }) => href).sort());
+  for (const card of cards) {
+    const href = $(card).attr('href');
+    assert.equal($(card).attr('data-home-note'), href.split('/')[2], `${href} 分区错误`);
+    if (!href.startsWith('/docs/misc/')) {
+      const count = $(card).find('.home-note__stats').text().match(/(\d+) 篇讲义/);
+      assert.equal(Number(count?.[1]), notesFor(href).length, `${href} 书架计数与课程不符`);
+    }
   }
   assert.doesNotMatch(library, /md3-shape-morph/);
 });
 
 test('搜索索引覆盖全站', async () => {
-  const index = JSON.parse(await readDist('search-index.json'));
+  const index = search;
   assert.ok(Array.isArray(index), 'dist/search-index.json 不是数组');
-  assert.ok(index.length >= 220, `搜索索引只有 ${index.length} 条，少于 220 篇文档`);
+  assert.ok(index.length > 0);
 
   const adc = index.find((entry) => entry.id === 'year4/adc/lecture-11.mdx');
   assert.ok(adc, '搜索索引缺少 year4/adc/lecture-11.mdx');

@@ -1,0 +1,105 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="536" viewBox="0 0 720 536" lang="en">
+  <rect width="100%" height="100%" fill="white"/>
+  <g font-family="Times New Roman, Times, serif" stroke-linecap="round" stroke-linejoin="round">
+    <g transform="translate(0 0)">
+    <path d="M133.48 32.78 L61.28 72.41" stroke="#111" stroke-width="1.6" fill="none"/>
+    <path d="M54.27 76.26 L65.2 75.39 L60.87 67.51 Z" stroke="#111" stroke-width="1.2" fill="#111"/>
+    <path d="M73.41 158.91 L50.41 103.33" stroke="#111" stroke-width="1.6" fill="none"/>
+    <path d="M47.35 95.94 L47.02 106.9 L55.33 103.46 Z" stroke="#111" stroke-width="1.2" fill="#111"/>
+    <path d="M166.32 112.25 L63.42 88.04" stroke="#111" stroke-width="1.6" fill="none"/>
+    <path d="M55.63 86.21 L64.33 92.88 L66.39 84.12 Z" stroke="#111" stroke-width="1.2" fill="#111"/>
+    <path d="M173.68 103.81 L151.93 47.52" stroke="#111" stroke-width="1.6" fill="none"/>
+    <path d="M149.05 40.06 L148.45 51.01 L156.85 47.77 Z" stroke="#111" stroke-width="1.2" fill="#111"/>
+    <path d="M250.3 51.32 L165.45 31.91" stroke="#111" stroke-width="1.6" fill="none"/>
+    <path d="M157.65 30.12 L166.39 36.74 L168.4 27.97 Z" stroke="#111" stroke-width="1.2" fill="#111"/>
+    <path d="M167.49 120.78 L97.28 159.4" stroke="#111" stroke-width="1.6" fill="none"/>
+    <path d="M90.27 163.25 L101.2 162.38 L96.86 154.49 Z" stroke="#111" stroke-width="1.2" fill="#111"/>
+    <path d="M225.3 203.35 L99.46 174.86" stroke="#111" stroke-width="1.6" fill="none"/>
+    <path d="M91.65 173.09 L100.41 179.69 L102.4 170.91 Z" stroke="#111" stroke-width="1.2" fill="#111"/>
+    <path d="M252.29 61.05 L195.8 102.07" stroke="#111" stroke-width="1.6" fill="none"/>
+    <path d="M189.33 106.77 L200.06 104.54 L194.78 97.26 Z" stroke="#111" stroke-width="1.2" fill="#111"/>
+    <path d="M295.33 143.2 L199.39 120.14" stroke="#111" stroke-width="1.6" fill="none"/>
+    <path d="M191.61 118.27 L200.28 124.98 L202.39 116.23 Z" stroke="#111" stroke-width="1.2" fill="#111"/>
+    <path d="M301.73 135.22 L271.67 73.76" stroke="#111" stroke-width="1.6" fill="none"/>
+    <path d="M268.15 66.58 L268.5 77.54 L276.59 73.58 Z" stroke="#111" stroke-width="1.2" fill="#111"/>
+    <path d="M297.89 153.81 L253.7 191.68" stroke="#111" stroke-width="1.6" fill="none"/>
+    <path d="M247.63 196.89 L258.15 193.8 L252.29 186.96 Z" stroke="#111" stroke-width="1.2" fill="#111"/>
+    <circle cx="42" cy="83" r="11" fill="#fff" stroke="#333" stroke-width="1.55"/>
+    <circle cx="144" cy="27" r="11" fill="#fff" stroke="#333" stroke-width="1.55"/>
+    <circle cx="78" cy="170" r="11" fill="#fff" stroke="#333" stroke-width="1.55"/>
+    <circle cx="178" cy="115" r="11" fill="#fff" stroke="#333" stroke-width="1.55"/>
+    <circle cx="262" cy="54" r="11" fill="#fff" stroke="#333" stroke-width="1.55"/>
+    <circle cx="237" cy="206" r="11" fill="#fff" stroke="#333" stroke-width="1.55"/>
+    <circle cx="307" cy="146" r="11" fill="#fff" stroke="#333" stroke-width="1.55"/>
+    <text x="48" y="53" font-size="23" fill="#111" font-weight="400" text-anchor="middle">Source</text>
+    <text x="320" y="186" font-size="23" fill="#111" font-weight="400" text-anchor="middle">Sink</text>
+    <text x="175" y="251" font-size="23" fill="#111" font-weight="400" text-anchor="middle">(a) Interest propagation</text>
+    </g>
+    <g transform="translate(360 0)">
+    <path d="M52.52 77.22 L124.72 37.59" stroke="#111" stroke-width="1.6" fill="none"/>
+    <path d="M131.73 33.74 L120.8 34.61 L125.13 42.49 Z" stroke="#111" stroke-width="1.2" fill="#111"/>
+    <path d="M46.59 94.09 L69.59 149.67" stroke="#111" stroke-width="1.6" fill="none"/>
+    <path d="M72.65 157.06 L72.98 146.1 L64.67 149.54 Z" stroke="#111" stroke-width="1.2" fill="#111"/>
+    <path d="M53.68 85.75 L156.58 109.96" stroke="#111" stroke-width="1.6" fill="none"/>
+    <path d="M164.37 111.79 L155.67 105.12 L153.61 113.88 Z" stroke="#111" stroke-width="1.2" fill="#111"/>
+    <path d="M148.32 38.19 L170.07 94.48" stroke="#111" stroke-width="1.6" fill="none"/>
+    <path d="M172.95 101.94 L173.55 90.99 L165.15 94.23 Z" stroke="#111" stroke-width="1.2" fill="#111"/>
+    <path d="M155.7 29.68 L240.55 49.09" stroke="#111" stroke-width="1.6" fill="none"/>
+    <path d="M248.35 50.88 L239.61 44.26 L237.6 53.03 Z" stroke="#111" stroke-width="1.2" fill="#111"/>
+    <path d="M88.51 164.22 L158.72 125.6" stroke="#111" stroke-width="1.6" fill="none"/>
+    <path d="M165.73 121.75 L154.8 122.62 L159.14 130.51 Z" stroke="#111" stroke-width="1.2" fill="#111"/>
+    <path d="M89.7 172.65 L215.54 201.14" stroke="#111" stroke-width="1.6" fill="none"/>
+    <path d="M223.35 202.91 L214.59 196.31 L212.6 205.09 Z" stroke="#111" stroke-width="1.2" fill="#111"/>
+    <path d="M187.71 107.95 L244.2 66.93" stroke="#111" stroke-width="1.6" fill="none"/>
+    <path d="M250.67 62.23 L239.94 64.46 L245.22 71.74 Z" stroke="#111" stroke-width="1.2" fill="#111"/>
+    <path d="M189.67 117.8 L285.61 140.86" stroke="#111" stroke-width="1.6" fill="none"/>
+    <path d="M293.39 142.73 L284.72 136.02 L282.61 144.77 Z" stroke="#111" stroke-width="1.2" fill="#111"/>
+    <path d="M267.27 64.78 L297.33 126.24" stroke="#111" stroke-width="1.6" fill="none"/>
+    <path d="M300.85 133.42 L300.5 122.46 L292.41 126.42 Z" stroke="#111" stroke-width="1.2" fill="#111"/>
+    <path d="M246.11 198.19 L290.3 160.32" stroke="#111" stroke-width="1.6" fill="none"/>
+    <path d="M296.37 155.11 L285.85 158.2 L291.71 165.04 Z" stroke="#111" stroke-width="1.2" fill="#111"/>
+    <circle cx="42" cy="83" r="11" fill="#fff" stroke="#333" stroke-width="1.55"/>
+    <circle cx="144" cy="27" r="11" fill="#fff" stroke="#333" stroke-width="1.55"/>
+    <circle cx="78" cy="170" r="11" fill="#fff" stroke="#333" stroke-width="1.55"/>
+    <circle cx="178" cy="115" r="11" fill="#fff" stroke="#333" stroke-width="1.55"/>
+    <circle cx="262" cy="54" r="11" fill="#fff" stroke="#333" stroke-width="1.55"/>
+    <circle cx="237" cy="206" r="11" fill="#fff" stroke="#333" stroke-width="1.55"/>
+    <circle cx="307" cy="146" r="11" fill="#fff" stroke="#333" stroke-width="1.55"/>
+    <text x="48" y="53" font-size="23" fill="#111" font-weight="400" text-anchor="middle">Source</text>
+    <text x="320" y="186" font-size="23" fill="#111" font-weight="400" text-anchor="middle">Sink</text>
+    <text x="175" y="251" font-size="23" fill="#111" font-weight="400" text-anchor="middle">(b) Gradient setup</text>
+    </g>
+    <g transform="translate(0 270)">
+    <path d="M166.32 112.25 L65.75 88.59" stroke="#111" stroke-width="2.8" fill="none"/>
+    <path d="M55.63 86.21 L66.94 94.88 L69.62 83.49 Z" stroke="#111" stroke-width="1.2" fill="#111"/>
+    <path d="M295.33 143.2 L201.72 120.7" stroke="#111" stroke-width="2.8" fill="none"/>
+    <path d="M191.61 118.27 L202.89 127 L205.62 115.62 Z" stroke="#111" stroke-width="1.2" fill="#111"/>
+    <circle cx="42" cy="83" r="11" fill="#fff" stroke="#333" stroke-width="1.55"/>
+    <circle cx="144" cy="27" r="11" fill="#fff" stroke="#333" stroke-width="1.55"/>
+    <circle cx="78" cy="170" r="11" fill="#fff" stroke="#333" stroke-width="1.55"/>
+    <circle cx="178" cy="115" r="11" fill="#fff" stroke="#333" stroke-width="1.55"/>
+    <circle cx="262" cy="54" r="11" fill="#fff" stroke="#333" stroke-width="1.55"/>
+    <circle cx="237" cy="206" r="11" fill="#fff" stroke="#333" stroke-width="1.55"/>
+    <circle cx="307" cy="146" r="11" fill="#fff" stroke="#333" stroke-width="1.55"/>
+    <text x="48" y="53" font-size="23" fill="#111" font-weight="400" text-anchor="middle">Source</text>
+    <text x="320" y="186" font-size="23" fill="#111" font-weight="400" text-anchor="middle">Sink</text>
+    <text x="175" y="251" font-size="23" fill="#111" font-weight="400" text-anchor="middle">(c) Reinforcement</text>
+    </g>
+    <g transform="translate(360 270)">
+    <path d="M53.68 85.75 L154.25 109.41" stroke="#111" stroke-width="2.8" fill="none"/>
+    <path d="M164.37 111.79 L153.06 103.12 L150.38 114.51 Z" stroke="#111" stroke-width="1.2" fill="#111"/>
+    <path d="M189.67 117.8 L283.28 140.3" stroke="#111" stroke-width="2.8" fill="none"/>
+    <path d="M293.39 142.73 L282.11 134 L279.38 145.38 Z" stroke="#111" stroke-width="1.2" fill="#111"/>
+    <circle cx="42" cy="83" r="11" fill="#fff" stroke="#333" stroke-width="1.55"/>
+    <circle cx="144" cy="27" r="11" fill="#fff" stroke="#333" stroke-width="1.55"/>
+    <circle cx="78" cy="170" r="11" fill="#fff" stroke="#333" stroke-width="1.55"/>
+    <circle cx="178" cy="115" r="11" fill="#fff" stroke="#333" stroke-width="1.55"/>
+    <circle cx="262" cy="54" r="11" fill="#fff" stroke="#333" stroke-width="1.55"/>
+    <circle cx="237" cy="206" r="11" fill="#fff" stroke="#333" stroke-width="1.55"/>
+    <circle cx="307" cy="146" r="11" fill="#fff" stroke="#333" stroke-width="1.55"/>
+    <text x="48" y="53" font-size="23" fill="#111" font-weight="400" text-anchor="middle">Source</text>
+    <text x="320" y="186" font-size="23" fill="#111" font-weight="400" text-anchor="middle">Sink</text>
+    <text x="175" y="251" font-size="23" fill="#111" font-weight="400" text-anchor="middle">(d) Data delivery</text>
+    </g>
+  </g>
+</svg>

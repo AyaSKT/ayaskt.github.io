@@ -23,6 +23,7 @@ type DocInit = {
   courseId?: string;
   legacy?: boolean;
   stub?: boolean;
+  draft?: boolean;
   updatedAt?: Date;
 };
 
@@ -41,6 +42,7 @@ function makeDoc(init: DocInit): HomeLibraryDoc {
       courseId: init.courseId,
       legacy: init.legacy,
       stub: init.stub,
+      draft: init.draft,
       updatedAt: init.updatedAt,
     },
   };
@@ -98,6 +100,23 @@ test('近期更新前四组链接到对应课程首页，最近三篇讲义各�
   for (const count of [0, 1, 2, 3]) {
     assert.deepEqual(recentTimelineCards(entries.slice(0, count), landings), cards.slice(0, count));
   }
+});
+
+test('首页主卡跟随当月最新笔记切换，独立笔记链接到最新一篇，课程仍指向课程首页', () => {
+  const docs = [
+    makeDoc({ id: 'year4/mc/lecture-1.md', courseId: 'mc', updatedAt: new Date('2026-12-01') }),
+    makeDoc({ id: 'notes/x.md', section: 'notes', category: '硬件', updatedAt: new Date('2026-12-02') }),
+    makeDoc({ id: 'notes/y.md', section: 'notes', category: '硬件', updatedAt: new Date('2026-12-03') }),
+    makeDoc({ id: 'notes/z.md', section: 'notes', category: '通信', updatedAt: new Date('2026-12-04') }),
+  ];
+  const cards = () => recentTimelineCards(buildTimeline(docs, {
+    title: '', kicker: '', sections: ['year4', 'notes'], groupOrder: 'latest',
+    groupOverrides: { 'mc::2026-12': { order: 1, noteIds: [docs[0].id] } },
+  }), new Map([['mc', '/docs/year4/mc']]));
+  assert.deepEqual(cards().map(({ href }) => href), ['/docs/notes/z', '/docs/notes/y', '/docs/year4/mc']);
+  docs.push(makeDoc({ id: 'year4/mc/lecture-2.md', courseId: 'mc', updatedAt: new Date('2026-12-05') }));
+  assert.equal(cards()[0].href, '/docs/year4/mc');
+  assert.equal(cards()[0].notes[0].href, '/docs/year4/mc/lecture-2');
 });
 
 test('最近更新只收课程讲义：排除演示分区、legacy / stub、更新日志与落地页', () => {
@@ -168,6 +187,8 @@ test('讲义计数排除落地页、legacy 与 stub，缺 courseId 时按落地�
     makeDoc({ id: 'year3/cps/part-1/b.md', section: 'year3', courseId: 'cps' }),
     makeDoc({ id: 'year3/cps/legacy/c.md', section: 'year3', courseId: 'cps', legacy: true }),
     makeDoc({ id: 'year3/cps/stub.md', section: 'year3', courseId: 'cps', stub: true }),
+    makeDoc({ id: 'year3/cps/part-1/index.mdx', section: 'year3', courseId: 'cps', updatedAt: new Date('2026-04-01') }),
+    makeDoc({ id: 'year3/cps/draft.md', section: 'year3', courseId: 'cps', draft: true }),
     makeDoc({ id: 'year3/dsp/dsp-chapter-2.md', section: 'year3', courseId: 'dsp' }),
     // 迁移早期文档没有 courseId：靠落地页链接前缀认领。
     makeDoc({ id: 'year3/cps/part-1/old.md', section: 'year3', href: '/docs/year3/cps/part-1/old' }),

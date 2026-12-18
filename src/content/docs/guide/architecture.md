@@ -32,13 +32,11 @@ flowchart TD
 
 ## 内容模型与路由
 
-文档 id 来自文件相对路径，但不含扩展名：`notes/linear-algebra.md` 对应 id `notes/linear-algebra`，页面地址是 `/docs/notes/linear-algebra`。改名或移动文件都会改变 id，因此已发布的链接需要在移动时一并更新。路由层用一次 `getCollection` 拿到全部条目，先过滤 `draft: true`，再按 `section`、`category`、`order`、`title` 依次比较，得到侧边栏与上下篇的稳定顺序。
+文档 id 保留相对路径和扩展名。例如 `notes/linear-algebra.md` 对应页面 `/docs/notes/linear-algebra`。改名或移动文件后，需要检查正文里的链接。
 
-这套排序规则解释了三条写作约定：
+`getLibrary()` 读取已发布的文件，按学年和课程目录生成课纲。旧站的短标题、分组和外链作为预设保留。新增课程可以直接放入第一篇讲义，构建时会生成课程首页。需要自定义介绍时再添加 `index.md` 或 `index.mdx`。
 
-- `section` 只能是 `guide`、`notes`、`syntax` 三者之一，它决定文档出现在哪个导航分区；
-- 同一 `category` 下的 `order` 应当连续，否则侧边栏会出现空档或并列；
-- `title` 是最后一级比较键，同一分类内两篇 `order` 相同时，标题的字典序决定先后。
+课程目录和首页卡片共用课纲。时间线按上海时间归档，首页近期更新取时间线前四组。独立笔记在 `notes/` 下按分类汇总，默认分类取首层主题文件夹名。草稿不会进入这些页面或搜索结果。
 
 ## 动态主题切换的时序
 

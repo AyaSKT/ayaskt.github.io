@@ -1,0 +1,47 @@
+:root {
+  --md-sys-typescale-font-plain: system-ui, "PingFang SC", "Microsoft YaHei", sans-serif;
+  --md-sys-typescale-font-editorial: "Noto Serif SC", "Songti SC", "SimSun", serif;
+  --md-sys-typescale-font-mono: var(--vscode-editor-font-family, monospace);
+  font-size: 15px;
+  scroll-padding-top: 62px;
+  overflow-anchor: none;
+}
+body { padding: 0; background: var(--md-sys-color-surface); color: var(--md-sys-color-on-surface); }
+#bar {
+  position: sticky; inset-block-start: 0; z-index: 40; display: flex; flex-wrap: wrap;
+  align-items: center; gap: 4px; padding: 10px 12px; font: 500 12px/1.4 var(--md-sys-typescale-font-plain);
+  background: var(--md-sys-color-surface);
+}
+#bar button {
+  padding: 6px 10px; border-radius: 18px; background: none; border: none;
+  color: var(--md-sys-color-on-surface-variant);
+}
+#follow { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+#follow[aria-pressed="true"] .break, #follow[aria-pressed="false"] .chain { display: none; }
+@media (max-width: 365px) {
+  #bar { padding: 8px 6px; gap: 2px; }
+  #bar button { padding-inline: 7px; }
+  #follow svg { display: none; }
+}
+#bar button:hover { background: var(--md-sys-color-surface-container-high); }
+#bar [aria-pressed="true"], #bar #insert {
+  background: var(--md-sys-color-primary-container); color: var(--md-sys-color-on-primary-container);
+}
+#status { flex: auto; padding-inline-start: 6px; color: var(--md-sys-color-on-surface-variant); }
+#status::before { display: inline-block; content: ""; width: 6px; height: 6px; margin: 0 7px 2px 0; background: var(--md-sys-color-primary); border-radius: 50%; }
+#problem, .diagram-error { color: var(--md-sys-color-error); padding: 10px 20px; font-size: .9rem; overflow-wrap: anywhere; white-space: pre-wrap; }
+.md3-prose { max-width: 820px; margin: auto; padding: 1.1rem clamp(16px, 5vw, 48px) 36vh; }
+#title { font: 650 clamp(1.6rem, 5vw, 2.35rem)/1.32 var(--md-sys-typescale-font-plain); margin-bottom: 1.4rem; }
+#source { margin-top: 1.8em; font-size: .88rem; color: var(--md-sys-color-on-surface-variant); }
+#source summary { cursor: pointer; }
+#source pre { white-space: pre-wrap; margin-top: .65em; overflow-wrap: anywhere; }
+#content :where(p, li) { hanging-punctuation: none; }
+#content [data-mindmap-export], #content [data-mindmap-menu] { display:none; }
+.md3-mindmap__svg { --markmap-text-color: var(--md-sys-color-on-surface); }
+.md3-mermaid-viewport svg { max-width: 100%; height: auto; }
+#content .katex-error { color: var(--md-sys-color-error) !important; }
+#content img { max-inline-size: 100%; }
+#content img:not([src]) { padding: .5em; color: var(--md-sys-color-on-surface-variant); }
+#content [data-copied] { color: var(--md-sys-color-tertiary); }
+#content .docs-prose-body:empty { display:none; }
+[hidden] { display: none !important; }

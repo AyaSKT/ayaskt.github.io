@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="359" viewBox="0 0 720 359" lang="en">
+  <rect width="100%" height="100%" fill="white"/>
+  <g font-family="Arial, Helvetica, sans-serif" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M118.31 81.57 L195.98 144.72" stroke="#111" stroke-width="1.6" fill="none"/>
+    <path d="M202.81 150.28 L197.4 139.5 L191.15 147.18 Z" stroke="#111" stroke-width="1.2" fill="#111"/>
+    <circle cx="109" cy="74" r="12" fill="#fff" stroke="#111" stroke-width="1.6"/>
+    <path d="M222.22 65.97 L217.68 135.26" stroke="#111" stroke-width="1.6" fill="none"/>
+    <path d="M217.11 144.04 L222.77 133.38 L212.89 132.74 Z" stroke="#111" stroke-width="1.2" fill="#111"/>
+    <circle cx="223" cy="54" r="12" fill="#fff" stroke="#111" stroke-width="1.6"/>
+    <path d="M151.03 233.09 L198.73 180.17" stroke="#111" stroke-width="1.6" fill="none"/>
+    <path d="M204.62 173.63 L193.58 178.49 L200.93 185.11 Z" stroke="#111" stroke-width="1.2" fill="#111"/>
+    <circle cx="143" cy="242" r="12" fill="#fff" stroke="#111" stroke-width="1.6"/>
+    <path d="M381.55 32.73 L453.33 71.69" stroke="#111" stroke-width="1.6" fill="none"/>
+    <path d="M461.06 75.89 L453.75 66.29 L449.03 74.99 Z" stroke="#111" stroke-width="1.2" fill="#111"/>
+    <circle cx="371" cy="27" r="12" fill="#fff" stroke="#111" stroke-width="1.6"/>
+    <path d="M475.19 32 L475.6 58.2" stroke="#111" stroke-width="1.6" fill="none"/>
+    <path d="M475.73 67 L480.51 55.93 L470.61 56.08 Z" stroke="#111" stroke-width="1.2" fill="#111"/>
+    <circle cx="475" cy="20" r="12" fill="#fff" stroke="#111" stroke-width="1.6"/>
+    <path d="M559.64 35.06 L498.27 70.97" stroke="#111" stroke-width="1.6" fill="none"/>
+    <path d="M490.67 75.41 L502.67 74.13 L497.67 65.59 Z" stroke="#111" stroke-width="1.2" fill="#111"/>
+    <circle cx="570" cy="29" r="12" fill="#fff" stroke="#111" stroke-width="1.6"/>
+    <path d="M568.69 116.98 L500.31 92.65" stroke="#111" stroke-width="1.6" fill="none"/>
+    <path d="M492.02 89.7 L500.72 98.05 L504.04 88.72 Z" stroke="#111" stroke-width="1.2" fill="#111"/>
+    <circle cx="580" cy="121" r="12" fill="#fff" stroke="#111" stroke-width="1.6"/>
+    <path d="M378.73 316.63 L452.92 279.54" stroke="#111" stroke-width="1.6" fill="none"/>
+    <path d="M460.79 275.6 L448.74 276.09 L453.17 284.95 Z" stroke="#111" stroke-width="1.2" fill="#111"/>
+    <circle cx="368" cy="322" r="12" fill="#fff" stroke="#111" stroke-width="1.6"/>
+    <path d="M478.48 325.01 L477.12 293.78" stroke="#111" stroke-width="1.6" fill="none"/>
+    <path d="M476.74 284.98 L472.27 296.19 L482.16 295.76 Z" stroke="#111" stroke-width="1.2" fill="#111"/>
+    <circle cx="479" cy="337" r="12" fill="#fff" stroke="#111" stroke-width="1.6"/>
+    <path d="M581.53 327.13 L498.51 280.61" stroke="#111" stroke-width="1.6" fill="none"/>
+    <path d="M490.83 276.31 L498.01 286.01 L502.85 277.37 Z" stroke="#111" stroke-width="1.2" fill="#111"/>
+    <circle cx="592" cy="333" r="12" fill="#fff" stroke="#111" stroke-width="1.6"/>
+    <path d="M549.85 221.4 L497.82 254.23" stroke="#111" stroke-width="1.6" fill="none"/>
+    <path d="M490.38 258.93 L502.32 257.25 L497.04 248.87 Z" stroke="#111" stroke-width="1.2" fill="#111"/>
+    <circle cx="560" cy="215" r="12" fill="#fff" stroke="#111" stroke-width="1.6"/>
+    <path d="M288 26.99 L244.05 45.25" stroke="#111" stroke-width="1.6" fill="none"/>
+    <path d="M235.93 48.63 L247.99 48.98 L244.19 39.83 Z" stroke="#111" stroke-width="1.2" fill="#111"/>
+    <circle cx="300" cy="22" r="12" fill="#fff" stroke="#111" stroke-width="1.7"/>
+    <path d="M200 161 L73.4 161" stroke="#111" stroke-width="3.2" fill="none" stroke-dasharray="10 8"/>
+    <path d="M63 161 L76 166.85 L76 155.15 Z" stroke="#111" stroke-width="1.2" fill="#111"/>
+    <path d="M460.66 88.54 L246.11 152.08" stroke="#111" stroke-width="3.2" fill="none" stroke-dasharray="10 8"/>
+    <path d="M236.14 155.04 L250.26 156.95 L246.94 145.74 Z" stroke="#111" stroke-width="1.2" fill="#111"/>
+    <path d="M461.2 261.91 L245.04 172.95" stroke="#111" stroke-width="3.2" fill="none" stroke-dasharray="10 8"/>
+    <path d="M235.42 168.99 L245.22 179.35 L249.67 168.53 Z" stroke="#111" stroke-width="1.2" fill="#111"/>
+    <circle cx="216" cy="161" r="14" fill="#111" stroke="#111" stroke-width="1.7"/>
+    <circle cx="476" cy="84" r="14" fill="#111" stroke="#111" stroke-width="1.7"/>
+    <circle cx="476" cy="268" r="14" fill="#111" stroke="#111" stroke-width="1.7"/>
+    <rect x="24" y="143" width="36" height="36" rx="0" fill="#fff" stroke="#111" stroke-width="1.6"/>
+    <text x="41" y="126" font-size="24" fill="#111" font-weight="400" text-anchor="middle">Sink</text>
+    <circle cx="34" cy="301" r="11" fill="#fff" stroke="#111" stroke-width="1.7"/>
+    <text x="58" y="308" font-size="21" fill="#111" font-weight="400" text-anchor="start">Cluster member</text>
+    <circle cx="34" cy="338" r="11" fill="#111" stroke="#111" stroke-width="1.7"/>
+    <text x="58" y="345" font-size="21" fill="#111" font-weight="400" text-anchor="start">Cluster head</text>
+    <path d="M667.44 98.49 L604.02 114.82" stroke="#111" stroke-width="1.6" fill="none"/>
+    <path d="M595.49 117.01 L607.38 119.06 L604.91 109.48 Z" stroke="#111" stroke-width="1.2" fill="#111"/>
+    <circle cx="681" cy="95" r="12" fill="#fff" stroke="#111" stroke-width="1.7"/>
+    <path d="M660.4 159.9 L602.32 131.8" stroke="#111" stroke-width="1.6" fill="none"/>
+    <path d="M594.4 127.97 L602.15 137.22 L606.46 128.3 Z" stroke="#111" stroke-width="1.2" fill="#111"/>
+    <circle cx="673" cy="166" r="12" fill="#fff" stroke="#111" stroke-width="1.7"/>
+  </g>
+</svg>

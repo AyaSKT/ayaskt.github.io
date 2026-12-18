@@ -72,6 +72,52 @@ test('子节点已有 slot="translation" 时跳过 translation 属性防重复',
   assert.ok(!text.includes('属性译文'));
 });
 
+test('课程首页从独立配图和第一张歌词卡提取题记，专辑图与示例不参与', () => {
+  const body = [
+    "import album from './album.jpg';",
+    '',
+    '```mdx',
+    '![示例](./example.jpg)',
+    '<CourseIndex hideCover={false} />',
+    '```',
+    '',
+    '<LyricCard title="题记" albumCover={album}>',
+    '  <LyricLine original="原文" translation="第一句，" />',
+    '  <LyricLine translation="旧译文"><span slot="translation">第二句。</span></LyricLine>',
+    '</LyricCard>',
+    '',
+    '<CourseIndex hideCover groups={[]} />',
+    '',
+    '行内 ![小图](./inline.png)',
+    '',
+    '![远程图片](https://example.com/remote.jpg)',
+    '',
+    '![配图](./attachments/index/cover.jpg)',
+    '',
+    '![另一张图](./attachments/index/other.jpg)',
+  ].join('\n');
+  const result = extractDocText(body, 'year4/example/index.mdx');
+  assert.deepEqual(result.artwork, {
+    cover: './attachments/index/cover.jpg', coverAlt: '配图', note: '第一句，第二句。', hideCover: true,
+  });
+  assert.equal(result.inlineIndex, true);
+  assert.doesNotMatch(result.text, /album\.jpg|cover\.jpg|旧译文/);
+  assert.equal(extractDocText(body, 'year4/example/lecture.mdx').artwork, undefined);
+});
+
+test('首页题记无译文时保留原文基字，缺少配图或歌词时不生成替代封面', () => {
+  const card = '<LyricCard albumCover={album}>\n  <LyricLine original="青空(あおぞら)" />\n</LyricCard>';
+  const image = '![天空](./sky.jpg)';
+  const read = (body: string) => extractDocText(body, 'index.mdx').artwork;
+  assert.equal(read(card), undefined);
+  assert.equal(read(image), undefined);
+  assert.equal(read(card.replace('"青空(あおぞら)"', '{expression}') + '\n\n' + image), undefined);
+  const pair = [card, image].join('\n\n');
+  assert.equal(read(pair)?.note, '青空');
+  assert.equal(read(pair + '\n\n<CourseIndex hideCover={true} />')?.hideCover, true);
+  assert.equal(read(pair + '\n\n<CourseIndex hideCover={false} />')?.hideCover, false);
+});
+
 test('空白 MDX 返回空串，不跌落正则兜底泄漏源码', () => {
   const text = mdx([
     "import Layout from '../layouts/Demo.astro';",

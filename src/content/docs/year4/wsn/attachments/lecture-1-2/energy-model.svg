@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1490" height="411" viewBox="0 0 1490 411" font-family="Times New Roman, Times, serif" fill="#111">
+  <rect width="100%" height="100%" fill="white"/>
+  <g fill="none" stroke="#111" stroke-width="1.8">
+    <rect x="11" y="11" width="724" height="337" stroke-dasharray="12 8"/>
+    <rect x="874" y="11" width="605" height="337" stroke-dasharray="12 8"/>
+    <rect x="165" y="78" width="488" height="242"/>
+    <rect x="969" y="78" width="304" height="242"/>
+    <rect x="21" y="143" width="138" height="53"/>
+    <rect x="1334" y="143" width="138" height="53"/>
+    <rect x="209" y="134" width="182" height="118"/>
+    <rect x="452" y="134" width="165" height="118"/>
+    <rect x="1021" y="134" width="199" height="118"/>
+    <path d="M617 193H695V130M923 130V193M735 294H874"/>
+  </g>
+    <path fill="none" stroke="#111" stroke-width="1.9" d="M26 211h183"/>
+    <path d="M209 211l-20 -5 5 5 -5 5Z"/>
+    <path fill="none" stroke="#111" stroke-width="1.9" d="M391 193h61"/>
+    <path d="M452 193l-20 -5 5 5 -5 5Z"/>
+    <path fill="none" stroke="#111" stroke-width="1.9" d="M923 193h98"/>
+    <path d="M1021 193l-20 -5 5 5 -5 5Z"/>
+    <path fill="none" stroke="#111" stroke-width="1.9" d="M1220 211h245"/>
+    <path d="M1465 211l-20 -5 5 5 -5 5Z"/>
+  <path d="M677 105h36l-18 36ZM905 105h36l-18 36ZM735 294l32 -8 -8 8 8 8ZM874 294l-32 -8 8 8 -8 8Z"/>
+  <g text-anchor="middle" font-style="italic">
+    <text x="409" y="56" font-size="34">E<tspan dy="6" font-size="22">tx</tspan><tspan dy="-6" dx="8">(k, d)</tspan></text>
+    <text x="1121" y="56" font-size="34">E<tspan dy="6" font-size="22">rx</tspan><tspan dy="-6" dx="8">(k)</tspan></text>
+    <text x="300" y="113" font-size="30">E<tspan dy="6" font-size="22">tx_elec</tspan><tspan dy="-6" dx="8">(k)</tspan></text>
+    <text x="534" y="113" font-size="30">E<tspan dy="6" font-size="22">tx_amp</tspan><tspan dy="-6" dx="8">(k, d)</tspan></text>
+    <text x="1121" y="113" font-size="30">E<tspan dy="6" font-size="22">rx_elec</tspan><tspan dy="-6" dx="8">(k)</tspan></text>
+    <text x="90" y="178" font-size="23">k-bit packet</text>
+    <text x="1403" y="178" font-size="23">k-bit packet</text>
+    <text x="300" y="184" font-size="30">Transmit</text>
+    <text x="300" y="224" font-size="30">Electronics</text>
+    <text x="534" y="184" font-size="30">TX</text>
+    <text x="534" y="224" font-size="30">Amplifier</text>
+    <text x="1121" y="184" font-size="30">Receive</text>
+    <text x="1121" y="224" font-size="30">Electronics</text>
+    <text x="300" y="293" font-size="33">E<tspan dy="6" font-size="22">elec</tspan><tspan dy="-6" dx="8">k</tspan></text>
+    <text x="534" y="293" font-size="33">ε<tspan dy="6" font-size="22">amp</tspan><tspan dy="-6" dx="8">k d</tspan><tspan dx="2" dy="-15" font-size="22">n</tspan></text>
+    <text x="1121" y="293" font-size="33">E<tspan dy="6" font-size="22">elec</tspan><tspan dy="-6" dx="8">k</tspan></text>
+    <text x="805" y="275" font-size="41">d</text>
+    <text x="373" y="396" font-size="39">Transmitter</text>
+    <text x="1177" y="396" font-size="39">Receiver</text>
+  </g>
+</svg>

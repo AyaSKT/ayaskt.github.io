@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="152" viewBox="0 0 720 152" lang="en">
+  <rect width="100%" height="100%" fill="white"/>
+  <g font-family="Times New Roman, Times, serif" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="34" cy="73" r="28" fill="#fff" stroke="#111" stroke-width="1.7"/>
+    <text x="34" y="80.35" font-size="21" fill="#111" font-weight="400" text-anchor="middle">0</text>
+    <circle cx="164" cy="73" r="28" fill="#fff" stroke="#111" stroke-width="1.7"/>
+    <text x="164" y="80.35" font-size="21" fill="#111" font-weight="400" text-anchor="middle">1</text>
+    <circle cx="294" cy="73" r="28" fill="#fff" stroke="#111" stroke-width="1.7"/>
+    <text x="294" y="80.35" font-size="21" fill="#111" font-weight="400" text-anchor="middle">2</text>
+    <text x="435" y="81" font-size="27" fill="#111" font-weight="400" text-anchor="middle">······</text>
+    <circle cx="559" cy="73" r="28" fill="#fff" stroke="#111" stroke-width="1.7"/>
+    <text x="559" y="80.35" font-size="21" fill="#111" font-weight="400" text-anchor="middle">N − 1</text>
+    <circle cx="679" cy="73" r="28" fill="#fff" stroke="#111" stroke-width="1.7"/>
+    <text x="679" y="80.35" font-size="21" fill="#111" font-weight="400" text-anchor="middle">N</text>
+    <g font-style="italic">
+    <path d="M55 51 Q99 9 143 51" stroke="#111" stroke-width="1.7" fill="none"/>
+    <path d="M134 43 L138.22 46.75" stroke="#111" stroke-width="1.5" fill="none"/>
+    <path d="M143 51 L139.41 42.99 L134.63 48.38 Z" stroke="#111" stroke-width="1.2" fill="#111"/>
+    <text x="99" y="22" font-size="24" fill="#111" font-weight="400" text-anchor="middle">λ</text>
+    <path d="M143 95 Q99 137 55 95" stroke="#111" stroke-width="1.7" fill="none"/>
+    <path d="M64 103 L59.78 99.25" stroke="#111" stroke-width="1.5" fill="none"/>
+    <path d="M55 95 L58.59 103.01 L63.37 97.62 Z" stroke="#111" stroke-width="1.2" fill="#111"/>
+    <text x="99" y="141" font-size="24" fill="#111" font-weight="400" text-anchor="middle">μ</text>
+    <path d="M185 51 Q229 9 273 51" stroke="#111" stroke-width="1.7" fill="none"/>
+    <path d="M264 43 L268.22 46.75" stroke="#111" stroke-width="1.5" fill="none"/>
+    <path d="M273 51 L269.41 42.99 L264.63 48.38 Z" stroke="#111" stroke-width="1.2" fill="#111"/>
+    <text x="229" y="22" font-size="24" fill="#111" font-weight="400" text-anchor="middle">λ</text>
+    <path d="M273 95 Q229 137 185 95" stroke="#111" stroke-width="1.7" fill="none"/>
+    <path d="M194 103 L189.78 99.25" stroke="#111" stroke-width="1.5" fill="none"/>
+    <path d="M185 95 L188.59 103.01 L193.37 97.62 Z" stroke="#111" stroke-width="1.2" fill="#111"/>
+    <text x="229" y="141" font-size="24" fill="#111" font-weight="400" text-anchor="middle">μ</text>
+    <path d="M315 51 Q367.5 9 420 51" stroke="#111" stroke-width="1.7" fill="none"/>
+    <path d="M411 43 L415.22 46.75" stroke="#111" stroke-width="1.5" fill="none"/>
+    <path d="M420 51 L416.41 42.99 L411.63 48.38 Z" stroke="#111" stroke-width="1.2" fill="#111"/>
+    <text x="367.5" y="22" font-size="24" fill="#111" font-weight="400" text-anchor="middle">λ</text>
+    <path d="M420 95 Q367.5 137 315 95" stroke="#111" stroke-width="1.7" fill="none"/>
+    <path d="M324 103 L319.78 99.25" stroke="#111" stroke-width="1.5" fill="none"/>
+    <path d="M315 95 L318.59 103.01 L323.37 97.62 Z" stroke="#111" stroke-width="1.2" fill="#111"/>
+    <text x="367.5" y="141" font-size="24" fill="#111" font-weight="400" text-anchor="middle">μ</text>
+    <path d="M450 51 Q494 9 538 51" stroke="#111" stroke-width="1.7" fill="none"/>
+    <path d="M529 43 L533.22 46.75" stroke="#111" stroke-width="1.5" fill="none"/>
+    <path d="M538 51 L534.41 42.99 L529.63 48.38 Z" stroke="#111" stroke-width="1.2" fill="#111"/>
+    <text x="494" y="22" font-size="24" fill="#111" font-weight="400" text-anchor="middle">λ</text>
+    <path d="M538 95 Q494 137 450 95" stroke="#111" stroke-width="1.7" fill="none"/>
+    <path d="M459 103 L454.78 99.25" stroke="#111" stroke-width="1.5" fill="none"/>
+    <path d="M450 95 L453.59 103.01 L458.37 97.62 Z" stroke="#111" stroke-width="1.2" fill="#111"/>
+    <text x="494" y="141" font-size="24" fill="#111" font-weight="400" text-anchor="middle">μ</text>
+    <path d="M580 51 Q619 9 658 51" stroke="#111" stroke-width="1.7" fill="none"/>
+    <path d="M649 43 L653.22 46.75" stroke="#111" stroke-width="1.5" fill="none"/>
+    <path d="M658 51 L654.41 42.99 L649.63 48.38 Z" stroke="#111" stroke-width="1.2" fill="#111"/>
+    <text x="619" y="22" font-size="24" fill="#111" font-weight="400" text-anchor="middle">λ</text>
+    <path d="M658 95 Q619 137 580 95" stroke="#111" stroke-width="1.7" fill="none"/>
+    <path d="M589 103 L584.78 99.25" stroke="#111" stroke-width="1.5" fill="none"/>
+    <path d="M580 95 L583.59 103.01 L588.37 97.62 Z" stroke="#111" stroke-width="1.2" fill="#111"/>
+    <text x="619" y="141" font-size="24" fill="#111" font-weight="400" text-anchor="middle">μ</text>
+    </g>
+  </g>
+</svg>

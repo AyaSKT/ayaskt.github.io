@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="328" viewBox="0 0 760 328" font-family="Calibri, Carlito, Arial, sans-serif" font-size="36" fill="#1b2a41" text-anchor="middle">
+  <defs>
+    <marker id="arrow" viewBox="0 0 24 20" refX="24" refY="10" markerWidth="24" markerHeight="20" markerUnits="userSpaceOnUse" orient="auto">
+      <path d="M0 0 24 10 0 20 5 10Z" fill="#f4a259"/>
+    </marker>
+  </defs>
+  <rect width="760" height="328" fill="white"/>
+  <path d="M186 112H632" fill="none" stroke="#7d8e99" stroke-width="3" stroke-dasharray="12 9"/>
+  <text x="254" y="94" fill="#324a5f">array normal</text>
+  <g fill="none" stroke="#f4a259" stroke-width="4" marker-end="url(#arrow)">
+    <path d="M77 240 610 44.09"/>
+    <path d="M77 240 610 117.07"/>
+    <path d="M77 240 610 190.06"/>
+  </g>
+  <path d="M487 112a145 145 0 0 0 3.71 32.59" stroke="#e4572e" stroke-width="4" fill="none"/>
+  <text x="439" y="150" font-weight="bold" font-style="italic" fill="#e4572e" font-size="45">θ</text>
+  <circle cx="77" cy="240" r="43"/>
+  <text x="78" y="317">Beacon</text>
+  <g fill="#0e7c7b">
+    <rect x="616" y="7" width="32" height="58"/>
+    <rect x="616" y="83" width="32" height="58"/>
+    <rect x="616" y="159" width="32" height="58"/>
+  </g>
+  <text x="625" y="268">antenna array</text>
+</svg>

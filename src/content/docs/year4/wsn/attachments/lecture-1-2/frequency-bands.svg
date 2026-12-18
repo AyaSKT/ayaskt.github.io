@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="278" viewBox="0 0 720 278" lang="en">
+  <rect width="100%" height="100%" fill="white"/>
+  <g font-family="Times New Roman, Times, serif" stroke-linecap="round" stroke-linejoin="round">
+    <g transform="translate(0 0)">
+    <text x="12" y="26" font-size="20" fill="#111" font-weight="650" text-anchor="start">Frequency band</text>
+    <text x="342" y="26" font-size="20" fill="#111" font-weight="650" text-anchor="end">Center frequency</text>
+    <path d="M12 36 L342 36" stroke="#111" stroke-width="1.6" fill="none"/>
+    <text x="12" y="69" font-size="20" fill="#111" font-weight="400" text-anchor="start">6765–6795 kHz</text>
+    <text x="342" y="69" font-size="20" fill="#111" font-weight="400" text-anchor="end">6780 kHz</text>
+    <text x="12" y="108" font-size="20" fill="#111" font-weight="400" text-anchor="start">13 553–13 567 kHz</text>
+    <text x="342" y="108" font-size="20" fill="#111" font-weight="400" text-anchor="end">13 560 kHz</text>
+    <text x="12" y="147" font-size="20" fill="#111" font-weight="400" text-anchor="start">26 957–27 283 kHz</text>
+    <text x="342" y="147" font-size="20" fill="#111" font-weight="400" text-anchor="end">27 120 kHz</text>
+    <text x="12" y="186" font-size="20" fill="#111" font-weight="400" text-anchor="start">40.66–40.70 MHz</text>
+    <text x="342" y="186" font-size="20" fill="#111" font-weight="400" text-anchor="end">40.68 MHz</text>
+    <text x="12" y="225" font-size="20" fill="#111" font-weight="400" text-anchor="start">433.05–434.79 MHz</text>
+    <text x="342" y="225" font-size="20" fill="#111" font-weight="400" text-anchor="end">433.92 MHz</text>
+    <text x="12" y="264" font-size="20" fill="#111" font-weight="400" text-anchor="start">902–928 MHz</text>
+    <text x="342" y="264" font-size="20" fill="#111" font-weight="400" text-anchor="end">915 MHz</text>
+    </g>
+    <g transform="translate(367 0)">
+    <text x="12" y="26" font-size="20" fill="#111" font-weight="650" text-anchor="start">Frequency band</text>
+    <text x="342" y="26" font-size="20" fill="#111" font-weight="650" text-anchor="end">Center frequency</text>
+    <path d="M12 36 L342 36" stroke="#111" stroke-width="1.6" fill="none"/>
+    <text x="12" y="69" font-size="20" fill="#111" font-weight="400" text-anchor="start">2400–2500 MHz</text>
+    <text x="342" y="69" font-size="20" fill="#111" font-weight="400" text-anchor="end">2450 MHz</text>
+    <text x="12" y="108" font-size="20" fill="#111" font-weight="400" text-anchor="start">5725–5875 MHz</text>
+    <text x="342" y="108" font-size="20" fill="#111" font-weight="400" text-anchor="end">5800 MHz</text>
+    <text x="12" y="147" font-size="20" fill="#111" font-weight="400" text-anchor="start">24–24.25 GHz</text>
+    <text x="342" y="147" font-size="20" fill="#111" font-weight="400" text-anchor="end">24.125 GHz</text>
+    <text x="12" y="186" font-size="20" fill="#111" font-weight="400" text-anchor="start">61–61.5 GHz</text>
+    <text x="342" y="186" font-size="20" fill="#111" font-weight="400" text-anchor="end">61.25 GHz</text>
+    <text x="12" y="225" font-size="20" fill="#111" font-weight="400" text-anchor="start">122–123 GHz</text>
+    <text x="342" y="225" font-size="20" fill="#111" font-weight="400" text-anchor="end">122.5 GHz</text>
+    <text x="12" y="264" font-size="20" fill="#111" font-weight="400" text-anchor="start">244–246 GHz</text>
+    <text x="342" y="264" font-size="20" fill="#111" font-weight="400" text-anchor="end">245 GHz</text>
+    </g>
+  </g>
+</svg>

@@ -9,6 +9,7 @@ import { unified } from 'unified';
 import { SKIP, visit } from 'unist-util-visit';
 import remarkAlerts from '../plugins/remark-alerts';
 import remarkCodeMeta, { getMindMapTitle } from '../plugins/remark-code-meta';
+import { takeDocTitle } from '../plugins/remark-doc-title';
 import remarkHeadingIds from '../plugins/remark-heading-ids';
 import remarkVitepressSyntax from '../plugins/remark-vitepress-syntax';
 import { rubyBaseText } from './lyrics';
@@ -132,16 +133,15 @@ function attrString(node: MdxJsxNode, name: string): string | undefined {
  * 译文已经写成 `slot="translation"` 的子元素时，props 再取一次会重复计入。
  * 单独成块的 `<LyricLine>` 会把行内子元素包进段落，所以要往下逐层找。
  */
-function hasTranslationSlot(node: MdxJsxNode): boolean {
+function translationSlot(node: MdxJsxNode): MdxJsxNode | undefined {
   const pending: unknown[] = [...node.children];
   while (pending.length) {
     const child = pending.pop();
     if (!child || typeof child !== 'object') continue;
-    if (isMdxJsxElement(child) && attrString(child, 'slot') === 'translation') return true;
+    if (isMdxJsxElement(child) && attrString(child, 'slot') === 'translation') return child;
     const nested = (child as { children?: unknown }).children;
     if (Array.isArray(nested)) pending.push(...nested);
   }
-  return false;
 }
 
 /** 白名单属性文本：前后补空格防黏连，忽略空值与表达式属性。 */
@@ -150,7 +150,7 @@ function collectJsxText(node: MdxJsxNode): string {
   if (!name) return '';
   const props: readonly string[] | undefined = searchableProps[name];
   if (!props?.length) return '';
-  const skipTranslation = name === 'LyricLine' && hasTranslationSlot(node);
+  const skipTranslation = name === 'LyricLine' && translationSlot(node);
   const parts: string[] = [];
   for (const prop of props) {
     if (skipTranslation && prop === 'translation') continue;
@@ -165,7 +165,7 @@ function collectJsxText(node: MdxJsxNode): string {
 }
 
 /** 结构化取文本：ESM 与表达式整段丢弃，JSX 只取白名单属性与 children，公式取原始 value。 */
-function collectAstText(tree: Root | Heading): string {
+function collectAstText(tree: Root | Heading | MdxJsxNode): string {
   const parts: string[] = [];
   visit(tree, (node) => {
     const current = node as unknown as PlainNode;
@@ -234,6 +234,41 @@ function finalize(text: string): string {
     .trim();
 }
 
+function topLevelComponent(tree: Root, name: string) {
+  return tree.children.find((node): node is MdxJsxFlowElement =>
+    node.type === 'mdxJsxFlowElement' && node.name === name);
+}
+
+/** 首页独立配图和题记成对使用。专辑图、代码示例和段落里的插图都不充当课程封面。 */
+function courseArtwork(tree: Root, index?: MdxJsxNode) {
+  const card = topLevelComponent(tree, 'LyricCard');
+  if (!card) return;
+  const image = tree.children
+    .flatMap(node => node.type === 'paragraph' && node.children.length === 1 ? node.children : [])
+    .find(node => node.type === 'image' && !/^(?:[a-z]+:|\/\/|#)/i.test(node.url));
+  if (image?.type !== 'image') return;
+
+  const translations: string[] = [];
+  const originals: string[] = [];
+  visit(card, node => {
+    if (!isMdxJsxElement(node) || node.name !== 'LyricLine') return;
+    const slot = translationSlot(node);
+    const translation = slot ? finalize(collectAstText(slot)) : attrString(node, 'translation')?.trim();
+    const original = attrString(node, 'original')?.trim();
+    if (translation) translations.push(translation);
+    if (original) originals.push(rubyBaseText(original));
+  });
+  const lines = translations.length ? translations : originals;
+  if (!lines.length) return;
+  const hide = index?.attributes.find(attr => attr.type === 'mdxJsxAttribute' && attr.name === 'hideCover')?.value;
+  return {
+    cover: image.url,
+    coverAlt: image.alt?.trim() ?? '',
+    note: finalize(lines.slice(0, 2).join(' ')).replace(/([，。！？]) /g, '$1'),
+    hideCover: hide === null || (typeof hide === 'object' && hide.value.trim() === 'true'),
+  };
+}
+
 /** 兜底：解析失败时用正则去 frontmatter、围栏、标签与标记，永远返回字符串。 */
 function regexFallback(rawBody: string, sourcePath: string): string {
   const source = sourcePath.split(/[?#]/)[0] ?? '';
@@ -267,7 +302,10 @@ export function extractDocPlainText(rawBody: string, sourcePath: string): string
 }
 
 /** 同一棵语法树同时提供阅读统计和检索数据，延迟渲染的 MDX 不必再整篇编译来取标题。 */
-export function extractDocText(rawBody: string, sourcePath: string): { text: string; headings?: string[] } {
+export function extractDocText(rawBody: string, sourcePath: string, explicitTitle?: unknown): {
+  text: string; headings?: string[]; title?: string; inlineIndex?: boolean;
+  artwork?: ReturnType<typeof courseArtwork>;
+} {
   const body = typeof rawBody === 'string' ? rawBody : '';
   const source = typeof sourcePath === 'string' ? sourcePath : '';
   const stripped = stripFrontmatter(body);
@@ -279,13 +317,17 @@ export function extractDocText(rawBody: string, sourcePath: string): { text: str
       const tree = processor.runSync(processor.parse(stripped)) as Root;
       // 解析成功就以 AST 结果为准：即使没有可取文本也直接返回，不跌落正则兜底，
       // 否则兜底会把 ESM 行、JSX 属性当正文塞进索引。
+      const title = takeDocTitle(tree, explicitTitle);
+      const index = isMdx ? topLevelComponent(tree, 'CourseIndex') : undefined;
+      const inlineIndex = Boolean(index);
+      const artwork = /(?:^|\/)index\.mdx$/i.test(source) ? courseArtwork(tree, index) : undefined;
       const headings: string[] = [];
       visit(tree, 'heading', (node) => {
         // 对齐 Astro 渲染标题时的英文撇号，正文仍保留原文用于检索和字数统计。
         const title = finalize(collectAstText(node)).replace(/(\p{L})'(?=\p{L})/gu, '$1’');
         if (title) headings.push(title);
       });
-      return { text: finalize(collectAstText(tree)), headings };
+      return { text: finalize(collectAstText(tree)), headings, title, inlineIndex, artwork };
     } catch {
       // 当前模式解析失败，换下一种；全部失败才落到正则兜底。
     }

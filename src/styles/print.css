@@ -48,7 +48,8 @@
   /* 面包屑之外的页头元素保留，但标题不抢跑在页面顶部。 */
   .md3-article-header { margin-block-end: 16px; padding-block-end: 0; }
   .docs-prose-body :is(h2, h3, h4, h5, h6) { break-after: avoid; }
-  .docs-prose-body > :is(h2, h3, h4) { margin-block-start: 1.25em; }
+  .docs-prose-body > h2 { --docs-heading-gap: .5em; margin-block-start: .75em; }
+  .docs-prose-body > :is(h3, h4) { margin-block-start: 1.25em; }
   .md3-prose :is(h1, h2, h3, h4) { break-inside: avoid; }
 
   /* 折叠块由脚本在 beforeprint 展开：这里只去掉标记并避免跨页切断。 */

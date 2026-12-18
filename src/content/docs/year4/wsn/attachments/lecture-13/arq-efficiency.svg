@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1044" height="580" viewBox="0 0 1044 580" font-family="Calibri, Carlito, Arial, sans-serif" font-size="27" fill="#324a5f">
+<rect width="1044" height="580" fill="#fff"/>
+<text x="522" y="36" text-anchor="middle" font-size="34" fill="#1b2a41">Efficiency vs P  (D<tspan font-size="22" dy="6">TP</tspan><tspan dy="-6"> = 4 ms, S = 10 ms, T</tspan><tspan font-size="22" dy="6">O</tspan><tspan dy="-6"> = 12 ms)</tspan></text>
+<text x="46" y="443" text-anchor="end">0.0</text>
+<text x="46" y="406.4" text-anchor="end">0.1</text>
+<text x="46" y="369.8" text-anchor="end">0.2</text>
+<text x="46" y="333.2" text-anchor="end">0.3</text>
+<text x="46" y="296.6" text-anchor="end">0.4</text>
+<text x="46" y="260" text-anchor="end">0.5</text>
+<text x="46" y="223.4" text-anchor="end">0.6</text>
+<text x="46" y="186.8" text-anchor="end">0.7</text>
+<text x="46" y="150.2" text-anchor="end">0.8</text>
+<text x="46" y="113.6" text-anchor="end">0.9</text>
+<text x="46" y="77" text-anchor="end">1.0</text>
+<path d="M62 397.4H1015M62 360.8H1015M62 324.2H1015M62 287.6H1015M62 251H1015M62 214.4H1015M62 177.8H1015M62 141.2H1015M62 104.6H1015M62 68H1015" fill="none" stroke="#d6e4e8" stroke-width="1.4" stroke-linejoin="round"/>
+<text x="62" y="472" text-anchor="middle">0</text>
+<text x="181.13" y="472" text-anchor="middle">0.05</text>
+<text x="300.25" y="472" text-anchor="middle">0.1</text>
+<text x="538.5" y="472" text-anchor="middle">0.2</text>
+<text x="776.75" y="472" text-anchor="middle">0.3</text>
+<text x="1015" y="472" text-anchor="middle">0.4</text>
+<path d="M62 68V434H1015M54 434H62M54 397.4H62M54 360.8H62M54 324.2H62M54 287.6H62M54 251H62M54 214.4H62M54 177.8H62M54 141.2H62M54 104.6H62M54 68H62M62 434v9M181.13 434v9M300.25 434v9M538.5 434v9M776.75 434v9M1015 434v9" fill="none" stroke="#888" stroke-width="2.4" stroke-linejoin="round"/>
+<text x="538.5" y="513" text-anchor="middle" font-size="29" font-family="Arial, sans-serif">Packet error probability P</text>
+<path d="M62 287.6C141.42 293.46 220.83 299.19 300.25 304.82C379.67 310.45 459.08 315.97 538.5 321.38C617.92 326.8 697.33 332.11 776.75 337.32C856.17 342.53 935.58 347.65 1015 352.67" fill="none" stroke="#e4572e" stroke-width="5.8" stroke-linejoin="round"/>
+<circle cx="62" cy="287.6" r="8.5" fill="#e4572e"/>
+<circle cx="181.13" cy="296.3" r="8.5" fill="#e4572e"/>
+<circle cx="300.25" cy="304.82" r="8.5" fill="#e4572e"/>
+<circle cx="538.5" cy="321.38" r="8.5" fill="#e4572e"/>
+<circle cx="776.75" cy="337.32" r="8.5" fill="#e4572e"/>
+<circle cx="1015" cy="352.67" r="8.5" fill="#e4572e"/>
+<path d="M62 68C101.71 86.3 141.42 102.79 181.13 117.91C220.83 133.03 260.54 146.79 300.25 159.5C339.96 172.21 379.67 183.86 419.38 194.69C459.08 205.52 498.79 215.52 538.5 224.86C578.21 234.19 617.92 242.87 657.63 251C697.33 259.13 737.04 266.73 776.75 273.88C816.46 281.02 856.17 287.73 895.88 294.06C935.58 300.39 975.29 306.35 1015 312" fill="none" stroke="#f4a259" stroke-width="5.8" stroke-linejoin="round"/>
+<circle cx="62" cy="68" r="8.5" fill="#f4a259"/>
+<circle cx="181.13" cy="117.91" r="8.5" fill="#f4a259"/>
+<circle cx="300.25" cy="159.5" r="8.5" fill="#f4a259"/>
+<circle cx="538.5" cy="224.86" r="8.5" fill="#f4a259"/>
+<circle cx="776.75" cy="273.88" r="8.5" fill="#f4a259"/>
+<circle cx="1015" cy="312" r="8.5" fill="#f4a259"/>
+<path d="M62 68C379.67 116.8 697.33 165.6 1015 214.4" fill="none" stroke="#0e7c7b" stroke-width="5.8" stroke-linejoin="round"/>
+<circle cx="62" cy="68" r="8.5" fill="#0e7c7b"/>
+<circle cx="181.13" cy="86.3" r="8.5" fill="#0e7c7b"/>
+<circle cx="300.25" cy="104.6" r="8.5" fill="#0e7c7b"/>
+<circle cx="538.5" cy="141.2" r="8.5" fill="#0e7c7b"/>
+<circle cx="776.75" cy="177.8" r="8.5" fill="#0e7c7b"/>
+<circle cx="1015" cy="214.4" r="8.5" fill="#0e7c7b"/>
+<path d="M47 556h51" fill="none" stroke="#e4572e" stroke-width="5.8" stroke-linejoin="round"/>
+<circle cx="72.5" cy="556" r="8.5" fill="#e4572e"/>
+<text x="110" y="565" text-anchor="start" font-size="26">Stop-and-wait</text>
+<path d="M362 556h51" fill="none" stroke="#f4a259" stroke-width="5.8" stroke-linejoin="round"/>
+<circle cx="387.5" cy="556" r="8.5" fill="#f4a259"/>
+<text x="425" y="565" text-anchor="start" font-size="26">Go-back-N (N = 3)</text>
+<path d="M723 556h51" fill="none" stroke="#0e7c7b" stroke-width="5.8" stroke-linejoin="round"/>
+<circle cx="748.5" cy="556" r="8.5" fill="#0e7c7b"/>
+<text x="786" y="565" text-anchor="start" font-size="26">Selective Repeat</text>
+</svg>

@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="350" viewBox="0 0 720 350" lang="en">
+  <rect width="100%" height="100%" fill="white"/>
+  <g font-family="Times New Roman, Times, serif" stroke-linecap="round" stroke-linejoin="round">
+    <g transform="translate(0 0)">
+    <text x="358" y="27" font-size="23" fill="#111" font-weight="400" text-anchor="middle">(a) Non-caching mode</text>
+    <path d="M669 58 L53.8 58" stroke="#111" stroke-width="1.8" fill="none" stroke-dasharray="7 6"/>
+    <path d="M45 58 L56 62.95 L56 53.05 Z" stroke="#111" stroke-width="1.2" fill="#111"/>
+    <rect x="324.22" y="46.1" width="65.56" height="25.2" rx="0" fill="#fff" stroke="none" stroke-width="2"/>
+    <text x="357" y="65" font-size="21" fill="#111" font-weight="600" text-anchor="middle">NACK</text>
+    <path d="M45 140 L660.2 140" stroke="#111" stroke-width="1.8" fill="none"/>
+    <path d="M669 140 L658 135.05 L658 144.95 Z" stroke="#111" stroke-width="1.2" fill="#111"/>
+    <rect x="299.44" y="128.1" width="115.12" height="25.2" rx="0" fill="#fff" stroke="none" stroke-width="2"/>
+    <text x="357" y="147" font-size="21" fill="#111" font-weight="600" text-anchor="middle">Packet 4</text>
+    <path d="M58 99 L115.8 99" stroke="#333" stroke-width="1.5" fill="none"/>
+    <path d="M123 99 L114 94.95 L114 103.05 Z" stroke="#333" stroke-width="1.2" fill="#333"/>
+    <path d="M151 99 L199.8 99" stroke="#333" stroke-width="1.5" fill="none"/>
+    <path d="M207 99 L198 94.95 L198 103.05 Z" stroke="#333" stroke-width="1.2" fill="#333"/>
+    <path d="M235 99 L288.8 99" stroke="#333" stroke-width="1.5" fill="none"/>
+    <path d="M296 99 L287 94.95 L287 103.05 Z" stroke="#333" stroke-width="1.2" fill="#333"/>
+    <path d="M324 99 L405.8 99" stroke="#333" stroke-width="1.5" fill="none"/>
+    <path d="M413 99 L404 94.95 L404 103.05 Z" stroke="#333" stroke-width="1.2" fill="#333"/>
+    <path d="M441 99 L499.8 99" stroke="#333" stroke-width="1.5" fill="none"/>
+    <path d="M507 99 L498 94.95 L498 103.05 Z" stroke="#333" stroke-width="1.2" fill="#333"/>
+    <path d="M535 99 L576.8 99" stroke="#333" stroke-width="1.5" fill="none"/>
+    <path d="M584 99 L575 94.95 L575 103.05 Z" stroke="#333" stroke-width="1.2" fill="#333"/>
+    <path d="M612 99 L646.8 99" stroke="#333" stroke-width="1.5" fill="none"/>
+    <path d="M654 99 L645 94.95 L645 103.05 Z" stroke="#333" stroke-width="1.2" fill="#333"/>
+    <circle cx="45" cy="99" r="10" fill="#fff" stroke="#111" stroke-width="1.55"/>
+    <circle cx="138" cy="99" r="10" fill="#fff" stroke="#111" stroke-width="1.55"/>
+    <circle cx="222" cy="99" r="10" fill="#fff" stroke="#111" stroke-width="1.55"/>
+    <circle cx="311" cy="99" r="10" fill="#fff" stroke="#111" stroke-width="1.55"/>
+    <circle cx="428" cy="99" r="10" fill="#fff" stroke="#111" stroke-width="1.55"/>
+    <circle cx="522" cy="99" r="10" fill="#fff" stroke="#111" stroke-width="1.55"/>
+    <circle cx="599" cy="99" r="10" fill="#fff" stroke="#111" stroke-width="1.55"/>
+    <rect x="657" y="87" width="24" height="24" rx="0" fill="#111" stroke="none" stroke-width="2"/>
+    <text x="44" y="80" font-size="20" fill="#111" font-weight="400" text-anchor="middle">Source</text>
+    <text x="670" y="80" font-size="20" fill="#111" font-weight="400" text-anchor="middle">Sink</text>
+    </g>
+    <g transform="translate(0 182)">
+    <text x="358" y="27" font-size="23" fill="#111" font-weight="400" text-anchor="middle">(b) Caching mode</text>
+    <path d="M522 58 L319.8 58" stroke="#111" stroke-width="1.8" fill="none" stroke-dasharray="7 6"/>
+    <path d="M311 58 L322 62.95 L322 53.05 Z" stroke="#111" stroke-width="1.2" fill="#111"/>
+    <rect x="383.72" y="46.1" width="65.56" height="25.2" rx="0" fill="#fff" stroke="none" stroke-width="2"/>
+    <text x="416.5" y="65" font-size="21" fill="#111" font-weight="600" text-anchor="middle">NACK</text>
+    <path d="M311 140 L513.2 140" stroke="#111" stroke-width="1.8" fill="none"/>
+    <path d="M522 140 L511 135.05 L511 144.95 Z" stroke="#111" stroke-width="1.2" fill="#111"/>
+    <rect x="358.94" y="128.1" width="115.12" height="25.2" rx="0" fill="#fff" stroke="none" stroke-width="2"/>
+    <text x="416.5" y="147" font-size="21" fill="#111" font-weight="600" text-anchor="middle">Packet 3</text>
+    <path d="M58 99 L115.8 99" stroke="#333" stroke-width="1.5" fill="none"/>
+    <path d="M123 99 L114 94.95 L114 103.05 Z" stroke="#333" stroke-width="1.2" fill="#333"/>
+    <path d="M151 99 L199.8 99" stroke="#333" stroke-width="1.5" fill="none"/>
+    <path d="M207 99 L198 94.95 L198 103.05 Z" stroke="#333" stroke-width="1.2" fill="#333"/>
+    <path d="M235 99 L288.8 99" stroke="#333" stroke-width="1.5" fill="none"/>
+    <path d="M296 99 L287 94.95 L287 103.05 Z" stroke="#333" stroke-width="1.2" fill="#333"/>
+    <path d="M324 99 L405.8 99" stroke="#333" stroke-width="1.5" fill="none"/>
+    <path d="M413 99 L404 94.95 L404 103.05 Z" stroke="#333" stroke-width="1.2" fill="#333"/>
+    <path d="M441 99 L499.8 99" stroke="#333" stroke-width="1.5" fill="none"/>
+    <path d="M507 99 L498 94.95 L498 103.05 Z" stroke="#333" stroke-width="1.2" fill="#333"/>
+    <path d="M535 99 L576.8 99" stroke="#333" stroke-width="1.5" fill="none"/>
+    <path d="M584 99 L575 94.95 L575 103.05 Z" stroke="#333" stroke-width="1.2" fill="#333"/>
+    <path d="M612 99 L646.8 99" stroke="#333" stroke-width="1.5" fill="none"/>
+    <path d="M654 99 L645 94.95 L645 103.05 Z" stroke="#333" stroke-width="1.2" fill="#333"/>
+    <circle cx="45" cy="99" r="10" fill="#fff" stroke="#111" stroke-width="1.55"/>
+    <circle cx="138" cy="99" r="10" fill="#111" stroke="#111" stroke-width="1.55"/>
+    <circle cx="222" cy="99" r="10" fill="#fff" stroke="#111" stroke-width="1.55"/>
+    <circle cx="311" cy="99" r="10" fill="#111" stroke="#111" stroke-width="1.55"/>
+    <circle cx="428" cy="99" r="10" fill="#fff" stroke="#111" stroke-width="1.55"/>
+    <circle cx="522" cy="99" r="10" fill="#111" stroke="#111" stroke-width="1.55"/>
+    <circle cx="599" cy="99" r="10" fill="#fff" stroke="#111" stroke-width="1.55"/>
+    <rect x="657" y="87" width="24" height="24" rx="0" fill="#111" stroke="none" stroke-width="2"/>
+    <text x="44" y="80" font-size="20" fill="#111" font-weight="400" text-anchor="middle">Source</text>
+    <text x="670" y="80" font-size="20" fill="#111" font-weight="400" text-anchor="middle">Sink</text>
+    <circle cx="94" cy="142" r="9" fill="#111" stroke="#111" stroke-width="1.7"/>
+    <text x="177" y="149" font-size="21" fill="#111" font-weight="400" text-anchor="middle">Cache node</text>
+    </g>
+  </g>
+</svg>

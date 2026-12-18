@@ -202,7 +202,7 @@ test('groupOverrides 覆盖课程名、阶段标题、描述与 order', () => {
   assert.equal(entries[0].category, '数学基础');
 });
 
-test('groupOverrides 的 cover: null 显式取消封面且不再回退', () => {
+test('groupOverrides 的 cover: null 禁用讲义封面，没有首页配图时仍然留空', () => {
   const docs = [
     doc('notes/lead.md', new Date('2023-11-20T00:00:00+08:00'), { title: '首篇', courseId: 'emft' }),
     doc('notes/second.md', new Date('2023-11-10T00:00:00+08:00'), {
@@ -247,6 +247,57 @@ test('groupOverrides 的 cover: null 显式取消封面且不再回退', () => {
   assert.equal(explicit[0].cover, 'https://example.com/stage.png');
   assert.equal(explicit[0].coverAlt, '阶段封面');
   assert.equal(explicit[0].imagePosition, 'center 30%');
+});
+
+test('无封面阶段跨月使用课程首页配图和歌词，课程索引不参与分月或篇数统计', () => {
+  const course = { section: 'year4', courseId: 'example' };
+  const artwork = { cover: '/intro.jpg', coverAlt: '课程配图', note: '首页歌词', hideCover: false };
+  const landing = doc('year4/example/index.mdx', new Date('2026-12-16'), { ...course, artwork });
+  const notes = [
+    doc('year4/example/a.md', new Date('2026-08-10'), { ...course, cover: '/a.jpg' }),
+    doc('year4/example/b.md', new Date('2026-09-10'), { ...course, cover: '/b.jpg' }),
+    doc('year4/example/c.md', new Date('2026-10-10'), course),
+    doc('year4/example/d.md', new Date('2026-11-10'), course),
+  ];
+  const settings: TimelineConfig = {
+    ...config, section: 'year4',
+    groupOverrides: {
+      'example::2026-08': { cover: '/manual.jpg', imageAlt: '指定封面' },
+      'example::2026-09': { cover: null, title: '保留讲次' },
+      'example::2026-11': { description: '指定题注' },
+    },
+  };
+  const entries = buildTimeline([...notes, landing], settings);
+  assert.deepEqual(entries.map(e => [e.period, e.cover, e.coverAlt, e.note]), [
+    ['2026-11', '/intro.jpg', '课程配图', '指定题注'],
+    ['2026-10', '/intro.jpg', '课程配图', '首页歌词'],
+    ['2026-09', '/intro.jpg', '课程配图', '首页歌词'],
+    ['2026-08', '/manual.jpg', '指定封面', undefined],
+  ]);
+  assert.equal(entries[2].title, '保留讲次');
+  assert.deepEqual(entries.flatMap(e => e.items.map(item => item.id)), notes.map(n => n.id).reverse());
+  assert.deepEqual(buildTimeline([landing, ...notes], settings), entries);
+});
+
+test('整课 hideCover 可以用首页题记替代讲义图，普通课程、章节首页和草稿不干扰选择', () => {
+  const course = { section: 'year4', courseId: 'test' };
+  const settings = { ...config, section: 'year4' } as const;
+  const artwork = { cover: '/intro.jpg', coverAlt: '课程配图', note: '首页歌词', hideCover: true };
+  const landing = doc('year4/test/index.mdx', undefined, { ...course, artwork });
+  const lecture = doc('year4/test/one.md', new Date('2026-09-10'), { ...course, cover: '/lecture.jpg' });
+  const [hidden] = buildTimeline([lecture, landing], settings);
+  assert.equal(hidden.cover, artwork.cover);
+  assert.equal(hidden.note, artwork.note);
+  for (const other of [
+    doc(landing.id, undefined, { ...course, artwork: { ...artwork, hideCover: false } }),
+    doc(landing.id, undefined, { ...landing.data, draft: true }),
+    doc('year4/test/part/index.mdx', undefined, landing.data),
+    doc('year4/other/index.mdx', undefined, { ...landing.data, courseId: 'other' }),
+  ]) {
+    const [normal] = buildTimeline([lecture, other], settings);
+    assert.equal(normal.cover, lecture.data.cover);
+    assert.equal(normal.note, undefined);
+  }
 });
 
 test('groupOverrides.noteIds 显式排序，未列举的笔记按 course-order 追加', () => {
@@ -322,19 +373,70 @@ test('dateOverrides 把文档切到历史月份，笔记更新时间仍是真实
   assert.equal(invalid[0].period, '2026-12');
 });
 
-test('legacy 文档与被排除的课程都不进时间线', () => {
+test('过滤旧资料、草稿、占位页和指定文档，不影响同一课程的新笔记', () => {
   const docs = [
     doc('notes/live.md', new Date('2023-11-20T00:00:00+08:00'), { title: '保留' }),
     doc('notes/old.md', new Date('2023-11-10T00:00:00+08:00'), { title: '旧材料', legacy: true }),
     doc('notes/stub.md', new Date('2023-11-05T00:00:00+08:00'), { title: '占位稿', stub: true }),
+    doc('notes/draft.md', new Date('2023-11-21'), { draft: true }),
+    doc('early/ms/b4p1.md', new Date('2023-11-19'), { section: 'early', courseId: 'ms' }),
+    doc('early/ms/extra.md', new Date('2023-11-15'), { section: 'early', courseId: 'ms' }),
+    doc('early/ms/lab/index.mdx', new Date('2023-11-16'), { section: 'early', courseId: 'ms' }),
     doc('notes/dropped.md', new Date('2023-11-01T00:00:00+08:00'), {
       title: '被排除',
       courseId: 'retired-course',
     }),
   ];
 
-  const entries = buildTimeline(docs, { ...config, excludedCourseIds: ['retired-course'] });
-  assert.equal(entries.length, 1);
-  // stub 只是类型上的标记，这里不参与过滤；被排除的课程整组都不会出现。
-  assert.deepEqual(entries[0].items.map((item) => item.id), ['notes/live.md', 'notes/stub.md']);
+  const entries = buildTimeline(docs, {
+    ...config, sections: ['early', 'notes'], groupOrder: 'latest',
+    excludedCourseIds: ['retired-course'], excludedDocIds: ['early/ms/b4p1.md'],
+  });
+  assert.deepEqual(entries.map((entry) => entry.items.map((item) => item.id)), [
+    ['notes/live.md'], ['early/ms/extra.md'],
+  ]);
+});
+
+test('新笔记按月份与更新时间更新阶段顺序，同名的个人分类与课程独立归档', () => {
+  const course = { section: 'year4', courseId: 'cc', category: '纠错编码 CC' };
+  const initial = [
+    doc('year4/mc/lecture-1.md', new Date('2026-12-02'), { section: 'year4', courseId: 'mc' }),
+    doc('year4/cc/lecture-1.md', new Date('2026-12-03'), course),
+    doc('year4/cc/lecture-2.md', new Date('2026-12-01'), course),
+  ];
+  const settings: TimelineConfig = {
+    ...config,
+    sections: ['year4', 'notes'],
+    groupOrder: 'latest',
+    groupOverrides: {
+      'mc::2026-12': { noteIds: [initial[0].id], order: 1 },
+      'cc::2026-12': {
+        title: 'Lecture 1 - 2', description: '既有题注', cover: '/cover.jpg', order: 2,
+        noteIds: [initial[1].id, initial[2].id],
+      },
+    },
+  };
+  const old = buildTimeline(initial, settings);
+  assert.deepEqual(old.map(({ courseId }) => courseId), ['mc', 'cc']);
+  assert.equal(old[1].title, 'Lecture 1 - 2');
+  const withoutSecond = buildTimeline(initial.slice(0, 2), settings);
+  assert.equal(withoutSecond[1].title, undefined);
+
+  const added = [
+    doc('year4/cc/lecture-3.md', new Date('2026-12-04'), course),
+    doc('notes/another.md', new Date('2026-12-05'), { category: 'cc' }),
+    doc('notes/january.md', new Date('2026-12-31T17:00:00Z'), { category: '数学' }),
+  ];
+  const entries = buildTimeline([...initial, ...added], settings);
+  assert.deepEqual(entries.map(({ period, courseId, category }) => [period, courseId ?? category]), [
+    ['2027-01', '数学'], ['2026-12', 'cc'], ['2026-12', 'cc'], ['2026-12', 'mc'],
+  ]);
+  assert.equal(entries[1].courseId, undefined);
+  assert.equal(entries[1].cover, undefined);
+  assert.equal(entries[2].courseId, 'cc');
+  assert.equal(entries[2].cover, '/cover.jpg');
+  assert.equal(entries[2].note, '既有题注');
+  assert.equal(entries[2].title, undefined);
+  assert.deepEqual(entries[2].items.map(({ id }) => id), [initial[1].id, initial[2].id, added[0].id]);
+  assert.deepEqual(buildTimeline([...initial, ...added].reverse(), settings), entries);
 });

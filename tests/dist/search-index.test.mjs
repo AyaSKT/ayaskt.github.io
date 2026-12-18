@@ -11,14 +11,14 @@ async function loadIndex() {
   return JSON.parse(await readFile(join(DIST, 'search-index.json'), 'utf8'));
 }
 
-function entryOf(index, needle) {
-  const entry = index.find((item) => item.href.includes(needle) || item.id.includes(needle));
-  assert.ok(entry, `索引里找不到 ${needle}`);
+function entryOf(index, id) {
+  const entry = index.find((item) => item.id === id);
+  assert.ok(entry, `索引里找不到 ${id}`);
   return entry;
 }
 
 test('示范页索引包含曲名、歌词原文与译文', async () => {
-  const entry = entryOf(await loadIndex(), 'music-player');
+  const entry = entryOf(await loadIndex(), 'syntax/music-player.mdx');
   for (const expected of ['夜行', '帰り道', '青空', '灯り']) {
     assert.ok(entry.body.includes(expected), `索引缺少曲名「${expected}」`);
   }
@@ -30,7 +30,7 @@ test('示范页索引包含曲名、歌词原文与译文', async () => {
 
 test('导图标题进入索引', async () => {
   const index = await loadIndex();
-  const mindmap = entryOf(index, 'syntax/mindmap');
+  const mindmap = entryOf(index, 'syntax/mindmap.md');
   assert.ok(mindmap.body.includes('CPS 复习总览'), '导图标题没有进入索引');
   assert.ok(mindmap.body.includes('采样定理'), '导图正文节点没有进入索引');
 });
@@ -38,7 +38,8 @@ test('导图标题进入索引', async () => {
 test('索引不泄漏 JSX 属性源码', async () => {
   const index = await loadIndex();
   const leaks = ['furigana=', 'albumCover=', 'albumCoverAlt=', 'lyrics={', 'translatedLyrics={', 'songId='];
-  for (const entry of index) {
+  // 只有 MDX 会将组件与 import 解析为语法。Markdown 教程可以直接讨论 JSX 或 ESM 源码。
+  for (const entry of index.filter(({ id }) => id.endsWith('.mdx'))) {
     for (const leak of leaks) {
       assert.ok(!entry.body.includes(leak), `${entry.id} 索引泄漏属性源码「${leak}」`);
     }

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { load } from 'cheerio';
+import { site } from '../../src/config/site.ts';
 import { readdir, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -148,19 +149,25 @@ test('时间线使用年份锚点、月份标题与原生笔记手风琴', async
   assert.equal(timeline.find('.timeline-rail, .timeline-marker').length, 0);
   assert.equal(timeline.is('[data-ready]'), false, '无脚本时内容必须可见');
   const links = timeline.find('nav a');
-  assert.deepEqual(links.map((_, a) => $(a).attr('href')).get(), ['#year-2026', '#year-2025', '#year-2024']);
+  const months = timeline.find('.timeline-month');
+  const periods = months.map((_, month) => $(month).find('h3 time').attr('datetime')).get();
+  assert.ok(periods.length > 0);
+  assert.deepEqual(periods, [...new Set(periods)].sort().reverse(), '月份需降序排列，每月只出现一次');
+  const years = [...new Set(periods.map((period) => '#year-' + period.slice(0, 4)))];
+  assert.deepEqual(links.map((_, a) => $(a).attr('href')).get(), years);
+  assert.deepEqual(timeline.find('.timeline-year').map((_, section) => '#' + $(section).attr('id')).get(), years);
   assert.equal(links.filter('[aria-current="true"]').length, 1);
+  assert.equal(links.first().attr('aria-current'), 'true');
   for (const link of links) {
     const section = $($(link).attr('href'));
     assert.ok(section.is('section'));
     assert.equal(section.find('h2').attr('id'), section.attr('aria-labelledby'));
     assert.equal(section.find('.timeline-notes__item').length, Number($(link).find('small').text()));
   }
-  const months = timeline.find('.timeline-month');
-  assert.equal(months.length, 14);
   for (const month of months) {
     const period = $(month).find('h3 time').attr('datetime');
-    assert.match(period, /^\d{4}-\d{2}$/);
+    assert.match(period, /^\d{4}-(?:0[1-9]|1[0-2])$/);
+    assert.equal($(month).closest('.timeline-year').attr('id'), 'year-' + period.slice(0, 4));
     const cards = $(month).find('article.timeline-card[data-timeline-reveal]');
     assert.ok(cards.length);
     for (const card of cards) {
@@ -176,7 +183,29 @@ test('时间线使用年份锚点、月份标题与原生笔记手风琴', async
   assert.equal(images.first().attr('loading'), 'eager');
   assert.equal(images.slice(1).not('[loading="lazy"]').length, 0);
   assert.equal(images.not('[width="720"]').length, 0);
-  assert.equal(timeline.find('picture source[sizes][srcset]').length, images.length);
+  assert.equal(timeline.find('picture source[sizes][srcset]').length, images.not('[src$=".svg"]').length);
+});
+
+test('纠错编码的时间线封面取自首页插图，题注取自歌词卡，讲义目录仍为纯文字', async () => {
+  const course = load(await page('docs/year4/cc'));
+  const illustration = course('img.md3-note-image').first();
+  const album = course('md3-lyric-card img').first();
+  assert.ok(illustration.attr('alt'));
+  assert.ok(album.attr('src'));
+  assert.equal(course('.md3-course-index__media').length, 0);
+
+  const $ = load(await page('timeline'));
+  const card = $('a[href="/docs/year4/cc/lecture-1"]').closest('.timeline-card');
+  assert.equal(card.length, 1);
+  const cover = card.find('img.timeline-card__cover');
+  // 不同宽度共享原始文件名与内容指纹，变换参数产生的后缀各不相同。
+  const source = img => img.attr('src').replace(/_[^/]+\.webp$/, '');
+  assert.equal(source(cover), source(illustration));
+  assert.notEqual(source(cover), source(album));
+  assert.equal(cover.attr('alt'), illustration.attr('alt'));
+  const lyrics = course('md3-lyric-card').first().find('.md3-lyric-line__translation').slice(0, 2).text();
+  assert.ok(lyrics);
+  assert.equal(card.find('.timeline-card__note span').text(), lyrics);
 });
 
 test('时间线产物无轨道与描边字，卡片和封面始终保持静止', async () => {
@@ -358,25 +387,30 @@ test('首页区块顺序正确，书架和莫奈色彩标题旁不显示统计�
   assert.equal($('.home-monet__toolbar .home-monet-variants').length, 1);
 });
 
-test('近期更新只渲染真实封面，纠错编码直接显示正文且不占用封面空间', async () => {
+test('近期更新的封面与时间线一致，无封面的卡片直接显示正文', async () => {
   const $ = load(await readDist('index.html'));
   const cards = $('[data-home-recent] .home-update');
-  const plain = cards.filter(':has(.home-update__code:contains("CC"))');
-  assert.equal(plain.length, 1);
-  assert.match(plain.find('h3').text(), /纠错编码/);
-  assert.equal(plain.children().length, 1);
-  assert.ok(plain.children().is('.home-update__body'));
-  assert.equal(plain.find('.media-card__cover, img, svg').length, 0);
-  const covers = cards.children('.media-card__cover:first-child');
-  assert.equal(covers.length, 3);
-  assert.equal(covers.filter('[aria-hidden="true"]').length, 3);
-  assert.equal(covers.find('img').length, 3);
-  for (const image of covers.find('img')) {
-    const src = $(image).attr('src');
-    assert.match(src, /^\/_astro\/.+\.webp$/);
+  const timeline = load(await page('timeline'));
+  const groups = timeline('article.timeline-card').slice(0, 4);
+  assert.equal(cards.length, groups.length);
+  for (const [i, node] of cards.toArray().entries()) {
+    const card = $(node);
+    const expected = groups.eq(i).find('img.timeline-card__cover');
+    if (!expected.length) {
+      assert.equal(card.children().length, 1);
+      assert.ok(card.children().is('.home-update__body'));
+      assert.equal(card.find('.media-card__cover, img, svg').length, 0);
+      continue;
+    }
+    const image = card.children('.media-card__cover[aria-hidden="true"]:first-child').find('img');
+    assert.equal(image.length, 1);
+    assert.equal(image.attr('alt'), expected.attr('alt'));
+    assert.equal(image.attr('style'), expected.attr('style'));
+    const src = image.attr('src');
+    assert.match(src, /^\/_astro\/.+\.(?:webp|svg)$/);
     const bytes = await readFile(join(DIST, src));
-    assert.equal(bytes.subarray(8, 12).toString('latin1'), 'WEBP');
-    assert.match($(image).attr('style'), /object-position: center/);
+    if (src.endsWith('.svg')) assert.match(bytes.toString(), /<svg\b/);
+    else assert.equal(bytes.subarray(8, 12).toString('latin1'), 'WEBP');
   }
 });
 
@@ -413,8 +447,8 @@ test('首页卡片与图板禁用缩放，滚动入场只有透明度变化', as
   assert.match(css, /@keyframes home-fade-in\s*\{(?:0%|from)\{opacity:0;?\}\}/);
 });
 
-test('导航轨 7 项在首页与文档页按顺序齐全', async () => {
-  const labels = ['首页', '时间线', '第四年', '第三年', '早期', '杂项', '实验室'];
+test('导航轨按站点配置在首页与文档页按顺序齐全', async () => {
+  const labels = site.navigation.map(item => item.label);
   for (const relative of ['', 'docs/notes/calculus']) {
     const html = relative ? await page(relative) : await readDist('index.html');
     assert.ok(html.includes('data-md3-rail'), `${relative || '/'} 缺少导航轨外壳`);
@@ -431,7 +465,7 @@ test('导航轨 7 项在首页与文档页按顺序齐全', async () => {
       assert.ok(index > cursor, `${relative || '/'} 的导航顺序缺少或错位：${label}`);
       cursor = index;
     }
-    assert.equal((rail.match(/md3-rail-tab"/g) ?? []).length, 7, `${relative || '/'} 不是 7 个一级项`);
+    assert.equal((rail.match(/md3-rail-tab"/g) ?? []).length, labels.length, `${relative || '/'} 的一级导航与配置不符`);
   }
 });
 

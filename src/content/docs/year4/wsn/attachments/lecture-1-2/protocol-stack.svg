@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="412" viewBox="0 0 720 412" lang="en">
+  <rect width="100%" height="100%" fill="white"/>
+  <g font-family="Times New Roman, Times, serif" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="16" y="128" width="399" height="272" rx="0" fill="#fff" stroke="#111" stroke-width="1.6"/>
+    <path d="M16 182.4 L415 182.4" stroke="#111" stroke-width="1.4" fill="none"/>
+    <path d="M16 236.8 L415 236.8" stroke="#111" stroke-width="1.4" fill="none"/>
+    <path d="M16 291.2 L415 291.2" stroke="#111" stroke-width="1.4" fill="none"/>
+    <path d="M16 345.6 L415 345.6" stroke="#111" stroke-width="1.4" fill="none"/>
+    <g font-style="italic">
+    <text x="215.5" y="164.2" font-size="27" fill="#111" font-weight="400" text-anchor="middle">Application Layer</text>
+    <text x="215.5" y="218.6" font-size="27" fill="#111" font-weight="400" text-anchor="middle">Transport Layer</text>
+    <text x="215.5" y="273" font-size="27" fill="#111" font-weight="400" text-anchor="middle">Network Layer</text>
+    <text x="215.5" y="327.4" font-size="27" fill="#111" font-weight="400" text-anchor="middle">Data Link Layer</text>
+    <text x="215.5" y="381.8" font-size="27" fill="#111" font-weight="400" text-anchor="middle">Physical Layer</text>
+    <path d="M16 128 L110 89" stroke="#111" stroke-width="1.4" fill="none"/>
+    <path d="M110 89 L509 89" stroke="#111" stroke-width="1.4" fill="none"/>
+    <path d="M415 128 L509 89" stroke="#111" stroke-width="1.4" fill="none"/>
+    <path d="M415 400 L509 361" stroke="#111" stroke-width="1.4" fill="none"/>
+    <path d="M509 89 L509 361" stroke="#111" stroke-width="1.4" fill="none"/>
+    <text x="262.5" y="117" font-size="24" fill="#111" font-weight="400" text-anchor="middle">Localization Plane</text>
+    <g transform="translate(455 244.5) rotate(90)">
+    <text x="0" y="0" font-size="22" fill="#111" font-weight="400" text-anchor="middle">Power Management Plane</text>
+    </g>
+    <path d="M110 89 L204 50" stroke="#111" stroke-width="1.4" fill="none"/>
+    <path d="M204 50 L603 50" stroke="#111" stroke-width="1.4" fill="none"/>
+    <path d="M509 89 L603 50" stroke="#111" stroke-width="1.4" fill="none"/>
+    <path d="M509 361 L603 322" stroke="#111" stroke-width="1.4" fill="none"/>
+    <path d="M603 50 L603 322" stroke="#111" stroke-width="1.4" fill="none"/>
+    <text x="356.5" y="78" font-size="24" fill="#111" font-weight="400" text-anchor="middle">Synchronization Plane</text>
+    <g transform="translate(549 205.5) rotate(90)">
+    <text x="0" y="0" font-size="22" fill="#111" font-weight="400" text-anchor="middle">Mobility Management Plane</text>
+    </g>
+    <path d="M204 50 L298 11" stroke="#111" stroke-width="1.4" fill="none"/>
+    <path d="M298 11 L697 11" stroke="#111" stroke-width="1.4" fill="none"/>
+    <path d="M603 50 L697 11" stroke="#111" stroke-width="1.4" fill="none"/>
+    <path d="M603 322 L697 283" stroke="#111" stroke-width="1.4" fill="none"/>
+    <path d="M697 11 L697 283" stroke="#111" stroke-width="1.4" fill="none"/>
+    <text x="450.5" y="39" font-size="24" fill="#111" font-weight="400" text-anchor="middle">Topology Management Plane</text>
+    <g transform="translate(643 166.5) rotate(90)">
+    <text x="0" y="0" font-size="22" fill="#111" font-weight="400" text-anchor="middle">Task Management Plane</text>
+    </g>
+    </g>
+  </g>
+</svg>

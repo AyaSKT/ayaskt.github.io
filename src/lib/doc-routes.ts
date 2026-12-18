@@ -4,7 +4,6 @@ import { slug } from 'github-slugger';
 /** 文档根目录，相对仓库根；所有路由都从这棵目录树推导。 */
 export const DOCS_CONTENT_DIR = 'src/content/docs';
 
-const DOCS_MARKERS = [`${DOCS_CONTENT_DIR}/`, '/docs/', 'docs/'] as const;
 const MARKDOWN_EXTENSION = /\.mdx?$/i;
 const PROTOCOL = /^[a-zA-Z][a-zA-Z\d+.-]*:/;
 
@@ -13,16 +12,12 @@ const PROTOCOL = /^[a-zA-Z][a-zA-Z\d+.-]*:/;
  * 绝对路径只保留 docs 根之后的部分。
  */
 export function normalizeSourcePath(source: string): string {
-  let value = String(source ?? '').replace(/\\/g, '/').trim();
-  if (!value) return '';
-  for (const marker of DOCS_MARKERS) {
-    const index = value.indexOf(marker);
-    if (index !== -1) {
-      value = value.slice(index + marker.length);
-      break;
-    }
-  }
-  return value.replace(/^(?:\.\/)+/, '').replace(/^\/+/, '');
+  const value = String(source ?? '').replace(/\\/g, '/').trim().replace(/^(?:\.\/)+/, '');
+  // 仅去掉路径前缀。课程或章节本身也可以命名为 docs。
+  const root = DOCS_CONTENT_DIR + '/';
+  const index = value.indexOf(root);
+  if (index === 0 || (index > 0 && /^(?:[A-Za-z]:)?\//.test(value))) return value.slice(index + root.length);
+  return value.replace(/^\/+/, '').replace(/^docs\//, '');
 }
 
 /** 源文件路径 → 站点路由（不含 `/docs` 前缀），逐段使用 github-slugger 规范化。 */

@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="536" viewBox="0 0 1120 536" font-family="Calibri, Carlito, Arial, sans-serif" fill="#1b2a41">
+  <rect width="1120" height="536" fill="white"/>
+  <g fill="#eef3f5">
+    <rect x="3" y="3" width="494" height="530" rx="16"/>
+    <rect x="517" y="3" width="600" height="530" rx="16"/>
+  </g>
+  <g font-family="Cambria, Georgia, serif" fill="#0e7c7b" font-weight="bold" font-size="46">
+    <text x="31" y="61">Triangulation</text>
+    <text x="545" y="61">Trilateration</text>
+  </g>
+  <g font-size="38">
+    <text x="31" y="115">Two bearings</text>
+    <text x="545" y="115">Three distances</text>
+  </g>
+  <path d="M85 444 250 227 415 444" fill="none" stroke="#f4a259" stroke-width="5"/>
+  <circle cx="85" cy="444" r="43"/>
+  <circle cx="415" cy="444" r="43"/>
+  <circle cx="250" cy="227" r="43" fill="#e4572e"/>
+  <g font-size="45" font-weight="bold" text-anchor="middle" fill="white">
+    <text x="85" y="459">A</text>
+    <text x="415" y="459">B</text>
+    <text x="250" y="242">?</text>
+  </g>
+  <g fill="#7d8e99">
+    <path d="M690 364H1031M768 405V178" fill="none" stroke="#7d8e99" stroke-width="2.5"/>
+    <path d="M1029 357l15 7-15 7ZM761 180l7-15 7 15Z"/>
+  </g>
+  <g fill="none" stroke="#0e7c7b" stroke-width="3.5" stroke-dasharray="13 10">
+    <circle cx="768" cy="364" r="82.02629"/>
+    <circle cx="950" cy="364" r="152.61164"/>
+    <circle cx="768" cy="227.5" r="82.02629"/>
+  </g>
+  <circle cx="768" cy="364" r="14"/>
+  <circle cx="950" cy="364" r="14"/>
+  <circle cx="768" cy="227.5" r="14"/>
+  <circle cx="813.5" cy="295.75" r="16" fill="#e4572e"/>
+  <g font-weight="bold" font-size="34">
+    <text x="674" y="375" text-anchor="end">A₁ (0, 0)</text>
+    <text x="950" y="420" text-anchor="middle">A₂ (8, 0)</text>
+    <text x="674" y="239" text-anchor="end">A₃ (0, 6)</text>
+    <text x="868" y="306" fill="#e4572e">(2, 3)</text>
+  </g>
+</svg>

@@ -1,9 +1,6 @@
 /**
- * 课程目录：迁移脚本生成的 13 门课程在这里落地，导航轨的课程入口、课程级侧边栏、
- * 面包屑与课程内上一篇 / 下一篇全部从这份数据推导。
- *
- * 迁移前的站点保持空数组：`buildNavRailMenu` 此时走原有分区逻辑，
- * `buildCourseNavigation` 也把所有文档交给分区树兜底，视觉与行为完全不变。
+ * 旧站课程的分区、外链、分组与中文短标题预设。新增讲义或课程无需编辑。
+ * src/lib/course-catalog.ts 会按目录补全条目，过滤已删除或转为草稿的文件。
  */
 import type { DocSemester } from '../config/site';
 

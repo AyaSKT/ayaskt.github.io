@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="393" viewBox="0 0 800 393" font-family="Calibri, Carlito, Arial, sans-serif" fill="#1b2a41">
+  <rect width="800" height="393" fill="white"/>
+  <g fill="none" stroke="#0e7c7b" stroke-width="3.5" stroke-dasharray="14 10">
+    <circle cx="176" cy="176" r="167"/>
+    <circle cx="320" cy="176" r="167"/>
+  </g>
+  <g fill="#f4a259" fill-opacity=".4" stroke="#f4a259" stroke-width="2.5">
+    <circle cx="176" cy="176" r="45"/>
+    <circle cx="320" cy="176" r="45"/>
+  </g>
+  <circle cx="176" cy="176" r="15"/>
+  <circle cx="320" cy="176" r="15"/>
+  <path d="M176 126V94M320 126V94M176 103H320" fill="none" stroke="#7d8e99" stroke-width="2.5"/>
+  <path d="M176 103l15-6v12ZM320 103l-15-6v12Z" fill="#7d8e99"/>
+  <text x="248" y="87" font-size="38" font-style="italic" text-anchor="middle">d</text>
+  <rect x="524" y="76" width="37" height="37" rx="4" fill="#f4a259"/>
+  <rect x="524" y="144" width="37" height="37" rx="4" fill="#0e7c7b"/>
+  <g fill="#324a5f" font-size="39">
+    <text x="578" y="106">sensing <tspan font-style="italic">r<tspan dy="9" font-size="28">s</tspan></tspan></text>
+    <text x="578" y="174">radio <tspan font-style="italic">r<tspan dy="9" font-size="28">c</tspan></tspan></text>
+  </g>
+  <text x="645" y="268" text-anchor="middle" font-style="italic" font-size="39">2r<tspan dy="9" font-size="28">s</tspan><tspan dy="-9"> &lt; d ≤ r</tspan><tspan dy="9" font-size="28">c</tspan></text>
+  <text x="400" y="381" text-anchor="middle" fill="#e4572e" font-size="35" font-weight="bold">Connected, with a gap in sensing coverage</text>
+</svg>

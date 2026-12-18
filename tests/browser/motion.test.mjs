@@ -3,6 +3,8 @@ import { test } from 'node:test';
 import { chromium, firefox, webkit } from 'playwright';
 import { preview } from 'astro';
 import sharp from 'sharp';
+import { site } from '../../src/config/site.ts';
+import { courses } from '../../src/data/courses.ts';
 
 async function checkNavigationStyles(browser, baseURL) {
   const page = await browser.newPage({ baseURL, viewport: { width: 1440, height: 900 }, colorScheme: 'dark' });
@@ -45,6 +47,28 @@ async function checkNavigationStyles(browser, baseURL) {
   }
   assert.equal(buttonPadding[1], buttonPadding[0], '样式表换序后基础重置不能覆盖打印按钮的内边距');
   await page.close();
+}
+
+// 从首页书架独立取实际课程，包含没有源 index 的新课。按分区核对，防止漏项和错放抵消。
+async function expectedRailLinks(page, groups) {
+  const response = await page.request.get('/');
+  assert.ok(response.ok(), '无法读取首页书架');
+  const cards = await page.evaluate(html => {
+    const home = new DOMParser().parseFromString(html, 'text/html');
+    return Array.from(home.querySelectorAll('#library a[data-home-note]'),
+      card => [card.dataset.homeNote, card.getAttribute('href')]);
+  }, await response.text());
+  assert.ok(cards.length, '首页书架缺少入口');
+  const expected = new Map(groups.map(({ id }) => [id, []]));
+  for (const [section, href] of cards) {
+    assert.ok(expected.has(section) && href, `书架入口缺少分区或链接 ${section} ${href}`);
+    expected.get(section).push(href);
+  }
+  expected.get('misc').push('/docs/notes');
+  for (const course of courses) {
+    for (const link of course.externalLinks ?? []) expected.get(course.section).push(link.href);
+  }
+  return expected;
 }
 
 async function checkMobileRail(browser, baseURL) {
@@ -100,19 +124,23 @@ async function checkMobileRail(browser, baseURL) {
     assert.ok(layout.inset >= 10 && layout.acrylic && layout.hit && layout.sameRow && layout.overflow === 0, JSON.stringify(layout));
   }
 
+  const groups = site.navigation.filter(item => item.kind === 'group');
+  const expected = await expectedRailLinks(page, groups);
   await notes.tap();
   await pane.waitFor();
-  assert.deepEqual(await sections.allInnerTexts(), ['第四年', '第三年', '早期', '杂项']);
+  assert.deepEqual(await sections.allInnerTexts(), groups.map(item => item.label));
   const row = await sections.first().boundingBox();
-  const links = new Set();
-  for (const name of ['第四年', '早期', '杂项', '第三年']) {
-    const group = pane.getByRole('radio', { name });
+  // 最后打开第三年，继续验证从菜单进入 DSP、收起和恢复焦点。
+  const visitOrder = groups.filter(item => item.id !== 'year3').concat(groups.filter(item => item.id === 'year3'));
+  for (const { id, label } of visitOrder) {
+    const group = pane.getByRole('radio', { name: label, exact: true });
     await group.tap();
     assert.equal(await group.getAttribute('aria-checked'), 'true');
     assert.ok(Math.abs((await group.boundingBox()).y - row.y) < 1, '切换分区时选择器不应跳动');
-    for (const href of await pane.locator('a').evaluateAll(items => items.map(item => item.href))) links.add(href);
+    const links = await pane.locator('a').evaluateAll(items => items.map(item => item.href));
+    const targets = expected.get(id).map(href => new URL(href, baseURL).href);
+    assert.deepEqual(links.sort(), targets.sort(), `${label} 的导航链接缺失、重复或分组不符`);
   }
-  assert.equal(links.size, 18, '课程、杂项和外链均需可达');
   await pane.locator('a[href="/docs/year3/dsp"]').tap();
   await page.waitForURL('**/docs/year3/dsp');
   await pane.waitFor({ state: 'hidden' });
@@ -124,7 +152,7 @@ async function checkMobileRail(browser, baseURL) {
   assert.ok(await notes.evaluate(el => el === document.activeElement));
   await page.setViewportSize({ width: 1280, height: 840 });
   await page.locator('.md3-rail-tabs[data-orientation="vertical"]').waitFor();
-  assert.equal(await tabs.count(), 7);
+  assert.equal(await tabs.count(), site.navigation.length);
   assert.equal(await page.locator('.md3-rail-tab[aria-current]').innerText(), '第三年');
   assert.deepEqual(errors, []);
   await page.close();
@@ -205,6 +233,59 @@ async function checkLyricCover(browser, baseURL) {
   await page.close();
 }
 
+async function checkMagneticCursor(browser, baseURL) {
+  const page = await browser.newPage({ baseURL, viewport: { width: 1440, height: 900 } });
+  page.setDefaultTimeout(10000);
+  await page.route('https://**', route => route.abort());
+  const cursor = page.locator('[data-md3-cursor]');
+
+  async function snap(selector) {
+    const target = page.locator(selector).first();
+    // 入场时控件可能移动超过半个行高，等它停稳再把鼠标移过去。
+    await target.scrollIntoViewIfNeeded();
+    await page.waitForFunction(selector => {
+      const el = document.querySelector(selector);
+      return el && !el.closest('astro-island[ssr], [data-md3-reveal="pending"]') && !document.getAnimations().some(a =>
+        ['md3-rise', 'md3-arrive'].includes(a.animationName) && a.effect.target.contains(el));
+    }, selector);
+    await target.hover();
+    // 检查反色层实际位置和大小，不能只凭悬停时圆点变大判断。
+    await page.waitForFunction(selector => {
+      const dot = document.querySelector('[data-md3-cursor].is-visible.-chip');
+      if (!dot) return false;
+      const a = document.querySelector(selector).getBoundingClientRect();
+      const b = dot.getBoundingClientRect();
+      return Math.abs(b.width - Math.max(24, a.width)) < 1 && Math.abs(b.height - Math.max(24, a.height)) < 1
+        && Math.abs(b.left + b.width / 2 - a.left - a.width / 2) < 1
+        && Math.abs(b.top + b.height / 2 - a.top - a.height / 2) < 1;
+    }, selector);
+  }
+
+  await page.goto('/');
+  await snap('.home-actions a[href="#library"]');
+  await page.locator('.home-actions button').click();
+  await page.locator('dialog[open]').waitFor();
+  await cursor.waitFor({ state: 'hidden' });
+  await page.keyboard.press('Escape');
+  await page.locator('html.md3-custom-cursor').waitFor();
+  await snap('#library button[role="radio"]');
+  await page.locator('.home-note').first().hover();
+  await page.locator('[data-md3-cursor].-active:not(.-chip)').waitFor();
+  assert.equal(await cursor.evaluate(el => el.style.width), '', '大卡片不能沿用上一枚胶囊的宽度');
+  await snap('.home-note__meta > svg');
+  await page.locator('.md3-rail-tab[href="/timeline"]').click();
+  await snap('.timeline-nav a');
+  await snap('.timeline-details summary');
+
+  await page.goto('/docs/year4/mc/lecture-1');
+  await snap('.docs-sidebar a[aria-current="page"]');
+  await snap('.docs-toc-link');
+  await snap('.md3-doc-print-btn');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await cursor.waitFor({ state: 'hidden' });
+  await page.close();
+}
+
 // npm run build && npm run test:motion。只访问本地静态产物，外部诗句和歌曲不参与测试。
 test('生产构建的页面动效和可交互性', async (t) => {
   const server = await preview({ configFile: false, logLevel: 'silent', server: { host: '127.0.0.1', port: 0 } });
@@ -217,6 +298,7 @@ test('生产构建的页面动效和可交互性', async (t) => {
       await t.test('切页时主样式加载失败保留原布局，恢复后切换到新样式', () => checkNavigationStyles(browser, baseURL));
       await t.test('移动端悬浮导航、笔记分区与时间线', () => checkMobileRail(browser, baseURL));
       await t.test('触屏歌词封面、注音和歌曲署名', () => checkLyricCover(browser, baseURL));
+      await t.test('反色指针吸附控件、释放大卡片并尊重系统偏好', () => checkMagneticCursor(browser, baseURL));
       const page = await browser.newPage({ baseURL, viewport: { width: 1440, height: 900 } });
       page.setDefaultTimeout(10000);
       const errors = [];

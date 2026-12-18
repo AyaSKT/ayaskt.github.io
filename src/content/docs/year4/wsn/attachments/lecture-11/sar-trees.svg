@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="258" viewBox="0 0 720 258" lang="en">
+  <rect width="100%" height="100%" fill="white"/>
+  <g font-family="Times New Roman, Times, serif" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M41 110 L190 30" stroke="#111" stroke-width="1.8" fill="none"/>
+    <path d="M190 30 L358 30" stroke="#111" stroke-width="1.8" fill="none"/>
+    <path d="M358 30 L523 30" stroke="#111" stroke-width="1.8" fill="none"/>
+    <path d="M41 110 L190 190" stroke="#111" stroke-width="1.8" fill="none" stroke-dasharray="7 5"/>
+    <path d="M190 190 L358 190" stroke="#111" stroke-width="1.8" fill="none" stroke-dasharray="7 5"/>
+    <path d="M358 190 L523 190" stroke="#111" stroke-width="1.8" fill="none" stroke-dasharray="7 5"/>
+    <path d="M523 30 L676 110" stroke="#111" stroke-width="1.7" fill="none" stroke-dasharray="10 5 2 5"/>
+    <path d="M523 190 L676 110" stroke="#111" stroke-width="1.7" fill="none" stroke-dasharray="10 5 2 5"/>
+    <circle cx="41" cy="110" r="10" fill="#111" stroke="#111" stroke-width="1.7"/>
+    <circle cx="190" cy="30" r="10" fill="#111" stroke="#111" stroke-width="1.7"/>
+    <circle cx="190" cy="190" r="10" fill="#111" stroke="#111" stroke-width="1.7"/>
+    <circle cx="358" cy="30" r="10" fill="#111" stroke="#111" stroke-width="1.7"/>
+    <circle cx="358" cy="190" r="10" fill="#111" stroke="#111" stroke-width="1.7"/>
+    <circle cx="523" cy="30" r="10" fill="#111" stroke="#111" stroke-width="1.7"/>
+    <circle cx="523" cy="190" r="10" fill="#111" stroke="#111" stroke-width="1.7"/>
+    <circle cx="676" cy="110" r="10" fill="#111" stroke="#111" stroke-width="1.7"/>
+    <text x="37" y="88" font-size="23" fill="#111" font-weight="400" text-anchor="middle">C</text>
+    <text x="521" y="71" font-size="23" fill="#111" font-weight="400" text-anchor="middle">A</text>
+    <text x="521" y="166" font-size="23" fill="#111" font-weight="400" text-anchor="middle">B</text>
+    <text x="676" y="149" font-size="23" fill="#111" font-weight="400" text-anchor="middle">Sink</text>
+    <path d="M163 102 L230 102" stroke="#111" stroke-width="1.8" fill="none"/>
+    <text x="334" y="109" font-size="22" fill="#111" font-weight="400" text-anchor="middle">Tree rooted at A</text>
+    <path d="M163 136 L230 136" stroke="#111" stroke-width="1.8" fill="none" stroke-dasharray="7 5"/>
+    <text x="334" y="143" font-size="22" fill="#111" font-weight="400" text-anchor="middle">Tree rooted at B</text>
+    <path d="M90 237 L157 237" stroke="#111" stroke-width="1.7" fill="none" stroke-dasharray="10 5 2 5"/>
+    <text x="280" y="244" font-size="22" fill="#111" font-weight="400" text-anchor="middle">One-hop links to sink</text>
+    <circle cx="481" cy="237" r="9" fill="#111" stroke="#111" stroke-width="1.7"/>
+    <text x="581" y="244" font-size="22" fill="#111" font-weight="400" text-anchor="middle">Sensor node</text>
+  </g>
+</svg>

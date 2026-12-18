@@ -5,7 +5,6 @@ import BaseLayout from './BaseLayout.astro';
 import DisplayTitle from '../components/DisplayTitle.astro';
 import { splitCourse } from '../lib/home-library';
 import { flattenTree } from '../lib/doc-tree';
-import { courses } from '../data/courses';
 import DocsSidebar from '../components/DocsSidebar.astro';
 import DocsToc from '../components/DocsToc.astro';
 import DocsPrevNext from '../components/DocsPrevNext.astro';
@@ -22,13 +21,14 @@ import {
 
 interface Props extends DocNeighbours {
   doc: DocWithRoute;
+  courseOrder: number;
   tree: DocTreeNode[];
   headings: MarkdownHeading[];
   /** 外部传入的完整面包屑（含当前页且当前页无 href）；缺省时按树路径推导。 */
   breadcrumb?: { label: string; href?: string }[];
 }
 
-const { doc, tree, headings, prev, next, breadcrumb: passedBreadcrumb } = Astro.props;
+const { doc, courseOrder, tree, headings, prev, next, breadcrumb: passedBreadcrumb } = Astro.props;
 // 只在目录完全相同时复用桌面滚动容器、展开状态和 GlassLens。跨课程或目录改版自动重建。
 const sidebarKey = 'docs-sidebar-' + createHash('sha256').update(JSON.stringify(tree)).digest('hex').slice(0, 16);
 // 课程 README（包括旧版课程入口）以 index.md(x) 发布。杂项的金曲索引仍使用普通文档布局。
@@ -42,7 +42,6 @@ const chineseTitle = course && /\p{Script=Han}/u.test(title) ? splitCourse(title
 // 面包屑：外部传入就整份采用，缺省时仍由树路径推导（分区根节点 → 中间目录 → 当前文档）。
 const trail = getTreePath(tree, doc.id);
 const docOrder = flattenTree(tree).findIndex(node => node.id === doc.id);
-const courseOrder = courses.findIndex(item => item.id === doc.data.courseId);
 const treeCrumbs: { label: string; href?: string }[] = trail.map((node, index) => (
   index === trail.length - 1 || !node.href ? { label: node.label } : { label: node.label, href: node.href }
 ));

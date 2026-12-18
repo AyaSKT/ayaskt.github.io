@@ -1,0 +1,72 @@
+{
+  "name": "ayaskt-notes",
+  "displayName": "Ayaskt 笔记助手",
+  "description": "为 Ayaskt Workspace 的课程讲义和独立笔记提供实时预览、语法模板、图片归档与写作检查。",
+  "version": "0.3.0",
+  "publisher": "ayaskt",
+  "private": true,
+  "license": "UNLICENSED",
+  "engines": { "vscode": "^1.97.0" },
+  "categories": ["Other", "Snippets"],
+  "extensionKind": ["workspace"],
+  "capabilities": {
+    "untrustedWorkspaces": { "supported": false, "description": "实时预览会运行当前博客的 Astro 配置与本地插件。" },
+    "virtualWorkspaces": { "supported": false }
+  },
+  "activationEvents": ["workspaceContains:src/plugins/remark-md3-directives.ts"],
+  "main": "./src/extension.cjs",
+  "scripts": {
+    "test": "node --test test/*.test.cjs",
+    "package": "npx --yes @vscode/vsce@4.1.1 package --no-dependencies --allow-missing-repository --skip-license"
+  },
+  "files": ["media/**", "src/**", "README.md"],
+  "contributes": {
+    "viewsContainers": {
+      "activitybar": [{ "id": "ayaskt-notes", "title": "Ayaskt 笔记", "icon": "media/book.svg" }]
+    },
+    "views": {
+      "ayaskt-notes": [{ "type": "webview", "id": "ayasktNotes.tools", "name": "写作工具", "when": "ayasktNotes.project" }]
+    },
+    "commands": [
+      { "command": "ayasktNotes.sidebar", "category": "Ayaskt 笔记", "title": "打开写作工具", "icon": "$(notebook)" },
+      { "command": "ayasktNotes.preview", "category": "Ayaskt 笔记", "title": "实时分栏预览", "icon": "$(book)" },
+      { "command": "ayasktNotes.toggleScroll", "category": "Ayaskt 笔记", "title": "绑定或解绑左右滚动", "icon": "$(link)" },
+      { "command": "ayasktNotes.selection", "category": "Ayaskt 笔记", "title": "预览选中内容", "icon": "$(preview)" },
+      { "command": "ayasktNotes.insert", "category": "Ayaskt 笔记", "title": "插入笔记模板", "icon": "$(insert)" },
+      { "command": "ayasktNotes.newNote", "category": "Ayaskt 笔记", "title": "新建课程或独立笔记", "icon": "$(new-file)" },
+      { "command": "ayasktNotes.insertImage", "category": "Ayaskt 笔记", "title": "归档并插入图片", "icon": "$(file-media)" },
+      { "command": "ayasktNotes.insertLink", "category": "Ayaskt 笔记", "title": "插入笔记链接", "icon": "$(link)" },
+      { "command": "ayasktNotes.check", "category": "Ayaskt 笔记", "title": "检查当前笔记", "icon": "$(checklist)" }
+    ],
+    "menus": {
+      "commandPalette": [
+        { "command": "ayasktNotes.toggleScroll", "when": "ayasktNotes.project" }
+      ],
+      "editor/title": [
+        { "command": "ayasktNotes.preview", "when": "ayasktNotes.active", "group": "navigation@1" },
+        { "command": "ayasktNotes.insert", "when": "ayasktNotes.active", "group": "navigation@2" },
+        { "command": "ayasktNotes.sidebar", "when": "ayasktNotes.active", "group": "navigation@3" }
+      ],
+      "editor/context": [
+        { "command": "ayasktNotes.selection", "when": "ayasktNotes.active && editorHasSelection", "group": "ayaskt@1" },
+        { "command": "ayasktNotes.insert", "when": "ayasktNotes.active", "group": "ayaskt@2" },
+        { "command": "ayasktNotes.insertImage", "when": "ayasktNotes.active", "group": "ayaskt@3" },
+        { "command": "ayasktNotes.insertLink", "when": "ayasktNotes.active", "group": "ayaskt@4" }
+      ]
+    },
+    "keybindings": [
+      { "command": "ayasktNotes.preview", "key": "ctrl+k shift+p", "mac": "cmd+k shift+p", "when": "ayasktNotes.active && editorTextFocus" },
+      { "command": "ayasktNotes.insert", "key": "ctrl+k shift+i", "mac": "cmd+k shift+i", "when": "ayasktNotes.active && editorTextFocus" },
+      { "command": "editor.action.clipboardPasteAction", "key": "ctrl+v", "mac": "ctrl+v", "when": "isMac && ayasktNotes.active && editorTextFocus && !editorReadonly && config.ayasktNotes.pasteImages" }
+    ],
+    "configuration": {
+      "title": "Ayaskt 笔记",
+      "properties": {
+        "ayasktNotes.autoOpenMdx": { "type": "boolean", "scope": "resource", "default": true, "description": "打开博客中的 .mdx 笔记时，自动显示写作工具和实时分栏预览，保持源码编辑焦点。" },
+        "ayasktNotes.pasteImages": { "type": "boolean", "scope": "resource", "default": true, "description": "将粘贴的图片放入 attachments/笔记名/。macOS 也可使用 Ctrl+V。" },
+        "ayasktNotes.delay": { "type": "number", "scope": "resource", "minimum": 80, "maximum": 2000, "default": 260, "description": "停止输入后更新预览的等待时间（毫秒）。" },
+        "ayasktNotes.nodePath": { "type": "string", "default": "node", "scope": "machine", "description": "Node 可执行文件的名称或绝对路径。建议使用 Node 24。" }
+      }
+    }
+  }
+}

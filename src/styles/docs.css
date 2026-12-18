@@ -388,16 +388,25 @@
   font-variant-numeric: tabular-nums;
 }
 .docs-meta :is(span, time) { display: inline-flex; align-items: center; gap: 6px; }
-.md3-article-header + .docs-prose-body > hr:first-child { display: none; }
 
+/* 二级标题前已有 Markdown 分割线时，保留原有的 hr，省去标题自带的线和多余留白。 */
+.docs-prose-body hr { margin-block: 2.3rem; border: 0; }
+.docs-prose-body hr, .docs-prose-body > h2 { border-block-start: 1px solid var(--md-sys-color-outline-variant); }
+.docs-prose-body > hr:has(+ h2) { margin-block-end: 0; break-after: avoid; }
+.docs-prose-body > hr + h2 { margin-block-start: 0; border-block-start: 0; }
 .docs-prose-body :is(h1, h2, h3, h4, h5, h6) { scroll-margin-block-start: 28px; }
-.docs-prose-body > h2 { margin-block: 3.25em .75em; font: var(--aw-heading-2); }
+.docs-prose-body > h2 {
+  --docs-heading-gap: clamp(1.25rem, 2vw, 1.75rem);
+  margin-block: 2em .75em;
+  padding-block-start: var(--docs-heading-gap);
+  font: var(--aw-heading-2);
+}
 .docs-prose-body > h3 { margin-block: 2.25em .65em; font: var(--aw-heading-3); }
 .docs-prose-body > h4 { margin-block: 1.75em .5em; font: var(--aw-heading-4); }
 .docs-prose-body > :is(h2, h3) + :is(h3, h4) { margin-block-start: 1em; }
-.docs-prose-body > h2:has(+ .docs-chapter-index):not(:first-child) { margin-block-start: 1.75em; }
+.docs-prose-body > h2:where(:has(+ .docs-chapter-index)) { margin-block-start: 1.25em; }
 .docs-prose-body :is(h5, h6) { margin-block: 1.25rem .5rem; font: var(--md-sys-typescale-title-medium-emphasized); }
-.docs-prose-body > :first-child, .docs-prose-body > hr:first-child + h2 { margin-block-start: 0; }
+.docs-prose-body > :first-child { margin-block-start: 0; }
 .docs-prose-body :where(ul, ol) { padding-inline-start: 1.55em; }
 .docs-prose-body :where(li + li) { margin-block-start: .25em; }
 /* 章节目录沿用插件标注的列表，普通列表保留原有间距。 */
@@ -427,7 +436,7 @@
 .docs-prose-body :is(h2, h3, h4):has(.md3-heading-anchor) { position: relative; }
 .md3-heading-anchor {
   position: absolute;
-  inset: 0 100% auto auto;
+  inset: var(--docs-heading-gap, 0) 100% auto auto;
   font-size: .72em;
   line-height: inherit;
   padding-inline: .2em;
@@ -521,8 +530,6 @@
 }
 .docs-prose-body .task-list-item { list-style: none; }
 .docs-prose-body .task-list-item input { margin-inline: -1.25em .3em; accent-color: var(--md-sys-color-primary); }
-/* 保留 Markdown 主题分隔的语义和留白。 */
-.docs-prose-body hr { margin-block: 2.3rem; block-size: 0; border: 0; }
 
 /* 只处理正文插图，歌词、课程卡与播放器继续使用各自的封面裁切。 */
 .docs-prose-body figure { margin: 1.5em 0; }
@@ -530,6 +537,8 @@
   margin-inline: auto;
   border-radius: var(--md-sys-shape-corner-large);
 }
+/* WSN 讲义的图表已按内容裁切，圆角会遮住靠近边缘的坐标和图例。 */
+[data-course-id="wsn"] .docs-prose-body .md3-note-image { border-radius: 0; }
 .docs-prose-body figcaption {
   margin-block-start: .65rem;
   font: var(--md-sys-typescale-weight-editorial-body) var(--aw-size-body)/1.65 var(--md-sys-typescale-font-editorial);

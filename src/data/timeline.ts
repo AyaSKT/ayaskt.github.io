@@ -1,6 +1,5 @@
-// 本文件由迁移脚本生成，请勿手工编辑。
-// 数据来源：旧站 docs/timeline.md（手写 frontmatter）与 .vitepress/theme/generated/timeline-entries.json（阶段与篇目）。
-// 需要调整时改生成器或上游数据，然后重新跑迁移。
+// 新笔记按文档的分区、课程和更新时间自动归档。
+// 下方保留旧站的阶段顺序、题注、封面和历史日期修正。新增讲义无需在 noteIds 中登记。
 import timelineCover11 from '../content/docs/year3/ccd/attachments/index/1779783811122.png';
 import timelineCover8 from '../content/docs/year3/ccd/attachments/index/1779784870101.jpg';
 import timelineCover13 from '../content/docs/year3/dsp/attachments/index/1773557886618.png';
@@ -15,13 +14,19 @@ import timelineCover4 from '../content/docs/year3/it/attachments/index/178315167
 import timelineCover3 from '../content/docs/year4/adc/attachments/index/1793780893664.jpg';
 import timelineCover1 from '../content/docs/year4/adc/attachments/index/spring-storm-cover.jpg';
 import timelineCover2 from '../content/docs/year4/mc/attachments/lecture-1/shinuna-cover.webp';
+import wsnCover from '../content/docs/year4/wsn/attachments/index/IMG-3807.jpg';
 import type { TimelineConfig } from '../lib/timeline';
 
 export const timelineConfig: TimelineConfig = {
   title: '学习时间线',
   kicker: 'AYASKT WORKSPACE · TIMELINE',
-  sections: ['year4', 'year3', 'early'],
-  excludedCourseIds: ['ms'],
+  sections: ['year4', 'year3', 'early', 'notes'],
+  // 只排除旧站未归档的复习材料和示例文章，后续新增的 MS 讲义及独立笔记正常收录。
+  excludedDocIds: [
+    'early/ms/b4p1.md', 'early/ms/b4p2.md', 'early/ms/b4p3.md', 'early/ms/b4p4.md',
+    'notes/calculus.md', 'notes/linear-algebra.md', 'notes/probability.md',
+  ],
+  groupOrder: 'latest',
   noteOrder: 'course-order',
   dateAccents: {
     '2026-12': 'green',
@@ -40,6 +45,14 @@ export const timelineConfig: TimelineConfig = {
     '2024-11': 'purple',
   },
   groupOverrides: {
+    'wsn::2026-12': {
+      course: '无线传感器网络 WSN',
+      title: 'Lecture 1 - 15',
+      description: '恍若被人放开的气球般飘摇无依',
+      cover: wsnCover,
+      imageAlt: '两位白发少女牵着手跑过一辆燃烧的卡车',
+      imagePosition: 'center 30%',
+    },
     'adc::2026-12': {
       course: '高阶数字通信 ADC',
       title: 'Lecture 11 - 15',
@@ -305,8 +318,6 @@ export const timelineConfig: TimelineConfig = {
         'year3/epmf/block-2/block-2-examples.md',
         'year3/epmf/block-1/lecture-1.md',
         'year3/epmf/block-2/lecture-5.md',
-        'year3/epmf/block-3/block-3-additional-reading.md',
-        'year3/epmf/block-3/course-revisit.md',
       ],
     },
     'emft::2026-04': {

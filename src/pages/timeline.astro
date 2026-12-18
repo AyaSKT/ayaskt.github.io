@@ -12,7 +12,7 @@ const firstCover = entries.find((entry) => entry.cover);
 const stats = [
   { label: '阶段', value: entries.length },
   { label: '笔记', value: years.reduce((sum, year) => sum + year.noteCount, 0) },
-  { label: '课程', value: new Set(entries.map((entry) => entry.courseId ?? entry.category)).size },
+  { label: '课程', value: new Set(entries.map(entry => entry.courseId).filter(Boolean)).size },
   { label: '月份', value: years.reduce((sum, year) => sum + year.months.length, 0) },
 ];
 const monthLabels = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
@@ -50,7 +50,7 @@ const cookie = Array.from({ length: 96 }, (_, i) => {
     </header>
 
     {years.length === 0 ? (
-      <p class="timeline-empty">时间线还是空的。给笔记补上 updatedAt 与 section 之后，学习记录就会出现在这里。</p>
+      <p class="timeline-empty">时间线还是空的。在课程目录或笔记目录中添加第一篇笔记后，学习记录就会出现在这里。</p>
     ) : (
       <div data-timeline>
         <svg width="0" height="0" aria-hidden="true" class="timeline-defs">

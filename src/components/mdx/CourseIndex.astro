@@ -2,20 +2,27 @@
 // 课程索引：纯静态渲染，所有数据在构建期解析完毕，页面不带任何客户端脚本。
 import ContentImage from '../content/ContentImage.astro';
 import Icon from '../Icon.astro';
-import { getAllDocs } from '../../lib/docs';
-import { resolveCourseGroups, type CourseIndexProps } from '../../lib/course-index';
+import { getLibrary } from '../../lib/docs';
+import { managedCourseGroups, resolveCourseGroups, type CourseIndexProps } from '../../lib/course-index';
 import '../../styles/course-index.css';
 
 type Props = CourseIndexProps;
 
 const props: CourseIndexProps = Astro.props;
-const groups = resolveCourseGroups(await getAllDocs(), props, Astro.url.pathname);
+const { docs, courses } = await getLibrary();
+const path = decodeURI(Astro.url.pathname).replace(/\/+$/, '');
+const landing = docs.find(doc => doc.href === path);
+const course = courses.find(item => item.landingId === landing?.id);
+const groups = resolveCourseGroups(docs, course ? {
+  groups: managedCourseGroups(course, docs, props.groups),
+  hideCover: props.hideCover, showPreview: props.showPreview,
+} : props, path);
 // 补零只做一次，01 / 02 的等宽对齐交给样式里的 tabular-nums。
 const pad = (value: number): string => String(value).padStart(2, '0');
 ---
 <nav class="md3-course-index" aria-label="课程索引">
   {groups.length === 0 ? (
-    <p class="md3-course-index__empty">这个分区还没有可索引的课程，补上 frontmatter 后会自动出现。</p>
+    <p class="md3-course-index__empty">这里还没有已发布的笔记。</p>
   ) : (
     groups.map((group) => (
       <section class="md3-course-index__group">

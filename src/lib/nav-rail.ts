@@ -169,8 +169,12 @@ const MISC_FIXED_LINKS: readonly NavRailMenuLink[] = [
 type GroupMeta = Omit<NavRailGroupPanel, 'kind' | 'links' | 'sections' | 'count'>;
 
 function normalizePath(path: string): string {
-  const trimmed = String(path ?? '').replace(/\/+$/, '');
-  return trimmed || '/';
+  const trimmed = String(path ?? '').replace(/\/+$/, '') || '/';
+  try {
+    return decodeURI(trimmed);
+  } catch {
+    return trimmed;
+  }
 }
 
 function covers(scope: string, path: string): boolean {
@@ -388,7 +392,7 @@ function scopeDocs(docs: readonly NavRailDocLike[], scope: string): NavRailDocLi
 
 /** 课程笔记数：课程首页、迁移前的遗留文档与占位文档都不计。 */
 function countCourseNotes(docs: readonly NavRailDocLike[], scope: string): number {
-  return scopeDocs(docs, scope).filter((doc) => !doc.data.legacy && !doc.data.stub).length;
+  return scopeDocs(docs, scope).filter((doc) => !doc.data.legacy && !doc.data.stub && !/\/index\.mdx?$/.test(doc.id)).length;
 }
 
 /** 课程入口：一门课一行，副标题是该课的笔记数，作用域就落在课程首页上。 */
@@ -442,10 +446,11 @@ function buildCourseSection(
   };
 }
 
-/** 课程模式的杂项：不铺杂项文档，只留金曲与更新日志两个固定入口。 */
+/** 独立笔记通过索引进入，子目录沿用同一高亮范围。 */
 function courseMiscLinks(docs: readonly NavRailDocLike[]): NavRailMenuLink[] {
   const [songs, changelog] = MISC_FIXED_LINKS;
   const noteCount = scopeDocs(docs, songs.href).length;
+  const notes = docs.find(doc => doc.route === 'notes');
   return [
     {
       ...songs,
@@ -454,6 +459,7 @@ function courseMiscLinks(docs: readonly NavRailDocLike[]): NavRailMenuLink[] {
       noteCount,
     },
     { ...changelog },
+    ...(notes ? [{ ...toLink(notes), title: '独立笔记', scope: notes.href }] : []),
   ];
 }
 
@@ -467,7 +473,7 @@ const PANEL_BUILDERS: Record<NavRailGroupId, (docs: readonly NavRailDocLike[], m
 
 /**
  * 课程模式的面板：第四学年平铺课程入口，第三学年与早期按学期切块，
- * 杂项只留两个固定入口；没有课程时给空块，不回落到迁移前的分区文档。
+ * 杂项还提供独立笔记入口；没有课程时给空块，不回落到迁移前的分区文档。
  */
 function buildCoursePanel(
   id: NavRailGroupId,
@@ -486,6 +492,16 @@ function buildCoursePanel(
   }
   const semesters: readonly DocSemester[] = id === 'year3' ? YEAR3_SEMESTERS : EARLY_SEMESTERS;
   const sections = semesters.map((semester) => buildCourseSection(docs, byId, catalog, id, semester));
+  const unassigned = sectionCourses(catalog, id).filter(course => !course.semester);
+  if (unassigned.length) {
+    sections.push({
+      id: id + '-others', label: '其他课程',
+      links: unassigned.map(course => {
+        const href = courseLandingHref(course, byId);
+        return toCourseLink(course, href, countCourseNotes(docs, href));
+      }),
+    });
+  }
   return makePanel({ ...meta, unitLabel: id === 'year3' ? COURSE_UNIT : ITEM_UNIT }, [], sections);
 }
 

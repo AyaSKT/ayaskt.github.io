@@ -6,6 +6,7 @@
 html.md3-custom-cursor,
 html.md3-custom-cursor :where(
   a, button, summary, label, .katex, .cursor-pointer, .cursor-grab, [data-cursor],
+  [role='button'], [role='link'], [role='tab'], [role='switch'], [role='radio'], [role='checkbox'], [role='menuitem'],
   input[type='checkbox'], input[type='radio'], input[type='range']
 ) { cursor: none !important; }
 

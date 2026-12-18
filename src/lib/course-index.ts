@@ -6,6 +6,7 @@
  * 类型，因此可以在 node:test 里直接调用。
  */
 import type { ImageMetadata } from 'astro';
+import type { CourseSpec } from '../data/courses';
 import type { DocSection } from '../config/site';
 import { extractDocPlainText } from './doc-text';
 
@@ -83,6 +84,12 @@ export interface CourseDocLike {
   filePath?: string;
   data: {
     title: string;
+    titleEn?: string;
+    subtitle?: string;
+    badge?: string;
+    draft?: boolean;
+    legacy?: boolean;
+    stub?: boolean;
     description?: string;
     category?: string;
     section?: string;
@@ -104,7 +111,7 @@ const UNCATEGORIZED = '未分类';
 /** 目录落地页不是课程，只有它下面的文档才算。 */
 function isLandingDoc(id: string): boolean {
   const normalized = id.replace(/\\/g, '/').toLowerCase();
-  if (LANDING_SUFFIXES.some((suffix) => normalized.endsWith(suffix))) return true;
+  if (LANDING_SUFFIXES.some((suffix) => normalized.split('/').at(-1) === suffix)) return true;
   return normalized.slice(normalized.lastIndexOf('/') + 1) === 'index';
 }
 
@@ -177,7 +184,7 @@ function aggregateGroups(
   const buckets = new Map<string, CourseDocLike[]>();
 
   for (const doc of docs) {
-    if (doc.data.section !== section) continue;
+    if (doc.data.section !== section || doc.data.draft || doc.data.legacy || doc.data.stub) continue;
     if (props.category && doc.data.category !== props.category) continue;
     if (currentHref && doc.href === currentHref) continue;
     if (isLandingDoc(doc.id) || excluded.has(doc.id)) continue;
@@ -221,4 +228,50 @@ export function resolveCourseGroups(
   const groups = props.groups;
   if (groups) return groups.map((group) => resolveExplicitGroup(byId, group, props.hideCover, props.showPreview));
   return aggregateGroups(docs, props, currentHref);
+}
+
+/** 课程首页沿用已有的双语卡片与章节名。收录和顺序只看已发布的课程树。 */
+export function managedCourseGroups(
+  course: CourseSpec,
+  docs: readonly CourseDocLike[],
+  presets: readonly CourseGroup[] = [],
+): CourseGroup[] {
+  const byId = new Map(docs.map(doc => [doc.id, doc]));
+  const custom = new Map<string, { group: CourseGroup; item: CourseItem }>();
+  const byFolder = new Map<string, CourseGroup | null>();
+  const folder = (id: string) => id.slice(0, id.lastIndexOf('/'));
+  for (const group of presets) {
+    for (const item of group.items) {
+      custom.set(item.id, { group, item });
+      const key = folder(item.id);
+      // 同一目录跨多个主题时，不猜测新讲义的主题归属。
+      if (!byFolder.has(key)) byFolder.set(key, group);
+      else if (byFolder.get(key) !== group) byFolder.set(key, null);
+    }
+  }
+  const result = new Map<string, CourseGroup>();
+  function walk(nodes: typeof course.children, sections: string[] = []) {
+    for (const node of nodes) {
+      if (node.kind === 'group') {
+        const overview = node.label.endsWith('课程总览') || node.label === course.title;
+        walk(node.children, overview ? sections : [...sections, node.label]);
+        continue;
+      }
+      const doc = byId.get(node.id);
+      if (!doc || doc.data.legacy || doc.data.stub || doc.data.draft || isLandingDoc(doc.id)) continue;
+      const preset = custom.get(doc.id);
+      const group = preset?.group ?? byFolder.get(folder(doc.id));
+      const title = group?.title ?? (sections.join(' · ') || (presets.length ? '补充笔记' : '课程笔记'));
+      const bucket = result.get(title) ?? { title, description: group?.description, items: [] };
+      const lecture = /(?:^|[-/])lecture-?(\d+[a-z]?(?:-\d+[a-z]?)*)(?=[-.])/i.exec(doc.id);
+      const number = lecture?.[1].replace(/^\d+/, value => value.padStart(2, '0'));
+      bucket.items.push(preset?.item ?? {
+        id: doc.id, title: node.label ?? doc.data.title, subtitle: doc.data.titleEn ?? doc.data.subtitle,
+        code: doc.data.badge || (number ? 'Lecture ' + number : undefined),
+      });
+      result.set(title, bucket);
+    }
+  }
+  walk(course.children);
+  return [...result.values()];
 }

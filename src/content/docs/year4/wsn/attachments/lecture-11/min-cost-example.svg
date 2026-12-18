@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="207" viewBox="0 0 720 207" lang="en">
+  <rect width="100%" height="100%" fill="white"/>
+  <g font-family="Arial, Helvetica, sans-serif" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M54 172 L260 37" stroke="#2eabed" stroke-width="1.8" fill="none"/>
+    <path d="M260 37 L457 172" stroke="#2eabed" stroke-width="1.8" fill="none"/>
+    <path d="M54 172 L457 172" stroke="#2eabed" stroke-width="1.8" fill="none"/>
+    <path d="M457 172 L659 172" stroke="#2eabed" stroke-width="1.8" fill="none"/>
+    <circle cx="54" cy="172" r="22" fill="#fff" stroke="#0070c0" stroke-width="1.7"/>
+    <text x="54" y="180.75" font-size="25" fill="#111" font-weight="400" text-anchor="middle">Z</text>
+    <circle cx="260" cy="37" r="22" fill="#fff" stroke="#0070c0" stroke-width="1.7"/>
+    <text x="260" y="45.75" font-size="25" fill="#111" font-weight="400" text-anchor="middle">Y</text>
+    <circle cx="457" cy="172" r="22" fill="#fff" stroke="#0070c0" stroke-width="1.7"/>
+    <text x="457" y="180.75" font-size="25" fill="#111" font-weight="400" text-anchor="middle">X</text>
+    <circle cx="659" cy="172" r="22" fill="#21aade" stroke="#0070c0" stroke-width="1.7"/>
+    <text x="660" y="134" font-size="23" fill="#111" font-weight="400" text-anchor="middle">Sink</text>
+    <rect x="142.22" y="90.3" width="29.57" height="27.6" rx="0" fill="#fff" stroke="none" stroke-width="2"/>
+    <text x="157" y="111" font-size="23" fill="#111" font-weight="600" text-anchor="middle">2</text>
+    <rect x="327.64" y="90.3" width="56.71" height="27.6" rx="0" fill="#fff" stroke="none" stroke-width="2"/>
+    <text x="356" y="111" font-size="23" fill="#111" font-weight="600" text-anchor="middle">2.7</text>
+    <rect x="228.65" y="159.3" width="56.71" height="27.6" rx="0" fill="#fff" stroke="none" stroke-width="2"/>
+    <text x="257" y="180" font-size="23" fill="#111" font-weight="600" text-anchor="middle">3.5</text>
+    <rect x="534.64" y="159.3" width="56.71" height="27.6" rx="0" fill="#fff" stroke="none" stroke-width="2"/>
+    <text x="563" y="180" font-size="23" fill="#111" font-weight="600" text-anchor="middle">0.5</text>
+  </g>
+</svg>

@@ -10,17 +10,38 @@ const HIDDEN_SELECTOR = [
   'input:not([type="checkbox"], [type="radio"], [type="range"])', 'textarea', 'select',
   '[contenteditable]:not([contenteditable="false"])',
 ].join(', ');
-const CHIP_SELECTOR = [
-  '.md3-filter-chip', '.md3-rail-link', '.md3-rail-tab', '.md3-search-pill', '.md3-rail-glass__search',
-  '.md3-rail-fab', '.md3-icon-button', '.md3-topbar-search', '.monet-swatch', '.lab-anchor',
-  '.md3-code-copy', '.md3-code-group__tab', '.md3-mermaid-btn', 'button[role="switch"]',
-  '.monet-segment', '.monet-segments button', '[data-cursor="chip"]',
+// 原生控件和玻璃控件共用交互语义，命中图标、文字时向上找最近的操作。
+const INTERACTIVE_SELECTOR = [
+  'a[href]', 'button', 'summary', 'input[type="checkbox"]', 'input[type="radio"]', 'label[for]',
+  '[role="button"]', '[role="link"]', '[role="tab"]', '[role="switch"]', '[role="radio"]',
+  '[role="checkbox"]', '[role="menuitem"]', '[data-cursor="chip"]', '[data-cursor="default"]',
+  // 大卡片只在可见的操作入口上吸附。
+  '.home-note__meta > svg', '.docs-next-card > svg', '.md3-course-index__arrow',
+  '.home-friend__action', 'a.home-update .home-update__more',
 ].join(', ');
+const DISABLED_SELECTOR = ':disabled, [aria-disabled="true"], [data-disabled], [inert]';
 const DRAG_SELECTOR = '.lab-shape-stage, .lab-race__runway, [data-cursor="drag"]';
-const INTERACTIVE_SELECTOR = 'a, button, summary, .home-note, .docs-next-card, .lab-color-card, [data-cursor="default"]';
 const SELECTED_SELECTOR = '[aria-pressed="true"], [aria-selected="true"], [aria-current="page"], [aria-checked="true"]';
 
 type CursorMode = 'hidden' | 'chip' | 'drag' | 'default' | 'idle';
+
+function chipBounds(target: Element) {
+  if (target.matches('[data-cursor="chip"]')) return target.getBoundingClientRect();
+  // 最宽覆盖正文的一行折叠标题。跨行链接、图文卡片仍让圆点跟随实际点击位置。
+  const boxes = target.getClientRects();
+  if (boxes.length !== 1) return null;
+  const box = boxes[0];
+  return box.width > 0 && box.width <= 720 && box.height > 0 && box.height <= 96 ? box : null;
+}
+
+function chipRadius(target: Element, box: DOMRect) {
+  if (target.matches(SELECTED_SELECTOR)) return '10px';
+  const radius = getComputedStyle(target).borderRadius;
+  const half = Math.min(box.width, box.height) / 2;
+  // rounded-full 的计算值可达数千万像素，按真实半径插值才能平滑过渡到小圆角。
+  if (!radius || radius === '0px') return `${Math.min(half, 8)}px`;
+  return /^\S+px$/.test(radius) && parseFloat(radius) > half ? `${half}px` : radius;
+}
 
 function startCursor() {
   let cursor: HTMLElement | null;
@@ -35,7 +56,8 @@ function startCursor() {
   let frame = 0;
   let hit: Element | null = null;
   let lastHit: Element | null = null;
-  let active: HTMLElement | null = null;
+  let active: Element | null = null;
+  let bounds: DOMRect | null = null;
   let mode: CursorMode = 'hidden';
   let measure = false;
   let nativeScrollbar: HTMLElement | null = null;
@@ -69,7 +91,7 @@ function startCursor() {
     nativeScrollbar?.setAttribute('data-md3-scrollbar-pointer', '');
   }
 
-  function setTarget(next: HTMLElement | null, nextMode: CursorMode) {
+  function setTarget(next: Element | null, nextMode: CursorMode) {
     if (active === next && mode === nextMode) return;
     if (mode === 'chip') {
       chipResize.disconnect();
@@ -82,19 +104,26 @@ function startCursor() {
       chipResize.observe(next);
       chipChanges.observe(next, {
         attributes: true,
-        attributeFilter: ['style', 'class', 'aria-pressed', 'aria-selected', 'aria-current', 'aria-checked'],
+        attributeFilter: [
+          'style', 'class', 'disabled', 'aria-disabled', 'data-disabled',
+          'aria-pressed', 'aria-selected', 'aria-current', 'aria-checked',
+        ],
       });
     }
   }
 
   function resolveTarget(node: Element) {
     if (node.closest(HIDDEN_SELECTOR)) return setTarget(null, 'hidden');
-    const chip = node.closest<HTMLElement>(CHIP_SELECTOR);
-    if (chip) return setTarget(chip, 'chip');
-    const drag = node.closest<HTMLElement>(DRAG_SELECTOR);
+    const drag = node.closest(DRAG_SELECTOR);
     if (drag) return setTarget(drag, 'drag');
-    const target = node.closest<HTMLElement>(INTERACTIVE_SELECTOR);
-    setTarget(target, target ? 'default' : 'idle');
+    const target = node.closest(INTERACTIVE_SELECTOR);
+    if (!target || target.closest(DISABLED_SELECTOR)) return setTarget(null, 'idle');
+    if (target instanceof HTMLLabelElement
+      && !target.control?.matches('button:enabled, input:enabled:is([type="checkbox"], [type="radio"])')) {
+      return setTarget(null, 'idle');
+    }
+    if (target.closest('[data-cursor="default"], [data-cursor-label]')) return setTarget(target, 'default');
+    setTarget(target, 'chip');
   }
 
   function paint() {
@@ -104,23 +133,23 @@ function startCursor() {
     const oldTarget = active;
     if (!hit?.isConnected) hit = document.elementFromPoint(x, y);
     if (!hit) setTarget(null, 'hidden');
-    else if (hit !== lastHit) resolveTarget(hit);
+    else if (hit !== lastHit || measure) resolveTarget(hit);
     lastHit = hit;
 
     // 同一磁吸目标内的普通鼠标移动无需再测量；滚动、按压和尺寸变化才刷新边界。
-    const chip = mode === 'chip' ? active : null;
-    const rect = chip && measure ? chip.getBoundingClientRect() : null;
-    const radius = chip && rect
-      ? (chip.matches(SELECTED_SELECTOR) ? '10px' : getComputedStyle(chip).borderRadius)
-      : '';
+    const wasSnapped = !!bounds;
+    if (mode !== 'chip' || !active) bounds = null;
+    else if (measure) bounds = chipBounds(active);
+    const rect = measure ? bounds : null;
+    const radius = active && rect ? chipRadius(active, rect) : '';
     measure = false;
 
-    if (previous !== mode || oldTarget !== active) {
+    if (previous !== mode || oldTarget !== active || wasSnapped !== !!bounds) {
       cursor.classList.toggle('is-visible', mode !== 'hidden');
       cursor.classList.toggle('-active', !!active);
-      cursor.classList.toggle('-chip', !!chip);
+      cursor.classList.toggle('-chip', !!bounds);
       cursor.classList.toggle('-drag', mode === 'drag');
-      if (previous === 'chip' && !chip) {
+      if (wasSnapped && !bounds) {
         cursor.style.width = cursor.style.height = cursor.style.borderRadius = '';
       }
       if (label) {
@@ -134,9 +163,9 @@ function startCursor() {
     if (rect) {
       cursor.style.width = `${Math.max(24, rect.width)}px`;
       cursor.style.height = `${Math.max(24, rect.height)}px`;
-      cursor.style.borderRadius = radius && radius !== '0px' ? radius : `${rect.height / 2}px`;
+      cursor.style.borderRadius = radius;
       cursor.style.translate = `${rect.left + rect.width / 2}px ${rect.top + rect.height / 2}px`;
-    } else if (!chip) {
+    } else if (!bounds) {
       cursor.style.translate = `${x}px ${y}px`;
     }
     if (label?.textContent) {
@@ -149,6 +178,7 @@ function startCursor() {
     if (frame) cancelAnimationFrame(frame);
     frame = 0;
     hit = lastHit = null;
+    bounds = null;
     pressed = false;
     scrollbar(null);
     setTarget(null, 'hidden');
@@ -194,7 +224,7 @@ function startCursor() {
     if (!enabled && supported() && !dialogOpen && cursor) enable(true);
     if (!enabled) return;
     hit = event.target instanceof Element ? event.target : null;
-    if (event.type !== 'pointermove') {
+    if (event.type === 'pointerdown' || event.type === 'pointerup') {
       pressed = event.type === 'pointerdown';
       measure = true;
       // 拖动原生滑块时，Chrome / WebKit 只有 scroll 事件，没有可用于跟随的坐标。
@@ -221,6 +251,8 @@ function startCursor() {
   }
 
   const passive = { capture: true, passive: true };
+  // 组件水合、折叠和入场动画都可能在鼠标静止时换掉命中元素。
+  document.addEventListener('pointerover', pointer, passive);
   document.addEventListener('pointermove', pointer, passive);
   document.addEventListener('pointerdown', pointer, passive);
   document.addEventListener('pointerup', pointer, passive);
@@ -234,6 +266,12 @@ function startCursor() {
     if (event.clientX >= root.clientWidth || event.clientY >= root.clientHeight) scrollbar(root);
   }, passive);
   document.addEventListener('scroll', retarget, passive);
+  // 入场位移不会触发 ResizeObserver。菜单或其祖先停稳后，校准静止指针下的控件。
+  function settle(event: Event) {
+    if (bounds && event.target instanceof Element && event.target.contains(active)) retarget();
+  }
+  document.addEventListener('animationend', settle, passive);
+  document.addEventListener('transitionend', settle, passive);
   window.addEventListener('resize', retarget);
   window.addEventListener('blur', leave);
   document.addEventListener('astro:before-swap', (event) => {

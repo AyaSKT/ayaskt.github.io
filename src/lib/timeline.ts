@@ -31,7 +31,7 @@ export interface TimelineOverride {
 }
 
 /**
- * 以 `${groupKey}::${period}`（例如 `emft::2023-11`）为键的组级覆盖项，
+ * 以 `${groupKey}::${period}`（例如 `emft::2023-11`、`category:数学::2026-12`）为键的组级覆盖项，
  * 优先级高于文档级 overrides，用来把一段课程讲次整组改写。
  */
 export interface TimelineGroupOverride {
@@ -41,7 +41,7 @@ export interface TimelineGroupOverride {
   title?: string;
   /** 阶段描述，落到 entry.note（诗意描述）。 */
   description?: string;
-  /** 显式封面；null 表示这一段不要封面，并且不再回退到组内其他笔记。 */
+  /** 显式封面。null 禁用讲义封面，仍可使用课程首页的配图和歌词。 */
   cover?: ContentImageSource | null;
   /** 封面替代文本。 */
   imageAlt?: string;
@@ -90,6 +90,10 @@ export interface TimelineConfig {
   dateAccents?: Record<string, string>;
   /** 整门课程都不进时间线。 */
   excludedCourseIds?: readonly string[];
+  /** 仅排除指定文档，保留同目录其他笔记。 */
+  excludedDocIds?: readonly string[];
+  /** latest 在有自动收录笔记的月份按最近更新排序，历史月份保留人工编排。 */
+  groupOrder?: 'order' | 'latest';
   /** 组内笔记顺序；默认沿用更新时间倒序。 */
   noteOrder?: 'updated-desc' | 'course-order';
 }
@@ -97,6 +101,7 @@ export interface TimelineConfig {
 /** 建时间线只需要这些字段；`DocWithRoute` 天然满足。 */
 export interface TimelineDocLike {
   id: string;
+  courseTitle?: string;
   href: string;
   body?: string;
   filePath?: string;
@@ -109,12 +114,15 @@ export interface TimelineDocLike {
     updatedAt?: Date;
     cover?: ContentImageSource;
     coverAlt?: string;
+    /** 课程首页中的正文配图和歌词题记。hideCover 来自整份 CourseIndex。 */
+    artwork?: { cover: ContentImageSource; coverAlt: string; note: string; hideCover: boolean };
     /** 统一课程 id：有它就按课程聚组，没有时仍按分类聚组。 */
     courseId?: string;
     /** 旧材料标记：不进时间线。 */
     legacy?: boolean;
     /** 占位稿标记。 */
     stub?: boolean;
+    draft?: boolean;
   };
 }
 
@@ -189,9 +197,9 @@ function minOrder(docs: readonly TimelineDocLike[]): number {
   return Number.isFinite(lowest) ? lowest : DEFAULT_ORDER;
 }
 
-/** 分桶键：课程 id 优先，没有课程 id 时退回分类名。 */
+/** 课程与独立分类分开，避免名为 mc 的个人分类混入移动通信或继承旧课程的封面。 */
 function groupKeyOf(doc: TimelineDocLike): string {
-  return doc.data.courseId?.trim() || doc.data.category?.trim() || UNCATEGORIZED;
+  return doc.data.courseId?.trim() || `category:${doc.data.category?.trim() || UNCATEGORIZED}`;
 }
 
 /**
@@ -215,14 +223,17 @@ function groupCourseId(docs: readonly TimelineDocLike[]): string | undefined {
   return undefined;
 }
 
-/**
- * 封面解析：以组内最新一篇的覆盖项为准。
- * 显式 null 就是「这一段不要封面」，不再回退；缺省时才去组里找第一张可用的封面。
- */
-function resolveCover(
+type CourseArtwork = NonNullable<TimelineDocLike['data']['artwork']>;
+
+/** 阶段指定的图片优先。禁用讲义封面或没有可用讲义图时，才整组采用首页配图和歌词。 */
+function resolveEntryCover(
   docs: readonly TimelineDocLike[],
   overrides: Readonly<Record<string, TimelineOverride>>,
-): { cover?: ContentImageSource; coverAlt?: string } {
+  group: TimelineGroupOverride | undefined,
+  artwork: CourseArtwork | undefined,
+): Pick<TimelineEntry, 'cover' | 'coverAlt' | 'note'> {
+  if (group?.cover) return { cover: group.cover, coverAlt: group.imageAlt };
+  if (group?.cover === null) return artwork ?? {};
   const lead = docs[0];
   if (!lead) return {};
   const leadOverride = overrides[lead.id];
@@ -230,6 +241,7 @@ function resolveCover(
   if (leadOverride?.cover) {
     return { cover: leadOverride.cover, coverAlt: leadOverride.coverAlt ?? lead.data.coverAlt };
   }
+  if (artwork?.hideCover) return artwork;
   for (const doc of docs) {
     const override = overrides[doc.id];
     // 显式取消的那一篇不参与回退，避免把作者刻意藏掉的封面捡回来。
@@ -238,19 +250,7 @@ function resolveCover(
     if (!cover) continue;
     return { cover, coverAlt: leadOverride?.coverAlt ?? override?.coverAlt ?? doc.data.coverAlt };
   }
-  return {};
-}
-
-/** 组级覆盖优先于文档级覆盖：显式 null 截断回退，给了封面就用组自己的替代文本。 */
-function resolveEntryCover(
-  docs: readonly TimelineDocLike[],
-  overrides: Readonly<Record<string, TimelineOverride>>,
-  groupOverride: TimelineGroupOverride | undefined,
-): { cover?: ContentImageSource; coverAlt?: string } {
-  if (!groupOverride) return resolveCover(docs, overrides);
-  if (groupOverride.cover === null) return {};
-  if (groupOverride.cover) return { cover: groupOverride.cover, coverAlt: groupOverride.imageAlt };
-  return resolveCover(docs, overrides);
+  return artwork ?? {};
 }
 
 /** 组内笔记顺序：noteIds 列举到的按列举顺序，其余按 noteOrder 追加在后面。 */
@@ -278,12 +278,12 @@ function toNote(doc: TimelineDocLike): TimelineNote {
   };
 }
 
-/** 节点排序：周期倒序 → order 升序 → 分类自然序 → 周期 + 分类兜底。 */
-function compareEntries(a: TimelineEntry, b: TimelineEntry): number {
-  if (a.period !== b.period) return a.period < b.period ? 1 : -1;
+/** 同月阶段的稳定排序。 */
+function compareGroupOrder(a: TimelineEntry, b: TimelineEntry): number {
   return a.order - b.order
     || COURSE_COLLATOR.compare(a.course, b.course)
-    || `${a.period}\u0000${a.category}`.localeCompare(`${b.period}\u0000${b.category}`);
+    || a.category.localeCompare(b.category)
+    || (a.courseId ?? '').localeCompare(b.courseId ?? '');
 }
 
 interface TimelineBucket {
@@ -309,15 +309,23 @@ export function buildTimeline(
   const dateOverrides = config.dateOverrides ?? {};
   const dateAccents = config.dateAccents ?? {};
   const excluded = new Set(config.excludedCourseIds ?? []);
+  const excludedDocs = new Set(config.excludedDocIds ?? []);
   const buckets = new Map<string, TimelineBucket>();
+  const artworkByCourse = new Map<string, CourseArtwork>();
 
   for (const doc of docs) {
-    // 旧材料与整门被排除的课程都不进时间线。
-    if (doc.data.legacy === true) continue;
+    if (doc.data.draft || doc.data.legacy || doc.data.stub || excludedDocs.has(doc.id)) continue;
     const docCourseId = doc.data.courseId?.trim();
     if (docCourseId && excluded.has(docCourseId)) continue;
     if (!sections.some((section) => section === doc.data.section)) continue;
-    if (LANDING_DOC.test(doc.id.replace(/\\/g, '/'))) continue;
+    const id = doc.id.replace(/\\/g, '/');
+    if (LANDING_DOC.test(id)) {
+      // 只认学年下课程根目录的首页。首页不参与分月，也不计入篇数。
+      if (docCourseId && doc.data.artwork && id.split('/').length === 3) {
+        artworkByCourse.set(docCourseId, doc.data.artwork);
+      }
+      continue;
+    }
     const updatedAt = doc.data.updatedAt;
     if (!(updatedAt instanceof Date) || Number.isNaN(updatedAt.getTime())) continue;
     const period = periodOf(doc, dateOverrides[doc.id]);
@@ -329,32 +337,49 @@ export function buildTimeline(
     else buckets.set(key, { period, groupKey, category, docs: [doc] });
   }
 
-  const entries: TimelineEntry[] = [];
+  const entries: { entry: TimelineEntry; latest: number }[] = [];
+  const automaticMonths = new Set<TimelinePeriod>();
   for (const bucket of buckets.values()) {
     // 组内最新一篇决定封面、备注与显示名的回退口径，与笔记的展示顺序解耦。
     const byUpdated = [...bucket.docs].sort(compareNotes);
     const lead = byUpdated[0];
     const leadOverride = overrides[lead.id];
     const groupOverride = groupOverrides[`${bucket.groupKey}::${bucket.period}`];
-    const { cover, coverAlt } = resolveEntryCover(byUpdated, overrides, groupOverride);
-    entries.push({
+    const curated = groupOverride?.noteIds;
+    const hasNewNotes = !curated || byUpdated.some((doc) => !curated.includes(doc.id));
+    if (hasNewNotes && config.groupOrder === 'latest') automaticMonths.add(bucket.period);
+    // 讲次范围仅对原来的篇目有效。增删或跨月移动后仍保留封面和题注。
+    const staleTitle = curated && (hasNewNotes || curated.length !== byUpdated.length);
+    const courseId = groupCourseId(byUpdated);
+    const { cover, coverAlt, note } = resolveEntryCover(
+      byUpdated, overrides, groupOverride, courseId ? artworkByCourse.get(courseId) : undefined,
+    );
+    const entry: TimelineEntry = {
       period: bucket.period,
       label: periodLabel(bucket.period),
       category: bucket.category,
-      course: groupOverride?.course ?? (leadOverride?.title?.trim() || bucket.category),
-      title: groupOverride?.title,
+      course: groupOverride?.course ?? (leadOverride?.title?.trim() || lead.courseTitle || bucket.category),
+      title: staleTitle ? undefined : groupOverride?.title,
       order: groupOverride?.order ?? minOrder(byUpdated),
       cover,
       coverAlt,
-      note: groupOverride?.description ?? leadOverride?.note,
+      note: groupOverride?.description ?? leadOverride?.note ?? note,
       imagePosition: groupOverride?.imagePosition,
       accent: groupOverride?.accent ?? dateAccents[bucket.period],
-      courseId: groupCourseId(byUpdated),
-      items: orderNotes(bucket.docs, groupOverride?.noteIds, config.noteOrder).map(toNote),
-    });
+      courseId,
+      items: orderNotes(bucket.docs, curated, config.noteOrder).map(toNote),
+    };
+    entries.push({ entry, latest: timestampOf(lead) });
   }
 
-  return entries.sort(compareEntries);
+  // 整个月统一排序，避免按两套规则交叉比较。同一份结果也供首页近期更新使用。
+  entries.sort((a, b) => {
+    const period = b.entry.period.localeCompare(a.entry.period);
+    if (period) return period;
+    const latest = automaticMonths.has(a.entry.period) ? b.latest - a.latest : 0;
+    return latest || compareGroupOrder(a.entry, b.entry);
+  });
+  return entries.map(({ entry }) => entry);
 }
 
 interface TimelineYear {

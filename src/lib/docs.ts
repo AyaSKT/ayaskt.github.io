@@ -1,5 +1,7 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
 import { sectionOrder, site } from '../config/site';
+import { buildLibrary } from './course-catalog';
+import { noteDates } from './note-dates';
 import { docHref, sourceToRoute } from './doc-routes';
 
 // 树的类型与构建函数都在 lib/doc-tree：那里不碰 `astro:content`，课程级导航也能复用。
@@ -12,7 +14,7 @@ type Doc = CollectionEntry<'docs'>;
  * 带站点路由元数据的文档：`route` 是 `/docs` 之后的那一段（根文档为空串），
  * `href` 是完整链接。全站只认这两个字段，不在别处拼接 `/docs/${id}`。
  */
-export type DocWithRoute = Doc & { route: string; href: string };
+export type DocWithRoute = Doc & { route: string; href: string; courseTitle?: string; generated?: boolean };
 
 const COLLATOR = new Intl.Collator('zh-CN', { numeric: true });
 
@@ -46,15 +48,28 @@ function assertUniqueRoutes(docs: readonly DocWithRoute[]): void {
   throw new Error(`[docs] 存在重复路由，无法生成静态路径：${detail}`);
 }
 
-/** 读取全部已发布文档，附带路由并检测重复 route。 */
-export async function getAllDocs(): Promise<DocWithRoute[]> {
+async function loadLibrary() {
   const entries = await getCollection('docs', ({ data }) => !data.draft);
-  const docs = entries.map((doc): DocWithRoute => {
+  const sources = entries.map((doc): DocWithRoute => {
     const route = getDocRoute(doc);
     return { ...doc, route, href: docHref(route) };
-  });
-  assertUniqueRoutes(docs);
-  return docs.sort(compareDocs);
+  }).sort(compareDocs);
+  const undated = sources.filter(doc => !doc.data.updatedAt && !/(^|\/)index\.mdx?$/i.test(doc.id));
+  const library = buildLibrary(sources, noteDates(undated.map(doc => doc.id)));
+  assertUniqueRoutes(library.docs);
+  library.docs.sort(compareDocs);
+  return library;
+}
+
+// 静态构建的所有页面共享一次扫描。开发时每次读取当前集合，新增和删除无需重启。
+let snapshot: ReturnType<typeof loadLibrary> | undefined;
+export function getLibrary() {
+  if (import.meta.env.DEV) return loadLibrary();
+  return snapshot ??= loadLibrary();
+}
+
+export async function getAllDocs(): Promise<DocWithRoute[]> {
+  return (await getLibrary()).docs;
 }
 
 export function getEditUrl(doc: Doc) {

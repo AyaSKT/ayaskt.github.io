@@ -39,7 +39,8 @@ const raw = accent && (aliases.get(accent) ?? accent);
   )}
   <div class="home-update__body">
     <h3>
-      <Title class="home-update__title" href={lead ? href : undefined}>
+      <!-- 首卡的链接通过 ::after 覆盖整卡，指针应留在实际点击位置。 -->
+      <Title class="home-update__title" href={lead ? href : undefined} data-cursor={lead ? 'default' : undefined}>
         <span>{name}</span>{code && <span class="home-update__code">{code}</span>}
       </Title>
     </h3>

@@ -5,8 +5,7 @@ import TopAppBar from '../components/TopAppBar.astro';
 import ThemeStudio from '../components/ThemeStudio.astro';
 import SearchModal from '../components/SearchModal.astro';
 import { sectionOrder, site } from '../config/site';
-import { courses } from '../data/courses';
-import { getAllDocs } from '../lib/docs';
+import { getLibrary } from '../lib/docs';
 import { buildNavRailMenu } from '../lib/nav-rail';
 import ThemeInit from '../components/ThemeInit.astro';
 import '../styles/tailwind.css';
@@ -47,11 +46,11 @@ interface Props {
 const { title, description = site.subtitle, documentPage = false, breadcrumb } = Astro.props;
 
 // 全站只读一次文档集合：导航轨菜单与搜索分类筛选都由这一份数据推导。
-const docs = await getAllDocs();
+const { docs, courses } = await getLibrary();
 const railMenu = buildNavRailMenu(docs, courses);
 const pathname = Astro.url.pathname.replace(/\/+$/, '') || '/';
 const railOrder = railMenu.items.findIndex(item => item.kind === 'group'
-  ? item.id === Astro.props.section : item.href === pathname);
+  ? item.id === (Astro.props.section === 'notes' ? 'misc' : Astro.props.section) : item.href === pathname);
 const activeSections = sectionOrder.filter((section) => docs.some((doc) => doc.data.section === section));
 ---
 

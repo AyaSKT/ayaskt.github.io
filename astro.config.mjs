@@ -14,6 +14,7 @@ import rehypeMd3Code from './src/plugins/rehype-md3-code.ts';
 import rehypeProse from './src/plugins/rehype-prose.ts';
 import remarkAlerts from './src/plugins/remark-alerts.ts';
 import remarkCodeMeta from './src/plugins/remark-code-meta.ts';
+import remarkDocTitle from './src/plugins/remark-doc-title.ts';
 import remarkHeadingIds from './src/plugins/remark-heading-ids.ts';
 import remarkMd3Directives from './src/plugins/remark-md3-directives.ts';
 import remarkLocalImages from './src/plugins/remark-local-images.ts';
@@ -88,6 +89,7 @@ export default defineConfig({
         remarkDirective,
         remarkVitepressSyntax,
         remarkHeadingIds,
+        remarkDocTitle,
         remarkVitepressLinks,
         remarkAlerts,
         remarkCodeMeta,

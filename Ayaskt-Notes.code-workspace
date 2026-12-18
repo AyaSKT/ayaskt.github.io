@@ -1,0 +1,17 @@
+{
+  "folders": [
+    { "name": "Ayaskt 笔记", "path": "." }
+  ],
+  "settings": {
+    "workbench.secondarySideBar.defaultVisibility": "hidden",
+    "explorer.compactFolders": true,
+    "files.exclude": {
+      "{.astro,.github,.vscode,dist,node_modules}": true,
+      "{docs,migration,scripts,tests,tools}": true,
+      "{.gitignore,AGENTS.md,DESIGN.md,MOTION.md,README.md,LICENSE-material-symbols}": true,
+      "{*.code-workspace,*.json,astro.config.mjs}": true,
+      "src/{components,config,data,layouts,lib,pages,plugins,scripts,styles}": true,
+      "src/*.ts": true
+    }
+  }
+}

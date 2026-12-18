@@ -11,22 +11,32 @@ math: true
 
 ## 文档骨架与 frontmatter
 
-frontmatter 决定文档出现在哪个分区、以什么顺序排列，正文决定读者看到的内容。字段由 `src/content.config.ts` 校验，类型不符会让构建直接失败。
+在 `src/content/docs/` 下选择课程或独立笔记目录。直接保存普通 Markdown 即可，例如在纠错编码目录中新增一讲。
+
+```markdown title="src/content/docs/year4/cc/lecture-7.md"
+# 7 卷积码
+
+## 7-1 码率 Code Rate
+
+每个时刻输入 $k$ 位、输出 $n$ 位时，码率为 $R=k/n$。
+```
+
+分区和课程按目录识别。新讲义会进入课程目录、首页卡片、时间线和搜索。独立笔记放在 `notes/` 下，从“杂项 → 独立笔记”进入。目录页使用 `index.md`，配图放在同级 `attachments/` 下。
+
+需要自定义摘要、分类和顺序时，可在文章开头加 YAML 文件头。下面的字段都可省略。
 
 ```yaml title="src/content/docs/notes/example.md"
 ---
 title: 示例笔记
 description: 一句话说明这篇文档解决什么问题。
-section: notes            # year4 | year3 | early | misc | guide | notes | syntax
 category: 数学基础
 order: 1
-badge: KaTeX              # 可选
-updatedAt: 2026-12-15     # 可选，yyyy-mm-dd
-math: true
+badge: KaTeX
+updatedAt: 2026-12-15
 ---
 ```
 
-`draft: true` 的文档不进入构建、侧边栏与搜索索引；`updatedAt` 会显示在页脚与文档头部的元信息栏。正文从 `##` 起笔，一级标题由 frontmatter 的 `title` 渲染，不要在手写内容里再写一遍。
+填写 `title` 后正文从 `##` 开始。未填时优先采用开头的 `#` 标题，其次用文件名。日期默认取最近一次 Git 提交时间，未提交的修改取文件修改时间。`draft: true` 可在本地站点、正式页面和搜索中隐藏文章。
 
 ## 七种提示块
 
@@ -181,7 +191,7 @@ $$
 | `` `代码` `` | `代码` | 变量名与命令 |
 | `> 引用` | 引用块 | 原始定义与出处 |
 
-- [x] 补齐 frontmatter 字段
+- [x] 核对标题、分类和日期
 - [x] 检查公式是否为块级写法
 - [ ] 在 360px 视口下复核表格
 - [ ] 请同事校对推导

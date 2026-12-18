@@ -30,6 +30,7 @@ export interface HomeLibraryDoc {
     updatedAt?: Date;
     legacy?: boolean;
     stub?: boolean;
+    draft?: boolean;
   };
 }
 
@@ -58,8 +59,8 @@ export function withNoteCover(note: RecentNote, data?: { cover?: ImageMetadata; 
   return { ...note, cover: data?.cover, coverAlt: alt === note.title.trim() ? '' : alt };
 }
 
-/** 演示分区：课程卡片与「近期更新」都不收录，避免示例页混进正式笔记。 */
-const DEMO_SECTIONS: ReadonlySet<string> = new Set(['guide', 'notes', 'syntax']);
+/** 课程讲义查询不含独立笔记。首页近期更新通过时间线同时收录课程和独立笔记。 */
+const NON_COURSE_SECTIONS: ReadonlySet<string> = new Set(['guide', 'notes', 'syntax']);
 
 /** 学期短标签：只用在课程卡片的学段行，紧跟分区名。 */
 export const SEMESTER_LABELS: Record<DocSemester, string> = {
@@ -109,7 +110,7 @@ export function academicYearRange(docs: readonly HomeLibraryDoc[]): string {
   let anchor: { date: Date; grade: number } | undefined;
   for (const { data } of docs) {
     const date = validDate(data.updatedAt);
-    if (!date || !data.courseId || data.section === 'misc' || data.legacy || data.stub) continue;
+    if (!date || !data.courseId || data.section === 'misc' || data.legacy || data.stub || data.draft) continue;
     const grade = Number(/^year(\d+)$/.exec(data.section)?.[1]);
     if (grade && (!anchor || date > anchor.date)) anchor = { date, grade };
   }
@@ -162,9 +163,9 @@ function isCourseDoc(
   doc: HomeLibraryDoc,
   landingHref?: string,
 ): boolean {
-  // 落地页是卡片本身的目标，不参与讲义计数。
-  if (doc.id === course.landingId) return false;
-  if (doc.data.legacy || doc.data.stub) return false;
+  // 课程首页和子目录的索引都不参与讲义计数。
+  if (doc.id === course.landingId || INDEX_FILE.test(doc.id)) return false;
+  if (doc.data.draft || doc.data.legacy || doc.data.stub) return false;
   const courseId = doc.data.courseId;
   if (courseId) return courseId === course.id;
   if (!landingHref) return false;
@@ -220,10 +221,10 @@ export function courseSummary(
 export function recentNotes(docs: readonly HomeLibraryDoc[], limit = DEFAULT_RECENT_LIMIT): RecentNote[] {
   const entries: { doc: HomeLibraryDoc; updatedAt: Date }[] = [];
   for (const doc of docs) {
-    const { courseId, section, legacy, stub } = doc.data;
+    const { courseId, section, legacy, stub, draft } = doc.data;
     if (!courseId || courseId === 'changelog') continue;
-    if (DEMO_SECTIONS.has(section)) continue;
-    if (legacy || stub) continue;
+    if (NON_COURSE_SECTIONS.has(section)) continue;
+    if (draft || legacy || stub) continue;
     if (INDEX_FILE.test(doc.id)) continue;
     const updatedAt = validDate(doc.data.updatedAt);
     if (!updatedAt) continue;
