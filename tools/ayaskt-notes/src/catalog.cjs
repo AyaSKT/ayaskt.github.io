@@ -142,7 +142,7 @@ mdx('courseindex', '自动课程索引', 'CourseIndex 按 section 汇总笔记�
   snippet('<CourseIndex section="', field('notes'), '" />'));
 mdx('coursegroups', '手动分组索引', 'CourseIndex 按文档 id 编排，路径相对 src/content/docs 且保留扩展名。',
   snippet('<CourseIndex groups={[\n  {\n    title: "', field('先修笔记'), '",\n    items: [{ id: "',
-    field('notes/calculus.md'), '" }],\n  },\n]} />'));
+    field('syntax/markdown-guide.md'), '" }],\n  },\n]} />'));
 mdx('mdxmindmap', '思维导图组件', 'MindMap 用 source 传入多行 Markdown 标题。',
   snippet('<MindMap title="', field('复习顺序'), '" source={`', field('# 复习顺序\n## 线性代数\n## 信号与系统'), '`} />'));
 mdx('confetti', '彩带动画', 'Confetti 设定粒子数量、扩散角度和起点高度比例。',

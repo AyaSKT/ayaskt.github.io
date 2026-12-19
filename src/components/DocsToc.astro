@@ -10,5 +10,6 @@ interface Props extends DocTocOptions {
 const { headings, ...options } = Astro.props;
 ---
 <aside class="docs-toc" data-md3-toc>
-  <GlassDocsToc client:visible headings={buildDocToc(headings, options)} />
+  {/* 大纲链接随正文直接显示。连点课纲时取消中途页面的水合，悬停或聚焦可提前接管。 */}
+  <GlassDocsToc client:lab={150} headings={buildDocToc(headings, options)} />
 </aside>

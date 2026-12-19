@@ -141,11 +141,14 @@ export function GlassDocsToc({ headings }: GlassDocsTocProps) {
     <div className="docs-toc-inner">
       <div className="docs-toc-head">
         <h2>本页目录</h2>
-        {/* 直达锚点或恢复阅读位置时，全局脚本可能在这个 client:visible 岛水合前写入进度。 */}
+        {/* 直达锚点或恢复阅读位置时，全局脚本可能在大纲水合前写入进度。 */}
         <strong className="docs-toc-progress" aria-live="off" data-md3-progress-percent="" suppressHydrationWarning>0%</strong>
-        <div className="docs-toc-progress__track" role="presentation" aria-hidden="true">
-          <span className="docs-toc-progress__bar" data-md3-progress-bar="" suppressHydrationWarning />
-        </div>
+        <svg className="docs-toc-progress__track" viewBox="0 0 196 12" preserveAspectRatio="none"
+          aria-hidden="true" data-md3-progress-bar="" suppressHydrationWarning>
+          <path className="docs-toc-progress__remaining" pathLength="1" d="M2 6H194" />
+          <path className="docs-toc-progress__bar" pathLength="1" d="M2 6q8 -6 16 0t16 0 16 0 16 0 16 0 16 0 16 0 16 0 16 0 16 0 16 0 16 0" />
+          <circle cx="194" cy="6" r="2" fill="currentColor" />
+        </svg>
       </div>
       <div
         ref={listRef}

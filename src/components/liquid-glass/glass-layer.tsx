@@ -586,7 +586,7 @@ export function GlassLayer({
     let darkGlass = false
     let colorT = 1
     let unpaintable = false
-    let sampled = false
+    let sampledScheme: string | undefined
     let pressed = false
     let hovered = false
     let ready = false
@@ -808,7 +808,6 @@ export function GlassLayer({
             const oc = (line?.outlineAlpha ?? 0) > 0 ? engine.resolveColor(line?.outlineColor || '#000000') : null
             outline = oc ? { color: [oc[0], oc[1], oc[2]], alpha: clamp((line?.outlineAlpha ?? 0) * oc[3]) } : null
             colorT = 1
-            sampled = true
           } else {
             // Read the host's own fill and border with the glass briefly lifted.
             const had = 'glassReady' in host.dataset
@@ -828,13 +827,15 @@ export function GlassLayer({
             const next = mixRgb(surface, [fill[0], fill[1], fill[2]], fill[3])
             const nextBorder: Rgb | null = bw > 0 && bc[3] > 0.02 ? mixRgb(next, [bc[0], bc[1], bc[2]], bc[3]) : null
             unpaintable = cannot || (fill[3] < 0.02 && !nextBorder)
+            // Cross-fade interaction states, but never mix a new foreground with the opposite scheme's fill.
+            const sampled = sampledScheme === style.colorScheme
+            sampledScheme = style.colorScheme
             const now = sampled ? mixRgb(color[0], color[1], colorT) : next
             const nowBorder = sampled && border ? mixRgb(border[0], border[1], colorT) : (nextBorder ?? next)
             const changed = sampled && (now.some((v, i) => Math.abs(v - next[i]) > 0.004) || !!border !== !!nextBorder)
             color = [now, next]
             border = nextBorder ? [nowBorder, nextBorder] : null
             colorT = changed ? 0 : 1
-            sampled = true
             if (changed) engine.wake()
           }
         }

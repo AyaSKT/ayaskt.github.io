@@ -32,7 +32,7 @@ flowchart TD
 
 ## 内容模型与路由
 
-文档 id 保留相对路径和扩展名。例如 `notes/linear-algebra.md` 对应页面 `/docs/notes/linear-algebra`。改名或移动文件后，需要检查正文里的链接。
+文档 id 保留相对路径和扩展名。例如 `syntax/markdown-guide.md` 对应页面 `/docs/syntax/markdown-guide`。改名或移动文件后，需要检查正文里的链接。
 
 `getLibrary()` 读取已发布的文件，按学年和课程目录生成课纲。旧站的短标题、分组和外链作为预设保留。新增课程可以直接放入第一篇讲义，构建时会生成课程首页。需要自定义介绍时再添加 `index.md` 或 `index.mdx`。
 

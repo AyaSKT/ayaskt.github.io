@@ -1,11 +1,13 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { wsnGroups } from '../src/data/wsn';
 import { buildLibrary } from '../src/lib/course-catalog';
 import { managedCourseGroups, resolveCourseGroups } from '../src/lib/course-index';
 import { buildCourseNavigation } from '../src/lib/course-navigation';
 import { docHref, sourceToRoute } from '../src/lib/doc-routes';
 import { extractDocText } from '../src/lib/doc-text';
 import type { DocWithRoute } from '../src/lib/docs';
+import { splitCourse } from '../src/lib/home-library';
 import { buildNavRailMenu, resolveActiveNavItem } from '../src/lib/nav-rail';
 import { buildTimeline } from '../src/lib/timeline';
 
@@ -66,6 +68,30 @@ test('同目录的新讲义继承课程学期、章节与卡片分组，order �
   assert.deepEqual(groups.map(g => g.items.map(item => item.id)), [[a.id, review.id, b.id]]);
   const entries = buildTimeline(docs, { title: '', kicker: '', sections: ['year3'] });
   assert.equal(entries[0].course, '通信原理与系统 CPS');
+});
+
+test('WSN 书架和学年菜单带缩写，侧栏按首页主题分 Part，跨组翻页且保留新增讲义', () => {
+  const landing = note('year4/wsn/index.mdx', { title: '无线传感器网络' });
+  const lectures = wsnGroups.flatMap(group => group.items.map(item => note(item.id)));
+  const extra = note('year4/wsn/review.md');
+  const { docs, courses } = buildLibrary([extra, ...lectures.reverse(), landing]);
+  const course = courses[0];
+  assert.deepEqual(splitCourse(course.title), { name: '无线传感器网络', code: 'WSN' });
+  const panel = buildNavRailMenu(docs, courses).items.find(item => item.id === 'year4');
+  assert.ok(panel?.kind === 'group');
+  assert.equal(panel.links[0].title, '无线传感器网络 WSN');
+
+  const { pages } = buildCourseNavigation(docs, courses);
+  const sidebar = pages.get(landing.id)!.tree[0].children;
+  const cards = managedCourseGroups(course, docs, wsnGroups);
+  for (const [index, { part, title }] of wsnGroups.entries()) {
+    assert.equal(sidebar[index].label, `Part ${part} ${title}`);
+    assert.deepEqual(sidebar[index].children.map(node => node.id), cards[index].items.map(item => item.id));
+  }
+  assert.equal(pages.get('year4/wsn/lecture-7.md')?.next?.id, 'year4/wsn/lecture-9.md');
+  assert.equal(pages.get('year4/wsn/lecture-13.md')?.prev?.id, 'year4/wsn/lecture-12.md');
+  assert.equal(sidebar.at(-1)?.id, extra.id);
+  assert.equal(cards.at(-1)?.items[0].id, extra.id);
 });
 
 test('新课程零配置生成首页，中文路径高亮、同名子目录、复合讲次和纯草稿目录', () => {

@@ -1,10 +1,9 @@
 import { Md3GlassButton } from '@/components/md3-glass/Md3GlassButton';
 import { Md3Icon } from '@/components/md3-glass/Md3Icon';
-import { useMonetTheme } from '@/components/md3-glass/useMonetTheme';
+import { GlassThemeToggle } from '@/components/md3-glass/GlassThemeToggle';
 
 const searchTrigger = { 'data-md3-search-trigger': '' };
 const studioTrigger = { 'data-md3-studio-trigger': '' };
-const themeToggle = { 'data-md3-theme-toggle': '' };
 const drawerOpen = { 'data-md3-drawer-open': '' };
 
 /**
@@ -28,9 +27,6 @@ export function GlassDrawerButton() {
 
 /** 顶栏右侧 40px 行高：搜索药丸 + 莫奈调色盘与明暗切换两颗独立按钮（≥960px 由 shell.css 整体隐藏）。 */
 export function GlassTopAppBarActions() {
-  const { mode } = useMonetTheme();
-  const themeLabel = mode === 'dark' ? '切换到浅色' : '切换到深色';
-
   return (
     <div className="md3-topbar-actions gap-2">
       <Md3GlassButton
@@ -59,15 +55,7 @@ export function GlassTopAppBarActions() {
           className="absolute right-0.5 top-0.5 size-2.5 rounded-full bg-[var(--md3-monet-seed)]"
         />
       </Md3GlassButton>
-      <Md3GlassButton
-        {...themeToggle}
-        size="md"
-        aria-label={themeLabel}
-        data-tooltip={themeLabel}
-        className="relative w-10 !px-0 bg-[var(--md-sys-color-surface-container-high)] text-[var(--md-sys-color-on-surface-variant)]"
-      >
-        {mode === 'dark' ? <Md3Icon name="light_mode" /> : <Md3Icon name="dark_mode" />}
-      </Md3GlassButton>
+      <GlassThemeToggle />
     </div>
   );
 }

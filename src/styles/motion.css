@@ -1,11 +1,3 @@
-/* 注册可插值的色标变量：Hero 径向渐变与 Liquid Glass 表层用同一批变量，
-   明暗切换时浏览器才能对 <color> 做平滑插值，而不是整层跳变。 */
-@property --md3-grad-primary { syntax: '<color>'; inherits: false; initial-value: transparent; }
-@property --md3-grad-secondary { syntax: '<color>'; inherits: false; initial-value: transparent; }
-@property --md3-grad-tertiary { syntax: '<color>'; inherits: false; initial-value: transparent; }
-@property --md3-grad-orb-a { syntax: '<color>'; inherits: false; initial-value: transparent; }
-@property --md3-grad-orb-b { syntax: '<color>'; inherits: false; initial-value: transparent; }
-
 @layer md3 {
 :root {
   /* M3 spring step response at unit mass and zero initial velocity.
@@ -130,6 +122,23 @@
 @keyframes md3-rise { from { translate: 0 22px; } }
 @keyframes md3-fade { from { opacity: 0; } }
 
+/* 明暗渐变只合成一张旧视口图。新页面直接绘制，文字、玻璃和底色一起显现。 */
+@media screen and (prefers-reduced-motion: no-preference) {
+  :root[data-md3-theme-fade] { view-transition-name: none; }
+  :root[data-md3-theme-fade]::view-transition,
+  :root[data-md3-theme-fade]::view-transition-group(root),
+  :root[data-md3-theme-fade]::view-transition-image-pair(root) {
+    pointer-events: none;
+    animation: none;
+  }
+  :root[data-md3-theme-fade]::view-transition-old(root) {
+    pointer-events: none;
+    mix-blend-mode: normal;
+    animation: md3-theme-fade var(--md-sys-motion-duration-default-effects) cubic-bezier(.4, 0, .2, 1) both;
+  }
+}
+@keyframes md3-theme-fade { from { opacity: 1; } to { opacity: 0; } }
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -168,28 +177,5 @@
     scale: .98;
     border-radius: var(--md3-shape-to, var(--md-sys-shape-corner-small));
   }
-}
-
-/* 明暗切换：沿用 Material 3 官网（m3.material.io）的 500ms Standard 全站表层渐变，
-   表层、渐变色标与图形填充按 500ms 平滑过渡，文字前景按更快的 280ms 跟进，避免首帧白底白字或黑底黑字闪烁。 */
-:root[data-md3-theme-transition],
-:root[data-md3-theme-transition] body,
-:root[data-md3-theme-transition] *,
-:root[data-md3-theme-transition] *::before,
-:root[data-md3-theme-transition] *::after {
-  transition:
-    background-color 500ms var(--md-sys-motion-easing-standard),
-    color 280ms var(--md-sys-motion-easing-standard),
-    border-color 500ms var(--md-sys-motion-easing-standard),
-    outline-color 500ms var(--md-sys-motion-easing-standard),
-    fill 500ms var(--md-sys-motion-easing-standard),
-    stroke 500ms var(--md-sys-motion-easing-standard),
-    stop-color 500ms var(--md-sys-motion-easing-standard),
-    box-shadow 500ms var(--md-sys-motion-easing-standard),
-    --md3-grad-primary 500ms var(--md-sys-motion-easing-standard),
-    --md3-grad-secondary 500ms var(--md-sys-motion-easing-standard),
-    --md3-grad-tertiary 500ms var(--md-sys-motion-easing-standard),
-    --md3-grad-orb-a 500ms var(--md-sys-motion-easing-standard),
-    --md3-grad-orb-b 500ms var(--md-sys-motion-easing-standard);
 }
 }

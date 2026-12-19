@@ -20,7 +20,7 @@
 - [DocsLayout.astro](../../src/layouts/DocsLayout.astro) 负责文档标题、面包屑、正文、页头信息、页尾、左右目录及移动抽屉。`src/config/site.ts` 的 `repository.url` 为空时不显示“编辑此页”。
 - 桌面七项导航与移动四项导航共享菜单。移动“笔记”下切换学年和杂项。`GlassNavRail.tsx` 订阅换页状态，持久化后不能只靠初始 pathname。`GlassDocsSidebar.tsx` 同时服务桌面与抽屉。相同课纲的桌面侧栏用树哈希作 `transition:persist` 键，保留滚动与折叠。移动抽屉随页面重建。
 - 首次加载与客户端导航都要初始化。全局委托只绑定一次，页面相关代码按现有模块处理 `astro:page-load` 或 `astro:after-swap`。在 `astro:before-swap` 清理观察器、事件、计时器、音频、绘制循环和过期请求。自定义元素注册去重，断开时释放实例。React 岛避免在 SSR 访问浏览器 API。
-- 优先延续组件现有的 `client:load`、`client:visible` 策略。实验室的 `client:lab` 在 Astro 配置中注册，由 `src/scripts/lab/hydrate.ts` 按可见性、时序和交互提前接管，快速离开时取消。
+- 优先延续组件现有的 `client:load`、`client:visible` 策略。实验室控件和文档右侧大纲共用 `client:lab`，由 Astro 配置注册、`src/scripts/lab/hydrate.ts` 实现。站内跳转时先显示静态内容，交互可提前触发水合，快速离开时取消。
 - 场景判断在 `src/lib/navigation-motion.ts`，路由事件在 `src/scripts/navigation-motion.ts`，样式在 `src/styles/navigation-motion.css` 与 `src/styles/motion.css`。保留 `main[data-rail-order]` 和文档根的 `data-doc-section`、`data-course-id`、`data-course-order`、`data-doc-order`。同课方向取课纲顺序，跨课取课程顺序。页内锚点、后退恢复和连续点击不能被动画阻塞。
 
 ### 视觉、配色与玻璃

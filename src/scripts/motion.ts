@@ -5,7 +5,7 @@ let revealObserver: IntersectionObserver | undefined;
 let mathObserver: IntersectionObserver | undefined;
 let progress: HTMLProgressElement | null;
 let progressPercent: ChildNode | null;
-let progressBar: HTMLElement | null;
+let progressBar: SVGSVGElement | null;
 let currentMain: HTMLElement | null;
 let contentObserver: ResizeObserver | undefined;
 let progressFrame = 0;
@@ -21,10 +21,7 @@ function updateProgress() {
   if (progress.value !== value) progress.value = value;
   const percent = `${Math.round(value * 100)}%`;
   if (progressPercent && progressPercent.nodeValue !== percent) progressPercent.nodeValue = percent;
-  if (progressBar) {
-    const transform = `scaleX(${value})`;
-    if (progressBar.style.transform !== transform) progressBar.style.transform = transform;
-  }
+  progressBar?.style.setProperty('--read', String(value));
 }
 
 function requestProgressUpdate() {
@@ -61,7 +58,7 @@ function initMotion() {
   mathObserver?.disconnect();
   progress = document.querySelector<HTMLProgressElement>('[data-md3-reading-progress]');
   progressPercent = document.querySelector('[data-md3-progress-percent]')?.firstChild ?? null;
-  progressBar = document.querySelector<HTMLElement>('[data-md3-progress-bar]');
+  progressBar = document.querySelector<SVGSVGElement>('[data-md3-progress-bar]');
   contentObserver?.disconnect();
   const article = document.querySelector('[data-md3-docs]');
   if (article) {

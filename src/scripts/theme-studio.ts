@@ -1,6 +1,7 @@
 import { isNavItemActive } from '../config/site';
 import { applyMd3Theme, getTargetThemeMode, readMd3Theme } from '../lib/theme-engine';
 import type { Md3ThemeBridge } from '../lib/theme-bridge';
+import { finishThemeFade } from '../lib/theme-transition';
 import {
   CURATED_PALETTES, DEFAULT_THEME, MONET_VARIANTS, THEME_CONTRASTS, THEME_MODES, type ThemePreferences,
 } from '../lib/theme-presets';
@@ -64,12 +65,6 @@ function commitPendingSeed() {
   });
 }
 
-function buttonOrigin(button: HTMLElement, event: MouseEvent) {
-  if (event.detail) return { x: event.clientX, y: event.clientY };
-  const rect = button.getBoundingClientRect();
-  return { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
-}
-
 document.addEventListener('click', (event) => {
   if (!(event.target instanceof Element)) return;
   const studio = document.querySelector<HTMLDialogElement>('[data-md3-studio]');
@@ -106,10 +101,10 @@ document.addEventListener('click', (event) => {
     void applyMd3Theme(DEFAULT_THEME);
   } else if (button.hasAttribute('data-md3-theme-toggle')) {
     const mode = getTargetThemeMode() === 'dark' ? 'light' : 'dark';
-    void applyMd3Theme({ ...prefs, mode }, buttonOrigin(button, event));
+    void applyMd3Theme({ ...prefs, mode });
   } else if (monetSetting === 'mode') {
     const mode = THEME_MODES.find(({ id }) => id === value)?.id;
-    if (mode && mode !== prefs.mode) void applyMd3Theme({ ...prefs, mode }, buttonOrigin(button, event));
+    if (mode && mode !== prefs.mode) void applyMd3Theme({ ...prefs, mode });
   } else if (monetSetting === 'variant') {
     const variant = MONET_VARIANTS.find(({ id }) => id === value)?.id;
     // 处于候选方案时即使算法同名也要退出，否则点了没反应。
@@ -147,12 +142,19 @@ systemMode.addEventListener('change', () => {
   if (prefs.mode === 'system') void applyMd3Theme(prefs);
 });
 window.addEventListener('md3:theme-change', syncControls);
+document.addEventListener('astro:before-preparation', finishThemeFade);
+document.addEventListener('astro:before-swap', finishThemeFade, true);
+document.addEventListener('visibilitychange', finishThemeFade);
 document.addEventListener('astro:after-swap', syncPage);
 syncPage();
 
 // 中、高对比度首帧仍走缓存，首次加载后按默认色表重算，切页沿用内存快照。
 const initialPrefs = readMd3Theme();
-if (initialPrefs.curated === DEFAULT_THEME.curated && initialPrefs.contrast !== 'standard') {
+const pendingMode = window.md3PendingMode;
+if (pendingMode) {
+  delete window.md3PendingMode;
+  void applyMd3Theme({ ...initialPrefs, mode: pendingMode });
+} else if (initialPrefs.curated === DEFAULT_THEME.curated && initialPrefs.contrast !== 'standard') {
   void applyMd3Theme(initialPrefs);
 }
 

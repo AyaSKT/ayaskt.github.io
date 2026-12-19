@@ -6,7 +6,7 @@ import { GlassTabs } from '@/components/liquid-glass/glass-tabs';
 import { Md3GlassButton } from '@/components/md3-glass/Md3GlassButton';
 import { Md3Icon } from '@/components/md3-glass/Md3Icon';
 import { monetTabsClassName, monetTabsHighlightClassName } from '@/components/md3-glass/tabsTheme';
-import { useMonetTheme } from '@/components/md3-glass/useMonetTheme';
+import { GlassThemeToggle } from '@/components/md3-glass/GlassThemeToggle';
 import {
   navScopeCovers,
   resolveActiveNavItem,
@@ -47,7 +47,6 @@ function getPathname() {
 // 数据属性走 spread，避免逐字重复。
 const searchTrigger = { 'data-md3-search-trigger': '' };
 const studioTrigger = { 'data-md3-studio-trigger': '' };
-const themeToggle = { 'data-md3-theme-toggle': '' };
 
 /** 乐观高亮的兜底时长：导航被取消、或点的就是当前页时，高亮最多提前这么久就还给真实态。 */
 const OPTIMISTIC_TIMEOUT = 1800;
@@ -67,7 +66,6 @@ export type GlassNavRailProps = {
 export function GlassNavRail({ children, pathname, menu }: GlassNavRailProps) {
   const currentPath = useSyncExternalStore(subscribePath, getPathname, () => pathname);
   const mobile = useSyncExternalStore(subscribeMobile, getMobile, () => false);
-  const { mode } = useMonetTheme();
   // ClientRouter 要等换页才更新 pathname，点击瞬间先自己把高亮与透镜挪过去。
   const [optimisticId, setOptimisticId] = useState<string | null>(null);
   const [openGroupId, setOpenGroupId] = useState<NavRailGroupId | null>(null);
@@ -86,7 +84,6 @@ export function GlassNavRail({ children, pathname, menu }: GlassNavRailProps) {
   const notesSelected = mobile && (openGroupId !== null || groups.some(group => group.id === activeId));
   const lensId = notesSelected ? 'notes' : activeId;
   const orientation = mobile ? 'horizontal' : 'vertical';
-  const themeLabel = mode === 'dark' ? '切换到浅色' : '切换到深色';
   const isOpen = openGroupId !== null;
   const renderedPanel = groups.find(group => group.id === renderedGroupId);
 
@@ -353,15 +350,7 @@ export function GlassNavRail({ children, pathname, menu }: GlassNavRailProps) {
               className="absolute right-0.5 top-0.5 size-2.5 rounded-full bg-[var(--md3-monet-seed)]"
             />
           </Md3GlassButton>
-          <Md3GlassButton
-            {...themeToggle}
-            size="md"
-            aria-label={themeLabel}
-            data-tooltip={themeLabel}
-            className="relative w-10 !px-0 bg-[var(--md-sys-color-surface-container-high)] text-[var(--md-sys-color-on-surface-variant)]"
-          >
-            {mode === 'dark' ? <Md3Icon name="light_mode" /> : <Md3Icon name="dark_mode" />}
-          </Md3GlassButton>
+          <GlassThemeToggle />
         </div>
       </div>
 

@@ -128,7 +128,7 @@ test('示范页有 client:visible 的 React 岛', async () => {
 });
 
 test('普通文章页不加载 SongCard 岛', async () => {
-  for (const relative of ['docs/notes/calculus', 'docs/syntax/academic-containers']) {
+  for (const relative of ['docs/year4/mc/lecture-1', 'docs/syntax/academic-containers']) {
     const html = await page(relative);
     assert.ok(!html.includes('SongCardReact'), `${relative} 意外加载了 SongCard 岛`);
     assert.ok(!html.includes('data-song-card'), `${relative} 意外出现歌曲卡 DOM`);
@@ -341,7 +341,7 @@ test('扩展的草地长虹玻璃使用配套主体遮罩和独立的图片与�
   assert.match(glass.find('img[loading="eager"]').attr('src'), /^\/_astro\/fluted-meadow-wide\..*\.webp$/);
   assert.equal(glass.find('img').attr('alt'), '花丛中牵手的两人');
   assert.equal(hero.find('a.md3-button--tonal[href="#library"]').text(), '开始阅读');
-  assert.equal(hero.find('a[href="/lab"]').text(), '实验室');
+  assert.equal(hero.find('a[href="/lab"]').text(), '设计系统');
   assert.equal(hero.find('button[data-md3-search-trigger]').length, 1);
 });
 
@@ -449,7 +449,7 @@ test('首页卡片与图板禁用缩放，滚动入场只有透明度变化', as
 
 test('导航轨按站点配置在首页与文档页按顺序齐全', async () => {
   const labels = site.navigation.map(item => item.label);
-  for (const relative of ['', 'docs/notes/calculus']) {
+  for (const relative of ['', 'docs/year4/mc/lecture-1']) {
     const html = relative ? await page(relative) : await readDist('index.html');
     assert.ok(html.includes('data-md3-rail'), `${relative || '/'} 缺少导航轨外壳`);
     assert.ok(html.includes('aria-label="主导航"'), `${relative || '/'} 缺少主导航 nav`);

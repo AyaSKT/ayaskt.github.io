@@ -24,7 +24,7 @@
 ### 谁决定显示位置
 
 1. [docs.ts](../../src/lib/docs.ts) 的 `getLibrary()` 返回 `{ docs, courses }`。生产构建复用同一份快照，开发模式重读当前集合。`getAllDocs()` 只返回处理后的文档。新增消费者优先复用这里的结果，避免直接查集合导致草稿或虚拟首页处理不同。
-2. [course-catalog.ts](../../src/lib/course-catalog.ts) 按实际文件夹归属课程。`src/data/courses.ts` 提供历史课程的课程名、短标题、学期、外链、既有分组与顺序。新文件按 `order` 和文件名自然序插入相应层级，已删除条目跳过。保留手写的教学顺序，避免把全课简单按文件名重排。
+2. [course-catalog.ts](../../src/lib/course-catalog.ts) 按实际文件夹归属课程。`src/data/courses.ts` 提供课程名、短标题、学期、外链、既有分组与顺序。WSN 的侧栏和首页共用 [wsn.ts](../../src/data/wsn.ts) 的主题和讲次顺序，双语卡片文案也在这里维护。新文件按 `order` 和文件名自然序插入相应层级，已删除条目跳过。保留手写的教学顺序，避免把全课简单按文件名重排。
 3. 新课程没有 `index.md` 或 `index.mdx` 时，用文件夹名合成 `generated: true` 的虚拟首页。它有可链接的路由和搜索词条，磁盘上没有源文件。可添加真实首页指定课程名、编号、学期和说明。第三年或早期的无学期新课进入“其他课程”。
 4. [course-navigation.ts](../../src/lib/course-navigation.ts) 生成每门课的树、面包屑和上一篇/下一篇。未归属课程的文章回退到 [doc-tree.ts](../../src/lib/doc-tree.ts)。[doc-toc.ts](../../src/lib/doc-toc.ts) 管页内标题层级，支持 `tocMaxDepth` 与 `tocExclude`。修改时区分全站导航、左侧课纲和右侧本页大纲。
 5. [CourseIndex.astro](../../src/components/mdx/CourseIndex.astro) 和 [course-index.ts](../../src/lib/course-index.ts) 在课程首页用 `managedCourseGroups` 合并课纲及双语卡片预设。顶层内嵌 `CourseIndex` 由 MDX 语法树识别，已有时路由不会追加第二份。普通页面仍可按分区分类聚合或显式编组，显式编组缺失 id 会报错。
@@ -38,7 +38,7 @@
 
 - [note-dates.ts](../../src/lib/note-dates.ts) 只为缺日期的非索引文档补值。显式 `updatedAt` 优先，干净的已跟踪文件取最近一次相关 Git 提交时间。未提交的新文件、已修改的文件和无可用历史的副本回退到文件修改时间。日期查询使用仓库相对路径，CI 需要完整 Git 历史。
 - [timeline.ts](../../src/lib/timeline.ts) 的 `buildTimeline` 按 `Asia/Shanghai` 切月。课程按 `courseId`、独立笔记按分类分桶，二者使用分开的键。`dateOverrides` 只改变归档月份，页面上的更新时间仍用文章本身的日期。排查跨月差异时核对时区和这份映射。
-- [时间线配置](../../src/data/timeline.ts) 收录 `year4`、`year3`、`early`、`notes`。跳过草稿、索引、旧版、占位和缺少有效日期的文档。`excludedDocIds` 精确排除旧版 MS 复习资料和数学示例，同目录新笔记正常进入时间线。勿据此屏蔽整门课或整个 `notes`。
+- [时间线配置](../../src/data/timeline.ts) 收录 `year4`、`year3`、`early`、`notes`。跳过草稿、索引、旧版、占位和缺少有效日期的文档。`excludedDocIds` 精确排除旧版 MS 复习资料，同目录新笔记正常进入时间线。勿据此屏蔽整门课或整个 `notes`。
 - 历史阶段的 `groupOverrides` 可覆盖课程显示名、题注、封面、裁切位置和顺序。`noteIds` 指定已编排的顺序，未列出的笔记自动追加。成员变化时旧讲次范围会隐藏。含新笔记的月份按组内最新时间排序，历史月份保留编排。
 - 阶段的 `cover: null` 禁用讲义封面，允许采用[课程首页的配图和歌词](../../WRITING-STYLE.md#153-无封面课程的时间线配图)。整课 `CourseIndex hideCover` 或当月找不到讲义封面时也可用这对素材。单独指定的阶段图片和题注优先。同步时从 MDX 语法树提取 `artwork`，在 `assetImports` 和 `imageImports` 登记图片及其字段路径。时间线按 `courseId` 读取课程根目录的首页，跨月复用，不计入讲义篇数。
 - `src/lib/home-library.ts` 的 `courseSummary` 统计正式讲义和最近更新月份，金曲与更新日志有单独文案。时间线与书架的统计口径不同，独立笔记可进时间线但不作为一门课上架。

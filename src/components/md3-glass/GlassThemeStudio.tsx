@@ -66,13 +66,6 @@ export function GlassThemeStudio() {
     };
   }, []);
 
-  /** View Transition 的圆心：聚焦控件优先，退回面板中心。 */
-  function focusOrigin() {
-    const focused = document.activeElement instanceof HTMLElement ? document.activeElement.getBoundingClientRect() : undefined;
-    const box = focused && (focused.width || focused.height) ? focused : panelRef.current?.getBoundingClientRect();
-    return box ? { x: box.left + box.width / 2, y: box.top + box.height / 2 } : undefined;
-  }
-
   function change(next: Partial<ThemePreferences>) {
     const current = readMd3Theme();
     const merged: ThemePreferences = { ...current, ...next };
@@ -80,7 +73,7 @@ export function GlassThemeStudio() {
     if (merged.mode === current.mode && merged.seed === current.seed
       && merged.variant === current.variant && merged.contrast === current.contrast
       && merged.curated === current.curated) return;
-    void getThemeBridge()?.apply(merged, merged.mode === current.mode ? undefined : focusOrigin());
+    void getThemeBridge()?.apply(merged);
   }
 
   return (

@@ -97,7 +97,7 @@ export function GlassLabAnchorNav() {
         options={OPTIONS}
         value={active}
         onValueChange={change}
-        aria-label="实验室展台"
+        aria-label="设计系统展台"
         size="md"
         highlightClassName={monetTabsHighlightClassName}
         className={`${monetTabsClassName} !w-auto`}

@@ -7,8 +7,6 @@ import { getThemeBridge } from '@/lib/theme-bridge';
  * 不重复注册监听器，也不改 localStorage 的存储格式。
  */
 
-export type ThemeOrigin = { x: number; y: number };
-
 export function openSearchModal(): void {
   const dialog = document.querySelector<HTMLDialogElement>('[data-md3-search]');
   if (!dialog) return;
@@ -31,11 +29,11 @@ export function closeThemeStudio(): void {
 }
 
 /** 与 `theme-studio.ts` 的 `[data-md3-theme-toggle]` 走同一套引擎，不产生双绑。 */
-export function toggleThemeMode(origin?: ThemeOrigin): void {
+export function toggleThemeMode(): void {
   const bridge = getThemeBridge();
   if (!bridge) return;
   const mode = bridge.targetMode() === 'dark' ? 'light' : 'dark';
-  void bridge.apply({ ...bridge.read(), mode }, origin);
+  void bridge.apply({ ...bridge.read(), mode });
 }
 
 export function openDocDrawer(): void {

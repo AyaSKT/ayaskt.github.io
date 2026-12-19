@@ -96,7 +96,7 @@
   .home-actions .home-actions__search { padding-inline: 12px; }
 }
 @container (width < 315px) {
-  .home-actions .md3-button { gap: 5px; padding-inline: 12px; }
+  .home-actions .md3-button { gap: 5px; padding-inline: 9px; }
 }
 .home-hero__art {
   margin: 0;

@@ -6,6 +6,313 @@ import sharp from 'sharp';
 import { site } from '../../src/config/site.ts';
 import { courses } from '../../src/data/courses.ts';
 
+async function checkEarlyThemeToggle(browser, baseURL) {
+  const page = await browser.newPage({ baseURL, viewport: { width: 390, height: 844 }, hasTouch: true, colorScheme: 'light' });
+  page.setDefaultTimeout(10000);
+  const { promise, resolve } = Promise.withResolvers();
+  await page.route('https://**', route => route.abort());
+  await page.route('**/_astro/BaseLayout.*.js', async route => {
+    await promise;
+    await route.continue();
+  });
+  try {
+    await page.goto('/', { waitUntil: 'commit' });
+    const toggle = page.locator('.md3-topbar [data-md3-theme-toggle]');
+    await page.locator('.md3-rail astro-island:not([ssr]) .md3-rail-tabs').waitFor();
+    assert.equal(await page.evaluate(() => !!window.md3Theme), false);
+    await page.evaluate(() => {
+      document.addEventListener('click', () => {
+        window.firstThemeFrame = new Promise(resolve => requestAnimationFrame(() => {
+          resolve(document.getAnimations().filter(a => /^(background-color|color)$/.test(a.transitionProperty)).length);
+        }));
+      }, { once: true });
+    });
+    await toggle.tap();
+    assert.equal(await page.evaluate(() => document.documentElement.dataset.theme), 'dark', '脚本加载期间的首次点击应立即生效');
+    assert.equal(await page.evaluate(() => window.firstThemeFrame), 0, '脚本就绪前不能留下旧底色');
+    await page.locator('.md3-rail-tab[href="/timeline"]').tap();
+    await page.waitForURL('**/timeline', { waitUntil: 'commit' });
+    assert.equal(await page.evaluate(() => document.documentElement.dataset.theme), 'dark', '脚本就绪前换页也要保留选择');
+    resolve();
+    await page.waitForFunction(() => window.md3Theme?.read().mode === 'dark');
+    await page.reload();
+    assert.equal(await page.evaluate(() => document.documentElement.dataset.theme), 'dark', '首屏选择应能恢复');
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await toggle.tap();
+    assert.equal(await page.evaluate(() => document.documentElement.dataset.theme), 'light');
+  } finally {
+    resolve();
+    await page.close();
+  }
+}
+
+async function checkStoredTheme(browser, baseURL) {
+  const page = await browser.newPage({ baseURL, colorScheme: 'light' });
+  await page.route('https://**', route => route.abort());
+  await page.goto('/');
+  const expected = await page.evaluate(async () => {
+    const prefs = { ...window.md3Theme.read(), seed: '#1827AB', curated: undefined };
+    await window.md3Theme.apply({ ...prefs, mode: 'dark' });
+    const color = getComputedStyle(document.documentElement).getPropertyValue('--md-sys-color-primary');
+    await window.md3Theme.apply({ ...prefs, mode: 'light' });
+    return color;
+  });
+  await page.reload();
+  // 已保存的自选色带有明暗两套色表，翻转时不应再依赖网络。
+  await page.route('**/_astro/*.js', route => route.abort());
+  await page.locator('.md3-rail [data-md3-theme-toggle]').click();
+  assert.equal(await page.evaluate(() => window.md3Theme.targetMode()), 'dark');
+  await page.waitForFunction(() => document.documentElement.dataset.theme === 'dark');
+  assert.equal(await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--md-sys-color-primary')), expected);
+  await page.close();
+}
+
+async function checkThemeToggle(browser, baseURL) {
+  const page = await browser.newPage({ baseURL, viewport: { width: 1440, height: 900 }, colorScheme: 'light' });
+  page.setDefaultTimeout(10000);
+  await page.route('https://**', route => route.abort());
+  await page.goto('/');
+  const toggle = page.locator('.md3-rail [data-md3-theme-toggle]');
+  await page.waitForFunction(() => window.md3Theme && document.querySelector('.md3-rail astro-island:not([ssr])'));
+  await page.evaluate(() => {
+    window.themeChanges = [];
+    window.addEventListener('md3:theme-change', event => window.themeChanges.push(event.detail.resolvedMode));
+  });
+  const box = await toggle.boundingBox();
+  const center = [box.x + box.width / 2, box.y + box.height / 2];
+  // 模拟连点中上一次的图标在按下后才更新。旧 SVG 一旦离开 DOM，浏览器可能不再派发 click。
+  await page.mouse.move(...center);
+  await page.mouse.down();
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await page.locator('.md3-rail [aria-label="切换到浅色"]').waitFor();
+  await page.mouse.up();
+  assert.deepEqual(await page.evaluate(() => window.themeChanges), ['dark', 'light']);
+  for (let i = 0; i < 3; i++) await page.mouse.click(...center);
+  await toggle.press('Enter');
+  assert.equal(await page.evaluate(() => window.md3Theme.targetMode()), 'light');
+  await page.waitForFunction(() => window.themeChanges.length >= 6);
+  assert.deepEqual(await page.evaluate(() => window.themeChanges), ['dark', 'light', 'dark', 'light', 'dark', 'light']);
+
+  // 按下和抬起横跨 Astro 移动常驻导航的时刻，原生点击和后备处理合计只应生效一次。
+  await page.mouse.down();
+  await page.locator('.md3-rail-tab[href="/timeline"]').evaluate(link => link.click());
+  await page.waitForURL('**/timeline');
+  await page.mouse.up();
+  await page.waitForFunction(() => window.themeChanges.length > 6);
+  await page.locator('.md3-rail [aria-label="切换到浅色"]').waitFor();
+  assert.deepEqual(await page.evaluate(() => window.themeChanges.slice(6)), ['dark']);
+  await page.close();
+}
+
+async function checkThemePaint(browser, baseURL) {
+  const page = await browser.newPage({ baseURL, colorScheme: 'light' });
+  page.setDefaultTimeout(10000);
+  await page.route('https://**', route => route.abort());
+  await page.goto('/');
+  await page.locator('.md3-rail astro-island:not([ssr]) .md3-rail-tabs').waitFor();
+  const frames = await page.locator('.md3-rail [data-md3-theme-toggle]').evaluate(async toggle => {
+    const root = document.documentElement;
+    const card = document.querySelector('.home-update--lead');
+    const colors = () => [root, card].flatMap(el => {
+      const style = getComputedStyle(el);
+      return [style.backgroundColor, style.color];
+    });
+    const before = colors();
+    // 快照捕获期间仍显示旧页，检查新主题真正写入后的第一个绘制帧。
+    const painted = new Promise(resolve => {
+      window.addEventListener('md3:theme-change', () => requestAnimationFrame(resolve), { once: true });
+    });
+    toggle.click();
+    const target = window.md3Theme.targetMode();
+    await painted;
+    const first = colors();
+    const transitioning = document.getAnimations().filter(a => /^(background-color|color)$/.test(a.transitionProperty));
+    for (const animation of transitioning) animation.finish();
+    return { before, first, final: colors(), pending: transitioning.length, label: toggle.getAttribute('aria-label'), target };
+  });
+  assert.equal(frames.target, 'dark');
+  assert.notDeepEqual(frames.before, frames.final);
+  assert.deepEqual(frames.first, frames.final, '首帧的页面与卡片应同步使用目标前景色和底色');
+  assert.equal(frames.pending, 0, '明暗切换不应给正文或控件挂上逐元素颜色渐变');
+  assert.equal(frames.label, '切换到浅色');
+  await page.close();
+}
+
+async function checkThemeFade(browser, baseURL) {
+  const page = await browser.newPage({ baseURL, colorScheme: 'light', reducedMotion: 'no-preference' });
+  page.setDefaultTimeout(10000);
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  await page.route('https://**', route => route.abort());
+  await page.goto('/docs/year3/emft/emft-chapter-8-p-i');
+  const toggle = page.locator('.md3-rail [data-md3-theme-toggle]');
+  const supported = await page.evaluate(() => {
+    if (!document.startViewTransition) return false;
+    const start = document.startViewTransition.bind(document);
+    document.startViewTransition = (...args) => {
+      const transition = start(...args);
+      window.fadeSample = transition.ready.then(() => {
+        const button = document.querySelector('.md3-rail [data-md3-theme-toggle]');
+        const rect = button.getBoundingClientRect();
+        const animations = document.getAnimations();
+        const fades = animations.filter(a => a.animationName === 'md3-theme-fade');
+        return {
+          opacity: fades.map(a => a.effect.getKeyframes().map(frame => Number(frame.opacity))),
+          hit: button.contains(document.elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2)),
+          colorTransitions: animations.filter(a => /color$/.test(a.transitionProperty)).length,
+        };
+      });
+      window.fadeFinished = transition.finished;
+      return transition;
+    };
+    return true;
+  });
+  await toggle.click();
+  if (supported) {
+    assert.deepEqual(await page.evaluate(() => window.fadeSample), {
+      opacity: [[1, 0]], hit: true, colorTransitions: 0,
+    }, '长文只淡出旧画面且按钮始终可点击');
+    await page.evaluate(() => window.fadeFinished);
+    assert.equal(await page.locator('html[data-md3-theme-fade]').count(), 0);
+    await page.evaluate(() => { window.fadeSample = null; });
+  }
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await toggle.click();
+  assert.equal(await page.evaluate(() => document.documentElement.dataset.theme), 'light');
+  assert.equal(await page.evaluate(() => Boolean(window.fadeSample)), false);
+  assert.deepEqual(errors, []);
+  await page.close();
+}
+
+async function checkSidebarSwitch(browser, baseURL) {
+  const page = await browser.newPage({ baseURL, viewport: { width: 1440, height: 900 }, hasTouch: true });
+  page.setDefaultTimeout(10000);
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  await page.route('https://**', route => route.abort());
+  async function openNote(path, drawer = false) {
+    if (drawer) await page.locator('[data-md3-drawer-open]').tap();
+    // 在换页后首次绘制前采样，避免等待 locator 稳定把淡入延迟掩盖掉。
+    await page.evaluate(() => {
+      window.readingFrame = new Promise(resolve => {
+        document.addEventListener('astro:after-swap', () => requestAnimationFrame(() => {
+          const sections = document.querySelectorAll('.docs-sidebar, .docs-reading, .md3-article-header, .md3-article-header > h1, .docs-prose-body, .docs-toc');
+          resolve({
+            body: !!document.querySelector('.docs-prose-body'),
+            hidden: [...sections].filter(el => getComputedStyle(el).opacity !== '1').map(el => el.className || el.tagName),
+            oldPage: document.getAnimations().some(a => a.animationName === 'md3-depart'),
+          });
+        }), { once: true });
+      });
+    });
+    const link = page.locator(`${drawer ? '.docs-drawer' : '.docs-sidebar'} a[href="${path}"]`);
+    if (drawer) await link.tap();
+    else await link.click();
+    await page.waitForURL('**' + path);
+    assert.deepEqual(await page.evaluate(() => window.readingFrame), { body: true, hidden: [], oldPage: false }, path);
+    assert.equal(await page.locator('dialog[open]').count(), 0);
+  }
+
+  await page.goto('/docs/year4/mc/lecture-1');
+  await openNote('/docs/year4/mc/lecture-2-i');
+  await openNote('/docs/year4/mc/lecture-1');
+  assert.ok(await page.locator('html').evaluate(el => el.hasAttribute('data-reverse')));
+  assert.equal(await page.locator('.docs-sidebar [aria-current="page"]').getAttribute('href'), '/docs/year4/mc/lecture-1');
+
+  // 按固定位置连点，让按下与松开能跨过页面替换。每次点击都应交给路由且只交一次。
+  const sequence = ['lecture-2-i', 'lecture-2-ii', 'lecture-3-i', 'lecture-1', 'lecture-3-ii']
+    .map(name => '/docs/year4/mc/' + name);
+  const points = await page.evaluate(paths => {
+    window.sidebarTargets = [];
+    document.addEventListener('astro:before-preparation', event => window.sidebarTargets.push(event.to.pathname));
+    return paths.map(path => {
+      const rect = document.querySelector(`.docs-sidebar a[href="${path}"]`).getBoundingClientRect();
+      return [rect.left + rect.width / 2, rect.top + rect.height / 2];
+    });
+  }, sequence);
+  for (const [x, y] of points) {
+    await page.mouse.click(x, y, { delay: 15 });
+    await page.waitForTimeout(60);
+  }
+  await page.waitForURL('**' + sequence.at(-1));
+  await page.locator('.docs-toc astro-island:not([ssr])').waitFor({ state: 'attached' });
+  assert.deepEqual(await page.evaluate(() => window.sidebarTargets), sequence);
+  assert.equal(await page.locator('.docs-sidebar [aria-current="page"]').getAttribute('href'), sequence.at(-1));
+  await page.goto('/docs/notes');
+  await openNote('/docs/syntax/academic-containers');
+  await page.setViewportSize({ width: 390, height: 844 });
+  await openNote('/docs/notes', true);
+  assert.deepEqual(errors, []);
+  await page.close();
+}
+
+async function checkSidebarFallback(browser, baseURL) {
+  const page = await browser.newPage({ baseURL, viewport: { width: 1280, height: 540 } });
+  page.setDefaultTimeout(10000);
+  await page.addInitScript(() => Object.defineProperty(document, 'startViewTransition', { value: undefined }));
+  await page.route('https://**', route => route.abort());
+  await page.goto('/docs/year3/epmf/block-4/lecture-15');
+  await page.waitForFunction(() => document.querySelector('.docs-sidebar[data-scrollable]')?.scrollTop > 0);
+  // 在“下一篇”换页前后各取一次值，不能等高亮把滚动位置重新拉回后才检查。
+  await page.evaluate(async () => {
+    await document.fonts.ready;
+    const sidebar = document.querySelector('.docs-sidebar');
+    await Promise.all(sidebar.getAnimations().map(a => a.finished));
+    document.addEventListener('astro:before-swap', () => {
+      const top = sidebar.scrollTop;
+      const fading = sidebar.parentElement.getAnimations().some(a => a.animationName === 'md3-wait');
+      document.addEventListener('astro:after-swap', () => {
+        window.keptSidebar = !fading && top > 0 && sidebar === document.querySelector('.docs-sidebar')
+          && Math.abs(top - sidebar.scrollTop) < 1 && getComputedStyle(sidebar).opacity === '1';
+      }, { once: true });
+    }, { once: true });
+    document.querySelector('.docs-next a[rel="next"]').click();
+  });
+  await page.waitForFunction(() => window.keptSidebar !== undefined);
+  assert.equal(await page.evaluate(() => window.keptSidebar), true, '原生转场不可用时左栏应保持可见和原滚动位置');
+  await page.close();
+}
+
+async function checkReadingTools(browser, baseURL) {
+  const page = await browser.newPage({ baseURL, viewport: { width: 1440, height: 900 }, hasTouch: true, reducedMotion: 'reduce' });
+  page.setDefaultTimeout(10000);
+  await page.route('https://**', route => route.abort());
+  await page.goto('/docs/year4/wsn/lecture-15');
+  await page.locator('.docs-toc astro-island:not([ssr])').waitFor({ state: 'attached' });
+  await page.evaluate(async () => {
+    await document.fonts.ready;
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText: async text => { window.copied = text; } } });
+    scrollTo(0, (document.documentElement.scrollHeight - innerHeight) / 2);
+  });
+  await page.waitForFunction(() => document.querySelector('[data-md3-progress-percent]').textContent === '50%');
+  const offset = await page.locator('.docs-toc-progress__bar').evaluate(el => parseFloat(getComputedStyle(el).strokeDashoffset));
+  assert.ok(Math.abs(offset - .5) < .01, '半程时应显示一半波形');
+  for (const width of [320, 390]) {
+    await page.setViewportSize({ width, height: 780 });
+    const formulas = page.locator('.docs-prose-body > .katex-display > .katex');
+    const index = await formulas.evaluateAll(items => items.findIndex(el => el.scrollWidth > el.clientWidth + 50));
+    assert.ok(index >= 0, '缺少可横滚的长公式');
+    const formula = formulas.nth(index);
+    const tex = await formula.evaluate(el => {
+      window.copied = '';
+      el.scrollIntoView({ block: 'center', behavior: 'instant' });
+      el.scrollLeft = 0;
+      return el.querySelector('annotation').textContent.trim();
+    });
+    const button = formula.locator('+ [data-math-copy]');
+    const graphic = formula.locator('.katex-html');
+    const start = await button.boundingBox();
+    const left = (await graphic.boundingBox()).x;
+    await formula.evaluate(el => { el.scrollLeft = el.scrollWidth; });
+    const end = await graphic.boundingBox();
+    assert.ok(left - end.x > 40 && end.x + end.width <= start.x, '公式末尾应滚到复制按钮左侧');
+    assert.ok(Math.abs((await button.boundingBox()).x - start.x) < 1, '横向滚动不应带走复制按钮');
+    await button.tap();
+    assert.equal(await page.evaluate(() => window.copied), tex);
+  }
+  await page.close();
+}
+
 async function checkNavigationStyles(browser, baseURL) {
   const page = await browser.newPage({ baseURL, viewport: { width: 1440, height: 900 }, colorScheme: 'dark' });
   page.setDefaultTimeout(10000);
@@ -90,7 +397,7 @@ async function checkMobileRail(browser, baseURL) {
   const pane = page.locator('.md3-rail-pane[data-open]');
   const sections = pane.getByRole('radio');
   await notes.waitFor();
-  assert.deepEqual(await tabs.allInnerTexts(), ['首页', '时间线', '笔记', '实验室']);
+  assert.deepEqual(await tabs.allInnerTexts(), ['首页', '时间线', '笔记', '设计系统']);
 
   // 滚动到原来被年份导航切开的封面，检查固定层位置和实际点击命中。
   await page.locator('.timeline-card').filter({ hasText: '工程项目管理与财务' }).first().scrollIntoViewIfNeeded();
@@ -138,6 +445,7 @@ async function checkMobileRail(browser, baseURL) {
     assert.equal(await group.getAttribute('aria-checked'), 'true');
     assert.ok(Math.abs((await group.boundingBox()).y - row.y) < 1, '切换分区时选择器不应跳动');
     const links = await pane.locator('a').evaluateAll(items => items.map(item => item.href));
+    if (id === 'year4') assert.match(await pane.locator('a[href="/docs/year4/wsn"]').innerText(), /无线传感器网络 WSN/);
     const targets = expected.get(id).map(href => new URL(href, baseURL).href);
     assert.deepEqual(links.sort(), targets.sort(), `${label} 的导航链接缺失、重复或分组不符`);
   }
@@ -295,6 +603,14 @@ test('生产构建的页面动效和可交互性', async (t) => {
     await t.test(engine.name(), async (t) => {
       const browser = await engine.launch(engine === chromium ? { ignoreDefaultArgs: ['--hide-scrollbars'] } : {});
       t.after(() => browser.close());
+      await t.test('首屏脚本还未就绪时的明暗按钮', () => checkEarlyThemeToggle(browser, baseURL));
+      await t.test('自选色恢复后可离线切换明暗', () => checkStoredTheme(browser, baseURL));
+      await t.test('明暗切换支持连续点击、键盘和跨页按压', () => checkThemeToggle(browser, baseURL));
+      await t.test('明暗切换首帧前景色和底色一致', () => checkThemePaint(browser, baseURL));
+      await t.test('长文明暗切换只淡出旧画面并尊重减弱动效', () => checkThemeFade(browser, baseURL));
+      await t.test('从课纲和移动目录切换讲义或独立笔记时首帧即可阅读', () => checkSidebarSwitch(browser, baseURL));
+      await t.test('无原生转场时从页尾换篇保持左栏亮度与滚动位置', () => checkSidebarFallback(browser, baseURL));
+      await t.test('本页目录的波形与阅读进度一致，移动端横滚公式仍能原位复制', () => checkReadingTools(browser, baseURL));
       await t.test('切页时主样式加载失败保留原布局，恢复后切换到新样式', () => checkNavigationStyles(browser, baseURL));
       await t.test('移动端悬浮导航、笔记分区与时间线', () => checkMobileRail(browser, baseURL));
       await t.test('触屏歌词封面、注音和歌曲署名', () => checkLyricCover(browser, baseURL));

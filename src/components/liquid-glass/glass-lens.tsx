@@ -50,6 +50,19 @@ const GRACE = 80
 /** An option's centre and size; `r` = its corner radius in px, null for a pill. */
 type Box = { x: number; y: number; w: number; h: number; r: number | null }
 
+// 调色室展开时父级还在缩放。画布和弹簧用布局像素，不能缓存带入场缩放的屏幕坐标。
+function lensFrame(root: HTMLElement) {
+  const rect = root.getBoundingClientRect()
+  // offsetWidth / offsetHeight 取整，忽略半像素以内的舍入误差。
+  const ratio = (size: number, layout: number) => size && layout && Math.abs(size - layout) > 0.5 ? size / layout : 1
+  const sx = ratio(rect.width, root.offsetWidth)
+  const sy = ratio(rect.height, root.offsetHeight)
+  const localX = (x: number) => (x - rect.left) / sx
+  const localY = (y: number) => (y - rect.top) / sy
+  const localRect = (r: DOMRect) => ({ left: localX(r.left), top: localY(r.top), width: r.width / sx, height: r.height / sy })
+  return { rect, sx, sy, localX, localY, localRect }
+}
+
 /** The corner radius of `el` in px (`rounded-lg`, `50%`) on a w × h box. */
 function cornerOf(el: Element, w: number, h: number) {
   const v = getComputedStyle(el).borderTopLeftRadius
@@ -115,7 +128,7 @@ function paintOptions(
   through: (own: string) => string,
   redraw: () => void,
 ) {
-  const o = root.getBoundingClientRect()
+  const { localRect } = lensFrame(root)
   const range = document.createRange()
   let lang: string | undefined
   try {
@@ -127,9 +140,9 @@ function paintOptions(
     if (el instanceof HTMLCanvasElement || el.hasAttribute('data-glass-highlight') || el.hasAttribute('inert')) return
     const st = getComputedStyle(el)
     if (st.display === 'none' || st.visibility === 'hidden') return
-    const r = el.getBoundingClientRect()
-    const x = r.left - o.left
-    const y = r.top - o.top
+    const r = localRect(el.getBoundingClientRect())
+    const x = r.left
+    const y = r.top
     if (el instanceof SVGSVGElement) {
       if (r.width < 1 || r.height < 1) return
       drawSvg(back, el, through(st.color), x, y, r.width, r.height, redraw)
@@ -166,11 +179,12 @@ function paintOptions(
           ctx.textAlign = 'left'
           ctx.textBaseline = 'alphabetic'
           ctx.fillStyle = color
-          for (const { rect: m, text: raw } of lines) {
+          for (const { rect, text: raw } of lines) {
+            const m = localRect(rect)
             if (m.width < 1 || !raw) continue
             const text = st.textTransform === 'uppercase' ? raw.toLocaleUpperCase(lang) : st.textTransform === 'lowercase' ? raw.toLocaleLowerCase(lang) : raw
             const mt = ctx.measureText(text)
-            ctx.fillText(text, m.left - o.left, m.top - o.top + (m.height - mt.fontBoundingBoxAscent - mt.fontBoundingBoxDescent) / 2 + mt.fontBoundingBoxAscent)
+            ctx.fillText(text, m.left, m.top + (m.height - mt.fontBoundingBoxAscent - mt.fontBoundingBoxDescent) / 2 + mt.fontBoundingBoxAscent)
           }
         }
       }
@@ -260,12 +274,13 @@ export function GlassLens({ value, orientation, disabled = false, dragEnabled = 
       mr.x = b.r ?? Math.min(b.w, b.h) / 2
       mx.v = my.v = mw.v = mh.v = mr.v = 0
     }
-    const options = () =>
-      [...root.querySelectorAll<HTMLElement>('[role="radio"], [role="tab"]')].filter((el) => !el.closest('[inert]')).map((el) => {
-        const a = root.getBoundingClientRect()
-        const b = el.getBoundingClientRect()
-        return { el, x: b.left - a.left + b.width / 2, y: b.top - a.top + b.height / 2, w: b.width, h: b.height }
+    const options = () => {
+      const { localRect } = lensFrame(root)
+      return [...root.querySelectorAll<HTMLElement>('[role="radio"], [role="tab"]')].filter((el) => !el.closest('[inert]')).map((el) => {
+        const b = localRect(el.getBoundingClientRect())
+        return { el, x: b.left + b.width / 2, y: b.top + b.height / 2, w: b.width, h: b.height }
       })
+    }
     const isColumn = (list: ReturnType<typeof options>) =>
       list.length >= 2 &&
       Math.min(...list.map((o) => o.x + o.w / 2)) > Math.max(...list.map((o) => o.x - o.w / 2)) &&
@@ -387,7 +402,7 @@ export function GlassLens({ value, orientation, disabled = false, dragEnabled = 
         const tall = Math.max(target.h, mh.x)
         const padTop = Math.round(tall * 0.3 + 6)
         const padBottom = Math.round(tall * 1.1 + 8)
-        const box = root.getBoundingClientRect()
+        const { rect: box, sx, sy } = lensFrame(root)
         // The optics follow the lens's own height, so they scale as it changes size.
         const unit = (mh.x / OPTION_UNITS) * s
         const swell = 1 + TRAVEL_H * p
@@ -451,8 +466,8 @@ export function GlassLens({ value, orientation, disabled = false, dragEnabled = 
               })
             },
           },
-          screenX: box.left + mx.x,
-          screenY: box.top + my.x,
+          screenX: box.left + mx.x * sx,
+          screenY: box.top + my.x * sy,
         }
       },
       // The flat highlight hides only once the lens has drawn its first frame.
@@ -475,8 +490,7 @@ export function GlassLens({ value, orientation, disabled = false, dragEnabled = 
       const hl = root.querySelector<HTMLElement>('[data-glass-highlight]')
       const el = hl?.parentElement
       if (!hl || !el) return null
-      const a = root.getBoundingClientRect()
-      const b = el.getBoundingClientRect()
+      const b = lensFrame(root).localRect(el.getBoundingClientRect())
       if (b.width < 2 || b.height < 2) return null
       const c = engine.resolveColor(getComputedStyle(hl).backgroundColor)
       color = [c[0], c[1], c[2]]
@@ -491,7 +505,7 @@ export function GlassLens({ value, orientation, disabled = false, dragEnabled = 
       if (st.overflowX !== 'visible' || st.overflowY !== 'visible') r = Math.max(r, cornerOf(el, b.width, b.height))
       const w = b.width
       const h = b.height
-      return { x: b.left - a.left + w / 2, y: b.top - a.top + h / 2, w, h, r: r >= Math.min(w, h) / 2 - 0.5 ? null : r }
+      return { x: b.left + w / 2, y: b.top + h / 2, w, h, r: r >= Math.min(w, h) / 2 - 0.5 ? null : r }
     }
     const sync = (slide: boolean) => {
       const keepColor = selectedColor
@@ -530,8 +544,6 @@ export function GlassLens({ value, orientation, disabled = false, dragEnabled = 
     let downX = 0
     let downY = 0
     let moved = false
-    const localX = (e: PointerEvent) => e.clientX - root.getBoundingClientRect().left
-    const localY = (e: PointerEvent) => e.clientY - root.getBoundingClientRect().top
     // Glass appears under a press held on another option: it grows out of the press, already
     // clear, while the selected highlight fades. Nothing is chosen until the press is let go.
     const appear = () => {
@@ -565,8 +577,9 @@ export function GlassLens({ value, orientation, disabled = false, dragEnabled = 
     }
     const onMove = (e: PointerEvent) => {
       if (e.pointerId !== finger) return
-      const x = localX(e)
-      const y = localY(e)
+      const frame = lensFrame(root)
+      const x = frame.localX(e.clientX)
+      const y = frame.localY(e.clientY)
       if (!moved && Math.abs(vertical ? y - downY : x - downX) < 4) return
       moved = true
       if (vertical) dragY = y
@@ -616,8 +629,9 @@ export function GlassLens({ value, orientation, disabled = false, dragEnabled = 
       pressed = true
       finger = e.pointerId
       moved = false
-      downX = localX(e)
-      downY = localY(e)
+      const frame = lensFrame(root)
+      downX = frame.localX(e.clientX)
+      downY = frame.localY(e.clientY)
       // The glass opens where the press lands. On the selected option the lens opens in place,
       // at once. On another, a quick click sends the lens travelling as ever; held (HOLD) or
       // dragged, the press has glass appear under it.

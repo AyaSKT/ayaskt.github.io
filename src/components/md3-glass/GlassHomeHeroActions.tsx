@@ -20,7 +20,7 @@ export function GlassHomeHeroActions() {
         size="lg"
         className="bg-[var(--md-sys-color-secondary-container)] text-[var(--md-sys-color-on-secondary-container)]"
       >
-        <a href="/lab"><Md3Icon name="science" />实验室</a>
+        <a href="/lab"><Md3Icon name="science" />设计系统</a>
       </Md3GlassButton>
       <Md3GlassButton
         {...searchTrigger}

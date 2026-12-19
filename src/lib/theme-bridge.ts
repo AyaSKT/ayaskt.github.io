@@ -7,7 +7,7 @@ import type { ResolvedMode, ThemePreferences } from './theme-presets';
  * 只通过这份桥接调用页面里唯一的那份引擎实例，避免 SSR 解析失败与状态双份。
  */
 export type Md3ThemeBridge = {
-  apply: (prefs: ThemePreferences, origin?: { x: number; y: number }) => Promise<void>;
+  apply: (prefs: ThemePreferences) => Promise<void>;
   read: () => ThemePreferences;
   targetMode: () => ResolvedMode;
 };
@@ -15,6 +15,8 @@ export type Md3ThemeBridge = {
 declare global {
   interface Window {
     md3Theme?: Md3ThemeBridge;
+    /** 主题模块加载前的选择，跨 ClientRouter 换页保留到引擎接管。 */
+    md3PendingMode?: ResolvedMode;
   }
 }
 

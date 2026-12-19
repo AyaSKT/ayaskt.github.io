@@ -15,7 +15,7 @@ export type ContentImageSource = ImageMetadata | string;
 
 /** 手写分组里的一项：只有 id 必填，其余字段覆盖文档自身的元信息。 */
 export interface CourseItem {
-  /** content collection 的文档 id，例如 `notes/linear-algebra.md`。 */
+  /** content collection 的文档 id，例如 `syntax/markdown-guide.md`。 */
   id: string;
   /** 覆盖文档标题。 */
   title?: string;

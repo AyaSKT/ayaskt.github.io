@@ -19,9 +19,9 @@ import warm from './attachments/demo-cover-warm.png';
 
 ## 自动聚合
 
-默认分区就是 `notes`，所以 `section="notes"` 与省略 `section` 完全等价：
+省略 `section` 时默认收录 `notes` 下的独立笔记。下面用 `section="syntax"` 列出本分区的其他语法示例。
 
-<CourseIndex section="notes" />
+<CourseIndex section="syntax" />
 
 排序规则写死在库里：先按 `order` 升序，再按标题的自然顺序（`zh-CN` 加数字感知），最后用 `id` 兜底。这样即使两篇文档的 `order` 相同，顺序也不会随构建机变化。目录落地页与当前页面会被自动排除——索引页不应该把自己列进去。
 
@@ -29,7 +29,7 @@ import warm from './attachments/demo-cover-warm.png';
 
 一个分区通常包含多个分类。传 `category` 就只取该分类，并把它们合并成单独一组：
 
-<CourseIndex section="notes" category="数学基础" />
+<CourseIndex section="syntax" category="原生组件" />
 
 宽屏下卡片按 `minmax(272px, 1fr)` 自适应成多列，窄屏自动落成一列；卡片悬停时底色抬一级并轻微上浮，按下时圆角收敛——这些都是样式承担的状态，与内容无关。
 
@@ -40,17 +40,17 @@ import warm from './attachments/demo-cover-warm.png';
 <CourseIndex
   groups={[
     {
-      title: '先修两篇',
-      description: '矩阵与极限是一切推导的地基，按这个顺序读。',
+      title: '讲义写作',
+      description: '先写正文和公式，再把题目与解答排在一起。',
       items: [
-        { id: 'notes/linear-algebra.md', subtitle: 'Linear Algebra', cover: warm, note: '从线性无关读到谱定理，封面取自示例资源。' },
-        { id: 'notes/calculus.md' },
+        { id: 'syntax/markdown-guide.md', subtitle: 'Markdown', cover: warm, note: '从文件头到公式宏，示例可以直接复制。' },
+        { id: 'syntax/academic-containers.md' },
       ],
     },
     {
-      title: '概率与统计',
-      description: '单列一组，验证分组之间的间距与计数。',
-      items: [{ id: 'notes/probability.md', note: '贝叶斯、多元高斯与信息论收在同一篇里。' }],
+      title: '章节复习',
+      description: '把本章的概念和推导串起来。',
+      items: [{ id: 'syntax/mindmap.md', note: '用多级标题组织一张可缩放的导图。' }],
     },
   ]}
 />
@@ -68,9 +68,9 @@ import warm from './attachments/demo-cover-warm.png';
     {
       title: '快速跳转',
       items: [
-        { id: 'notes/linear-algebra.md' },
-        { id: 'notes/calculus.md' },
-        { id: 'notes/probability.md' },
+        { id: 'syntax/markdown-guide.md' },
+        { id: 'syntax/academic-containers.md' },
+        { id: 'syntax/mindmap.md' },
       ],
     },
   ]}
@@ -80,7 +80,7 @@ import warm from './attachments/demo-cover-warm.png';
 
 ## 落地页也可以引用别的分区
 
-`groups` 不限制分区。把 `guide` 的入门文档与 `notes` 的正式笔记编进同一条路径，读者不必先理解站点的分区结构：
+`groups` 不限制分区。下面把快速开始与站点架构编进同一条阅读路径。
 
 <CourseIndex
   groups={[

@@ -1,6 +1,7 @@
 import type { TransitionBeforePreparationEvent, TransitionBeforeSwapEvent } from 'astro:transitions/client';
 import { supportsViewTransitions } from 'astro:transitions/client';
 import { navigationMotion, type MotionPage } from '../lib/navigation-motion';
+import { isThemeFading } from '../lib/theme-transition';
 
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 let active: ViewTransition | undefined;
@@ -12,13 +13,35 @@ function plainClick(event: MouseEvent) {
 }
 
 // WebKit 移动持久化导航时，如果按下和松开发生在两个 body 上，可能丢失 click。
-// 仅限同一枚主导航项上的鼠标短按。浏览器只要正常送达 click 就取消补偿。
+// 仅限同一枚常驻控件上的鼠标短按。浏览器只要正常送达 click 就取消补偿。
+const persistentControls = '.md3-rail-tab, [data-md3-theme-toggle]';
+let reusingSidebar = false;
 let press: { tab: HTMLElement; x: number; y: number; swap: number } | undefined;
 let recovery = 0;
+
+// 快照更新的那一帧，浏览器可能把按下或点击派给 html，elementFromPoint 也只能拿到 html。
+// 只按常驻控件的实际位置恢复命中，排除换课后重建的课纲、裁切区和已折叠条目。
+function coveredControl(event: MouseEvent) {
+  if (event.target !== document.documentElement) return;
+  const theme = isThemeFading();
+  if (!theme && !active && !document.documentElement.hasAttribute('data-astro-transition') && performance.now() - lastSwap >= 320) return;
+  if (document.querySelector('dialog[open]')) return;
+  const { clientX, clientY } = event;
+  const hit = (item: HTMLElement) => {
+    const rect = item.getBoundingClientRect();
+    return clientX >= rect.left && clientX < rect.right && clientY >= rect.top && clientY < rect.bottom;
+  };
+  const sidebar = (theme || reusingSidebar) && document.querySelector<HTMLElement>('.docs-sidebar');
+  if (sidebar && hit(sidebar) && !document.querySelector('.md3-rail-pane[data-open]')) {
+    return [...sidebar.querySelectorAll<HTMLElement>('a.docs-sidebar-link:not([inert] *)')].find(hit);
+  }
+  return [...document.querySelectorAll<HTMLElement>(`${persistentControls}, .md3-rail-brand, .md3-rail-tab__label`)].find(hit);
+}
+
 document.addEventListener('pointerdown', (event) => {
   press = undefined;
   if (event.pointerType !== 'mouse' || !plainClick(event) || !(event.target instanceof Element)) return;
-  const tab = event.target.closest<HTMLElement>('.md3-rail-tab');
+  const tab = event.target.closest<HTMLElement>(`${persistentControls}, .docs-sidebar a.docs-sidebar-link`) ?? coveredControl(event);
   if (tab) press = { tab, x: event.clientX, y: event.clientY, swap: lastSwap };
 }, true);
 document.addEventListener('pointercancel', () => { press = undefined; });
@@ -33,22 +56,15 @@ document.addEventListener('pointerup', (event) => {
   }, 40);
 }, true);
 
-// 快照更新的那一帧，浏览器偶尔把真实点击派给 html。此时 elementFromPoint
-// 也只能拿到 html，按常驻导航项的实际位置命中，不转发到刚换入的正文。
 document.addEventListener('click', (event) => {
-  clearTimeout(recovery);
-  if (event.target !== document.documentElement || !plainClick(event)) return;
-  if (!active && !document.documentElement.hasAttribute('data-astro-transition') && performance.now() - lastSwap >= 320) return;
-  if (document.querySelector('dialog[open]')) return;
-  const { clientX, clientY } = event;
-  const rail = document.querySelector('[data-md3-rail]');
-  for (const item of rail?.querySelectorAll<HTMLElement>('.md3-rail-tab, .md3-rail-brand, .md3-rail-tab__label') ?? []) {
-    const rect = item.getBoundingClientRect();
-    if (clientX < rect.left || clientX >= rect.right || clientY < rect.top || clientY >= rect.bottom) continue;
-    item.click();
-    return;
-  }
+  const target = plainClick(event) ? coveredControl(event) : undefined;
+  // 长文排版可能超过快照的判定窗口。若 click 仍落在 html，保留跨页按压的命中复核。
+  if (event.target !== document.documentElement || target) clearTimeout(recovery);
+  target?.click();
 }, true);
+
+// 旧页面的快照仍保留切换前的配色，不能继续叠在新主题上。
+window.addEventListener('md3:theme-change', () => active?.skipTransition());
 
 function page(main: HTMLElement): MotionPage {
   const doc = main.firstElementChild instanceof HTMLElement ? main.firstElementChild.dataset : undefined;
@@ -63,25 +79,32 @@ function page(main: HTMLElement): MotionPage {
 
 document.addEventListener('astro:before-preparation', (event) => {
   const nav = event as TransitionBeforePreparationEvent;
-  const current = document.getElementById('main');
+  let current = document.getElementById('main');
   if (!current) return;
   const loader = nav.loader;
   const rapid = !!active || performance.now() - lastSwap < 320;
   active?.skipTransition();
   const same = nav.from.pathname.replace(/\/+$/, '') === nav.to.pathname.replace(/\/+$/, '');
+  const fromSidebar = nav.sourceElement?.closest('.docs-sidebar-nav');
   const source = nav.sourceElement?.closest('[data-md3-rail]') ? 'rail'
     : nav.sourceElement?.closest('[data-md3-search]') ? 'search' : 'content';
   // 没有原生快照的浏览器只在请求期间淡化旧内容，不为动画推迟换页。
-  if (!supportsViewTransitions && !reduced.matches && !same) current.dataset.depart = 'fallback';
-  nav.signal.addEventListener('abort', () => { delete current.dataset.depart; }, { once: true });
+  if (!supportsViewTransitions && !reduced.matches && !same && !fromSidebar) current.dataset.depart = 'fallback';
+  nav.signal.addEventListener('abort', () => { if (current) delete current.dataset.depart; }, { once: true });
   nav.loader = async () => {
     await loader();
     if (nav.signal.aborted || nav.defaultPrevented) return;
+    // 连点时上一次换页可能刚刚移动了常驻课纲。按此刻的页面判断复用和方向。
+    current = document.getElementById('main');
     const next = nav.newDocument.getElementById('main');
-    if (!next) return;
+    if (!current || !next) return;
     const root = nav.newDocument.documentElement;
     if (nav.to.hash) next.querySelector('.docs-prose-body')?.setAttribute('data-anchor', '');
     if (nav.navigationType === 'traverse') root.dataset.restoreScroll = '';
+    const sidebarKey = (main: HTMLElement) => main.querySelector('.docs-sidebar')?.getAttribute('data-astro-transition-persist');
+    const key = sidebarKey(current);
+    reusingSidebar = !!key && key === sidebarKey(next);
+    if (reusingSidebar) root.dataset.keepSidebar = '';
     if (same || reduced.matches) {
       root.dataset.motion = 'still';
       return;
@@ -89,10 +112,10 @@ document.addEventListener('astro:before-preparation', (event) => {
     const plan = navigationMotion(page(current), page(next), source, nav.direction === 'back');
     root.dataset.motion = plan.kind;
     if (plan.reverse) root.dataset.reverse = '';
-    const sidebar = (main: HTMLElement) => main.querySelector('.docs-sidebar')?.getAttribute('data-astro-transition-persist');
-    const key = sidebar(current);
-    if (key && key === sidebar(next)) root.dataset.keepSidebar = '';
-    if (supportsViewTransitions && !rapid) {
+    // 课纲和抽屉已经在点击时选中新条目。保留旧正文直到替换，避免退场快照盖住新内容。
+    if (fromSidebar) {
+      root.dataset.fromSidebar = '';
+    } else if (supportsViewTransitions && !rapid) {
       current.dataset.depart = root.hasAttribute('data-keep-sidebar') ? 'reading' : 'page';
       root.dataset.crossfade = '';
     }

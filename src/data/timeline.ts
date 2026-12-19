@@ -21,10 +21,9 @@ export const timelineConfig: TimelineConfig = {
   title: '学习时间线',
   kicker: 'AYASKT WORKSPACE · TIMELINE',
   sections: ['year4', 'year3', 'early', 'notes'],
-  // 只排除旧站未归档的复习材料和示例文章，后续新增的 MS 讲义及独立笔记正常收录。
+  // 只排除旧站未归档的复习材料，后续新增的 MS 讲义正常收录。
   excludedDocIds: [
     'early/ms/b4p1.md', 'early/ms/b4p2.md', 'early/ms/b4p3.md', 'early/ms/b4p4.md',
-    'notes/calculus.md', 'notes/linear-algebra.md', 'notes/probability.md',
   ],
   groupOrder: 'latest',
   noteOrder: 'course-order',

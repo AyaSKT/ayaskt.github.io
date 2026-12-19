@@ -35,7 +35,7 @@ export const site = {
     { kind: 'group', id: 'year3', label: '第三年', panelTitle: '第三学年', icon: 'description' },
     { kind: 'group', id: 'early', label: '早期', panelTitle: '早期笔记', icon: 'article' },
     { kind: 'group', id: 'misc', label: '杂项', panelTitle: '杂项', icon: 'sparkles' },
-    { kind: 'link', id: 'lab', label: '实验室', href: '/lab', icon: 'science' },
+    { kind: 'link', id: 'lab', label: '设计系统', href: '/lab', icon: 'science' },
   ] as const satisfies readonly NavItem[],
   repository: {
     url: '',

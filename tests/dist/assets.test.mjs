@@ -55,13 +55,13 @@ test('音乐外链图标从 public 原样进入产物', async () => {
 });
 
 test('无导图无彩带的页面不加载 markmap-view 与 canvas-confetti', async () => {
-  const html = await readDist('docs/notes/calculus/index.html');
-  assert.ok(!html.includes('markmap-view'), 'calculus 页直接加载了 markmap-view');
-  assert.ok(!html.includes('canvas-confetti'), 'calculus 页直接加载了 canvas-confetti');
+  const html = await readDist('docs/year4/mc/lecture-1/index.html');
+  assert.ok(!html.includes('markmap-view'), '移动通信第一讲直接加载了 markmap-view');
+  assert.ok(!html.includes('canvas-confetti'), '移动通信第一讲直接加载了 canvas-confetti');
 });
 
 test('普通文章页的样式与脚本同样存在', async () => {
-  for (const relative of ['docs/notes/calculus/index.html', 'docs/syntax/academic-containers/index.html']) {
+  for (const relative of ['docs/year4/mc/lecture-1/index.html', 'docs/syntax/academic-containers/index.html']) {
     const html = await readDist(relative);
     const assets = astroAssets(html);
     assert.ok(assets.length > 0, `${relative} 没有引用 /_astro 资源`);

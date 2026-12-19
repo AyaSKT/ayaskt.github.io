@@ -1,8 +1,9 @@
 /**
- * 旧站课程的分区、外链、分组与中文短标题预设。新增讲义或课程无需编辑。
+ * 课程的分区、外链、分组与中文短标题预设。新增讲义或课程无需编辑。
  * src/lib/course-catalog.ts 会按目录补全条目，过滤已删除或转为草稿的文件。
  */
 import type { DocSemester } from '../config/site';
+import { wsnGroups } from './wsn.ts';
 
 /** 课程的分区归属：与导航轨的四个分组一一对应。 */
 export type CourseSection = 'year4' | 'year3' | 'early' | 'misc';
@@ -36,6 +37,21 @@ export interface CourseSpec {
 }
 
 export const courses: readonly CourseSpec[] = [
+  {
+    id: 'wsn',
+    section: 'year4',
+    title: '无线传感器网络 WSN',
+    shortName: 'WSN',
+    category: '无线传感器网络 WSN',
+    landingId: 'year4/wsn/index.mdx',
+    order: 1,
+    children: wsnGroups.map(({ part, title, items }) => ({
+      kind: 'group',
+      id: `part-${part}`,
+      label: `Part ${part} ${title}`,
+      children: items.map(({ id }) => ({ kind: 'doc', id })),
+    })),
+  },
   {
     id: 'mc',
     section: 'year4',

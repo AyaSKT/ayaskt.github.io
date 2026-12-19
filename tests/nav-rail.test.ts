@@ -61,7 +61,7 @@ test('一级菜单固定 7 项，直达与分组判别、顺序与文案都确�
     'link', 'link', 'group', 'group', 'group', 'group', 'link',
   ]);
   assert.deepEqual(menu.items.map((item) => item.label), [
-    '首页', '时间线', '第四年', '第三年', '早期', '杂项', '实验室',
+    '首页', '时间线', '第四年', '第三年', '早期', '杂项', '设计系统',
   ]);
   assert.deepEqual(menu.items.map((item) => item.href), [
     '/', '/timeline', '/docs/year4', '/docs/year3', '/docs/early', '/docs/misc', '/lab',

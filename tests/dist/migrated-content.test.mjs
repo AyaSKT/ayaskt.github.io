@@ -66,15 +66,12 @@ async function exists(relative) {
   }
 }
 
-/** 15 篇示范页：内容源迁移完成后仍必须与课程页共存。 */
+/** 示范页：内容源迁移完成后仍必须与课程页共存。 */
 const DEMO_PAGES = [
   'docs/getting-started',
   'docs/guide',
   'docs/guide/architecture',
   'docs/notes',
-  'docs/notes/calculus',
-  'docs/notes/linear-algebra',
-  'docs/notes/probability',
   'docs/syntax',
   'docs/syntax/academic-containers',
   'docs/syntax/course-index',
@@ -88,7 +85,6 @@ const DEMO_PAGES = [
 const DOCS = fileURLToPath(new URL('../../src/content/docs/', import.meta.url));
 const COURSE_INDEX = /^(year[34]|early)\/[^/]+\/index\.mdx?$/i;
 const INDEX_FILE = /(^|\/)index\.mdx?$/i;
-const DEMO_NOTES = new Set(['notes/calculus.md', 'notes/linear-algebra.md', 'notes/probability.md']);
 const OLD_MS = /^early\/ms\/b4p[1-4]\.md$/;
 const search = JSON.parse(await readDist('search-index.json'));
 const byId = new Map(search.map((entry) => [entry.id, entry]));
@@ -276,6 +272,31 @@ test('讲义和独立笔记在各自首页与桌面、移动目录各出现一�
   assert.equal(adc('h1').text(), '11 Demodulation and Detection');
 });
 
+test('WSN 在书架显示缩写，双端目录保留首页顺序与合讲编号，检索使用贪心', async () => {
+  const home = load(await page(''));
+  assert.equal(home('#library a[href="/docs/year4/wsn"] h3').text().trim(), '无线传感器网络 WSN');
+  const $ = load(await page('docs/year4/wsn'));
+  const groups = $('.md3-course-index__group').toArray();
+  for (const nav of ['.docs-sidebar', '.docs-drawer']) {
+    const parts = $(nav).find('.docs-sidebar-folder-btn').filter((_, el) => /^Part \d+ /.test($(el).text()));
+    assert.ok(parts.length >= 3);
+    for (const [i, button] of parts.toArray().entries()) {
+      const group = groups[i];
+      const heading = $(group).find('.md3-course-index__group-title').text();
+      const part = $(button).closest('li');
+      assert.equal($(button).text(), `Part ${i + 1} ${heading}`);
+      const hrefs = links => links.map((_, link) => $(link).attr('href')).get();
+      assert.deepEqual(hrefs(part.find('a')), hrefs($(group).find('a')));
+    }
+    assert.deepEqual($(nav).find('.docs-sidebar-number').slice(0, 4).map((_, el) => $(el).text().trim()).get(),
+      ['1–2', '3–4', '5–6', '7']);
+  }
+  assert.match(byId.get('year4/wsn/lecture-11.md').body, /贪心转发/);
+  for (const entry of search.filter(entry => entry.id.startsWith('year4/wsn/'))) {
+    assert.doesNotMatch(JSON.stringify(entry), /贪婪/);
+  }
+});
+
 test('课程导航首次渲染时全部展开，课程总览与空的占位组不占一层', async () => {
   const html = await page('docs/year3/epmf/block-4/lecture-16');
   for (const nav of [sidebarOf(html), sliceRegion(html, '<dialog class="docs-drawer', '</dialog>')]) {
@@ -327,7 +348,7 @@ test('导航轨包含所有课程、独立笔记与外链，一级项与配置�
   const cases = [
     ['/', await readDist('index.html'), '首页'],
     ['/docs/year4/adc/lecture-11', await page('docs/year4/adc/lecture-11'), '第四年'],
-    ['/docs/notes/calculus', await page('docs/notes/calculus'), '杂项'],
+    ['/docs/notes', await page('docs/notes'), '杂项'],
   ];
 
   for (const [name, html, expectedTab] of cases) {
@@ -423,7 +444,7 @@ test('更新日志目录只到 H2，版本标题保留而 H3 小节被裁掉', a
 
 test('时间线收录每篇正式笔记且不重复，统计与正文一致', async () => {
   const $ = load(await page('timeline'));
-  const expected = publishedNotes.filter(({ id }) => !DEMO_NOTES.has(id) && !OLD_MS.test(id));
+  const expected = publishedNotes.filter(({ id }) => !OLD_MS.test(id));
   const links = $('.timeline-notes__item').toArray().map((item) => $(item).attr('href'));
   assert.deepEqual(links.sort(), expected.map(({ href }) => href).sort(), '时间线漏收、重复收录或误收了文档');
 

@@ -1,7 +1,7 @@
 ---
 title: '11 网络层：分层、地理与 QoS 路由'
 titleEn: 'Network Layer: Hierarchical, Geographical and QoS Routing'
-description: 'LEACH 的轮次与簇头选举，PEGASIS 链式结构，TEEN 的硬阈值与软阈值及 APTEEN，MECN 的中继区域与 SMECN，可行区域与贪婪转发度量，基于距离和接收率的黑名单，PRR×距离，知识范围与 PRADA，SAR、最小代价路径转发与 SPEED。'
+description: 'LEACH 的轮次与簇头选举，PEGASIS 链式结构，TEEN 的硬阈值与软阈值及 APTEEN，MECN 的中继区域与 SMECN，可行区域与贪心转发度量，基于距离和接收率的黑名单，PRR×距离，知识范围与 PRADA，SAR、最小代价路径转发与 SPEED。'
 order: 8
 tocMaxDepth: 3
 ---
@@ -73,7 +73,7 @@ LEACH 按**轮 Round** 运行，每轮分为两个阶段：
 
 PEGASIS 用节点**链 Chain** 代替簇，以消除 LEACH 中分簇带来的开销。
 
-- 链按贪婪算法构造，每次把离当前链尾最近、尚未入链的节点接到链尾；
+- 链按贪心算法构造，每次把离当前链尾最近、尚未入链的节点接到链尾；
 - 假设节点拥有网络的全局知识，构造从离汇聚节点最远的节点开始；
 - 节点不维护簇的组成和成员关系，只记录链中的前一个和后一个邻居。
 
@@ -235,19 +235,19 @@ $d = 6\,\mathrm{m}$：$C_{\mathrm{direct}} = 56$，$C_{\mathrm{relay}} = 18 + 40
 
 ![](./attachments/lecture-11/feasible-region.png)
 
-每一跳都严格缩短到目的地的距离，就不会形成环路。若没有可行邻居，贪婪转发会停在局部最优点，即使网络中仍有绕行路径。
+每一跳都严格缩短到目的地的距离，就不会形成环路。若没有可行邻居，贪心转发会停在局部最优点，即使网络中仍有绕行路径。
 
 ---
 
-### 11-2-6 贪婪转发 Greedy Forwarding
+### 11-2-6 贪心转发 Greedy Forwarding
 
-**贪婪转发 Greedy Forwarding** 中，A 选择朝向目的地的可行节点，有四种选择度量：
+**贪心转发 Greedy Forwarding** 中，A 选择朝向目的地的可行节点，有四种选择度量：
 
 | 度量 | 规则 | 图中选中 |
 | --- | --- | --- |
 | **半径内最远推进 Most Forward within Radius, MFR** | 在源–目的地连线上推进最多的节点 | M |
 | **最近前向推进 Nearest Forward Progress, NFP** | 离源最近、且比源更靠近目的地的节点 | N |
-| **贪婪路由方案 Greedy Routing Scheme, GRS** | 离目的地最近的节点 | G |
+| **贪心路由方案 Greedy Routing Scheme, GRS** | 离目的地最近的节点 | G |
 | **罗盘度量 Compass** | 从 A 指向邻居的方向与从 A 指向目的地的方向夹角最小的节点 | C |
 
 ![](./attachments/lecture-11/greedy-forwarding.png)
@@ -426,11 +426,11 @@ SPEED 由几个部分组成：
 | 内容 | 公式 / 结论 | 备注 |
 | --- | --- | --- |
 | LEACH | 按轮运行；随机数 $< T(n)$ 成为簇头；TDMA 调度 | 簇头轮换使能耗均匀 |
-| PEGASIS | 贪婪构链，令牌控制顺序，链首汇总 | 能耗低于 LEACH，时延大 |
+| PEGASIS | 贪心构链，令牌控制顺序，链首汇总 | 能耗低于 LEACH，时延大 |
 | TEEN | 首次达到 HT 上报，随后高于 HT 且与上次发送值的差达到 ST 才再发 | APTEEN 限制最长报告间隔 |
 | MECN | $p(A,B) = \kappa d^n$，$C(r) = \sum_{i=0}^{k-1}[p(A_i,A_{i+1}) + c]$ | 中继区域；SMECN 考虑障碍物 |
 | 可行区域 | 只在比源更靠近汇聚节点的邻居中选下一跳 | 避免环路 |
-| 贪婪度量 | MFR、NFP、GRS、Compass | 远节点信道差 |
+| 贪心度量 | MFR、NFP、GRS、Compass | 远节点信道差 |
 | 黑名单 | 距离阈值、绝对 / 相对 PRR、最佳接收邻居 | PRR×距离兼顾两者 |
 | PRADA | 知识范围越大路由越优，获取代价越高 | 基于 PTKF |
 | SAR | 多棵树，路径能量与可加 QoS 度量 | 高优先级走高 QoS 路径 |

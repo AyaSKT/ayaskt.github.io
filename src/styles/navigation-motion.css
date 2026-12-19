@@ -60,7 +60,7 @@
   .md3-main { overflow-x: clip; }
 
   /* 一次换页只动几个独立的版面区域。正文即使含上万节点也只有一组动画。 */
-  :root:not([data-motion='still']) :is(
+  :root:not([data-motion='still'], [data-from-sidebar]) :is(
     .docs-breadcrumb, .docs-metadata-pills, .md3-article-header > :is(h1, .display-title),
     .docs-subtitle, .docs-meta, .docs-prose-body, .docs-article-footer, .docs-toc,
     .timeline-page__head > .display-title, .timeline-page__stats > div, .timeline-nav,
@@ -68,11 +68,17 @@
     .missing-page > :is(.display-title, p, .missing-actions), .home-hero__author, .home-hero__copy > .display-title,
     .home-hero__description, .home-hero aw-hitokoto, .home-actions
   ),
-  :root:not([data-keep-sidebar], [data-motion='still']) .docs-sidebar {
+  :root:not([data-keep-sidebar], [data-motion='still'], [data-from-sidebar]) .docs-sidebar {
     --wait: calc(var(--arrive) + var(--step, 0) * var(--beat));
     animation:
       md3-arrive var(--flight) var(--md-sys-motion-spring-slow-spatial) var(--wait) backwards,
       md3-fade var(--md-sys-motion-duration-slow-effects) var(--md-sys-motion-spring-slow-effects) var(--wait) backwards;
+  }
+  /* 从目录换篇，标题、正文和大纲首帧就可读。阅读栏整体轻移，保留翻页方向。 */
+  :root[data-from-sidebar]:not([data-restore-scroll]) .docs-reading:not(:has([data-anchor], :target)) {
+    --in-x: calc(8px * var(--travel));
+    --in-y: 0px;
+    animation: md3-arrive var(--md-sys-motion-duration-fast-effects) var(--md-sys-motion-easing-standard);
   }
   :root[data-keep-sidebar] .docs-sidebar { animation: none; }
   .docs-metadata-pills, .timeline-page__stats > :first-child, .home-hero__copy > .display-title,
@@ -131,7 +137,11 @@
   :root::view-transition-old(md3-detail) { --lag: 38ms; }
   :root::view-transition-old(md3-heading) { --lag: 74ms; }
   :root::view-transition-old(md3-sidebar) { --lag: 105ms; }
-  .md3-main[data-depart='fallback'] > * { animation: md3-wait 240ms var(--md-sys-motion-easing-standard) forwards; }
+  /* 降级时也只淡出即将替换的阅读区，不能让常驻课纲跟着父层变暗再闪回。 */
+  .md3-main[data-depart='fallback'] > :not(.docs-layout),
+  .md3-main[data-depart='fallback'] > .docs-layout > :is(.docs-reading, .docs-toc) {
+    animation: md3-wait 240ms var(--md-sys-motion-easing-standard) forwards;
+  }
 }
 @keyframes md3-arrive {
   from { transform: translate(var(--in-x), var(--in-y)) rotate(var(--turn, 0deg)); }

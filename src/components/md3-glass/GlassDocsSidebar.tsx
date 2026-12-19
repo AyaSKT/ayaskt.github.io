@@ -60,15 +60,15 @@ export function GlassDocsSidebar({ tree, currentId }: GlassDocsSidebarProps) {
     const nav = navRef.current;
     const sidebar = nav?.closest<HTMLElement>('.docs-sidebar');
     if (!nav || !sidebar) return;
-    // WebKit 移动持久化节点时会将滚动位置清零。仅在实际复用时还原。
+    // Astro 换 body 时临时把持久化侧栏移到 html 下。即使支持 moveBefore，
+    // 中间布局失去高度约束也可能清零滚动位置，需在新页面第一次绘制前恢复。
     let scrollTop = 0;
-    // 支持原子移动的引擎会保留滚动位置，不读写 scrollTop，避免同步触发长文排版。
     const rememberScroll = () => {
-      scrollTop = !('moveBefore' in sidebar) && sidebar.hasAttribute('data-scrollable') ? sidebar.scrollTop : 0;
+      scrollTop = sidebar.hasAttribute('data-scrollable') ? sidebar.scrollTop : 0;
     };
     const sync = () => {
       if (!nav.isConnected) return;
-      if (scrollTop) sidebar.scrollTop = scrollTop;
+      if (scrollTop && sidebar.scrollTop !== scrollTop) sidebar.scrollTop = scrollTop;
       const id = nav.closest<HTMLElement>('[data-doc-id]')?.dataset.docId;
       if (id) activate(id);
     };
@@ -185,7 +185,7 @@ export function GlassDocsSidebar({ tree, currentId }: GlassDocsSidebarProps) {
     /** 精确选中项：只有它带 aria-current。 */
     const exactActive = node.id === activeId;
     // 只分开讲义原有的编号，换行后续行与标题对齐。目录分组保留完整名称。
-    const number = !group && node.label.match(/^(?:(?:Lec\.?|Lecture|Ch\.?|Ex|Rev|Block)\s+)?\d+(?:[.-]\d+)*[a-z]?(?:\s+I{1,3})?\s+(?=\S)/i)?.[0];
+    const number = !group && node.label.match(/^(?:(?:Lec\.?|Lecture|Ch\.?|Ex|Rev|Block)\s+)?\d+(?:[.–-]\d+)*[a-z]?(?:\s+I{1,3})?\s+(?=\S)/i)?.[0];
     const labelClass = `docs-sidebar-link__label relative z-20 [[data-glass-traveling]_&]:text-[var(--md-sys-color-on-surface-variant)]${
       isSection ? ' docs-sidebar-section-content' : ''
     }`;

@@ -248,6 +248,7 @@
   text-decoration: none;
 }
 .docs-sidebar-folder-btn, .docs-sidebar-caret-btn { border: 0; background: transparent; }
+.docs-sidebar-folder-btn { padding-inline-end: 4px; letter-spacing: normal; }
 .docs-sidebar-caret-btn {
   display: grid;
   place-items: center;
@@ -263,7 +264,9 @@
 .docs-sidebar-link__label { display: flex; align-items: center; gap: 8px; min-inline-size: 0; }
 .docs-sidebar-section-icon { flex: none; color: var(--md-sys-color-on-surface-variant); }
 .docs-sidebar-numbered { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .6em; align-items: baseline; }
-.docs-sidebar-number { min-inline-size: 2ch; font: var(--aw-eyebrow); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.docs-sidebar-number { min-inline-size: 3ch; font: var(--aw-eyebrow); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.docs-sidebar-numbered > :last-child { text-wrap: balance; }
+/* 透镜在最后一帧清空画布，静态高亮必须同帧接回。 */
 .docs-sidebar-link__highlight {
   position: absolute;
   inset: 0;
@@ -271,7 +274,6 @@
   border-radius: inherit;
   background: var(--md-sys-color-secondary-container);
   pointer-events: none;
-  transition: opacity 180ms var(--md-sys-motion-easing-standard);
 }
 .docs-sidebar-caret { flex: none; transition: rotate var(--md3-fast-spring); }
 [aria-expanded='true'] .docs-sidebar-caret { rotate: 180deg; }
@@ -468,11 +470,26 @@
 .docs-prose-body .katex-display {
   margin: 1.25em 0;
   padding: .5rem 0;
-  overflow: auto hidden;
-  overscroll-behavior-x: contain;
+  overflow: visible;
   color: inherit;
 }
-.docs-prose-body .katex-display > .katex { inline-size: max-content; min-inline-size: 100%; }
+/* 只滚动公式，右上角的复制按钮留在外层。上下留白同时保护高低标和屏外高度占位。 */
+@media screen {
+  .docs-prose-body .katex-display > .katex:has(+ [data-math-copy]) { --math-copy-space: 42px; }
+  .docs-prose-body .katex-display > .katex {
+    margin-block: -.5rem;
+    padding-block: .5rem;
+    margin-inline-end: var(--math-copy-space, 0px);
+    overflow: auto hidden;
+    overscroll-behavior-x: contain;
+  }
+}
+/* 短公式在整行居中，长公式先用尽左侧余量，再横滚到按钮之前。 */
+.docs-prose-body .katex-display > .katex > .katex-html {
+  inline-size: max-content;
+  min-inline-size: calc(100% - var(--math-copy-space, 0px));
+  margin-inline-start: auto;
+}
 
 /* 表格按正文宽度自动分配列宽，只有无法折行的内容才在表格内横滚。 */
 .md3-table-wrap, .docs-prose-body > table {
@@ -636,24 +653,31 @@ a[data-external='true']::after {
   .docs-next-card--forward:is(:hover, :focus-visible) svg { translate: 5px 0; }
 }
 
-/* TOC：安静的莫奈面板；透镜只承担选中项，阅读进度由 3px 主色条读出。 */
 .docs-toc-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 8px; padding-inline: 8px; margin-block-end: 8px; }
 .docs-toc-progress { color: var(--md-sys-color-on-surface-variant); font-family: var(--md-sys-typescale-font-mono); font-size: var(--aw-size-label); font-weight: 700; font-variant-numeric: tabular-nums; }
+/* 按路径长度显露波形，阅读时波长保持不变。两段的圆头之间留 4px。 */
 .docs-toc-progress__track {
+  --read: 0;
   grid-column: 1 / -1;
-  block-size: 3px;
-  border-radius: var(--md-sys-shape-corner-full);
-  background: var(--md-sys-color-surface-container-highest);
-  overflow: hidden;
+  display: block;
+  inline-size: 100%;
+  block-size: 12px;
+  color: var(--md-sys-color-primary);
+}
+.docs-toc-progress__track path {
+  fill: none;
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-dasharray: 1 2;
+}
+.docs-toc-progress__remaining {
+  stroke: var(--md-sys-color-surface-container-highest);
+  stroke-dashoffset: calc((-1 * var(--read) - 8 / 192) * 1px);
 }
 .docs-toc-progress__bar {
-  display: block;
-  block-size: 100%;
-  border-radius: inherit;
-  background: var(--md-sys-color-primary);
-  transform-origin: left center;
-  transform: scaleX(0);
-  transition: transform 240ms var(--md-sys-motion-easing-standard);
+  stroke: currentColor;
+  stroke-dashoffset: calc((1 - var(--read)) * 1px);
+  opacity: calc(var(--read) * 1000);
 }
 .docs-toc-list { position: relative; isolation: isolate; display: grid; grid-template-columns: minmax(0, 1fr); }
 /* 子标题按父层数逐级缩进，当前项由选中胶囊标识。 */
@@ -776,9 +800,8 @@ a[data-external='true']::after {
 
 @media (prefers-reduced-motion: reduce) {
   .astro-code.has-focused-lines .line { transition: none; }
-  .docs-toc-progress__bar,
   .docs-sidebar-fold, .docs-sidebar-caret,
-  .docs-sidebar-link__highlight, .docs-toc-link__highlight { transition: none; }
+  .docs-toc-link__highlight { transition: none; }
 }
 
 /* 高对比与强制配色下取消行虚化。 */

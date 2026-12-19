@@ -8,13 +8,37 @@ import '../styles/scrollbars.css';
 <script is:inline define:vars={{ storageKey: THEME_STORAGE_KEY, defaults: DEFAULT_THEME }}>
   if (!window.md3RestoreTheme) {
     let runtimeTheme;
-    window.addEventListener('md3:theme-change', (event) => { runtimeTheme = event.detail; });
+    let lastMode;
+    let colorFrame;
+    // 首屏点击和引擎切换走同一路径。让卡片和链接的悬停色在绘制前跟上新主题，
+    // 保留按压、抽屉和页面入场动画。
+    const syncColors = (mode) => {
+      const changed = lastMode && lastMode !== mode;
+      lastMode = mode;
+      if (!changed || colorFrame || typeof CSSTransition === 'undefined') return;
+      const finishColors = () => {
+        colorFrame = 0;
+        for (const animation of document.getAnimations()) {
+          if (animation instanceof CSSTransition && /(?:^|-)color$|^(?:fill|stroke|box-shadow)$/.test(animation.transitionProperty)) {
+            animation.finish();
+          }
+        }
+      };
+      // 快照合成早于下一帧回调，必须在开始淡出前让新画面的颜色落定。
+      if (document.documentElement.hasAttribute('data-md3-theme-fade')) queueMicrotask(finishColors);
+      else colorFrame = requestAnimationFrame(finishColors);
+    };
+    window.addEventListener('md3:theme-change', (event) => {
+      runtimeTheme = event.detail;
+      syncColors(runtimeTheme.resolvedMode);
+    });
     window.md3RestoreTheme = (root) => {
       let saved = runtimeTheme;
       try { saved ??= JSON.parse(localStorage.getItem(storageKey) || 'null'); } catch {}
       const system = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-      const mode = saved?.mode === 'light' || saved?.mode === 'dark' ? saved.mode : system;
+      const mode = window.md3PendingMode ?? (saved?.mode === 'light' || saved?.mode === 'dark' ? saved.mode : system);
       root.dataset.theme = mode;
+      if (root === document.documentElement) syncColors(mode);
       root.dataset.monetSeed = /^#[0-9a-f]{6}$/i.test(saved?.seed) ? saved.seed.toUpperCase() : defaults.seed;
       root.dataset.monetVariant = saved?.variant ?? defaults.variant;
       const curated = saved ? (typeof saved.curated === 'string' ? saved.curated : undefined) : defaults.curated;
@@ -31,6 +55,13 @@ import '../styles/scrollbars.css';
         }
       }
     };
+    // 外部模块还在下载时，先用首帧色表响应点击。引擎就绪后只提交最后一次选择。
+    document.addEventListener('click', (event) => {
+      if (window.md3Theme || !event.target.closest?.('[data-md3-theme-toggle]')) return;
+      const root = document.documentElement;
+      window.md3PendingMode = root.dataset.theme === 'dark' ? 'light' : 'dark';
+      window.md3RestoreTheme(root);
+    });
     document.addEventListener('astro:before-swap', (event) => window.md3RestoreTheme(event.newDocument.documentElement));
   }
   window.md3RestoreTheme(document.documentElement);

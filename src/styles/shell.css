@@ -97,6 +97,8 @@ body:has(dialog[open]) .md3-reading-progress { margin-inline-end: var(--md3-scro
   gap: 8px;
   padding: 4px;
 }
+/* 明暗图标可在按下与松开之间更新，始终让稳定的按钮本身接收指针。 */
+[data-md3-theme-toggle] > * { pointer-events: none; }
 
 /* 顶栏已移除：桌面端的导航与操作全部由左侧 Navigation Rail 承担，顶栏只在移动端退化为透明穿透的悬浮按钮层。 */
 .md3-topbar { display: none; }
